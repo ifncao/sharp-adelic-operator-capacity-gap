@@ -1,0 +1,1419 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\Mat}{\operatorname{M}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Newt}{\operatorname{Newt}}
+\newcommand{\Verts}{\operatorname{Vert}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\condF}{\mathrm{(F)}}
+
+\title{The Sharp Unconditional Adelic Operator-Capacity Gap}
+
+\author{ATG Research Notes}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+Let $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ be a full tuple of $D \times D$ matrices over a number field $K$, and let
+\[
+  DB(M) \;=\; D \sum_{v \in M_K} n_v \log q_v(M)
+\]
+be its global adelic operator-capacity height. We prove unconditionally that
+\[
+  DB(M) = 0 \;\Longleftrightarrow\; M \text{ satisfies } \condF,
+  \qquad
+  \neg\condF \;\Longrightarrow\; DB(M) \ge \frac{\log 2}{2},
+\]
+where $\condF$ is the condition that $M$ is $\GL_D(K) \times \GL_D(K)$-equivalent to a simultaneously upper-triangular tuple with a unique nonzero label at each diagonal entry. The constant $\frac{1}{2}\log 2$ is sharp in every dimension $D \ge 1$ over every number field $K$, attained by $(I_D, E_{11})$. Moreover, we establish four structural refinements:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every strictly full tuple of dimension $D \ge 2$ satisfies $DB(M) \ge \frac{D}{2}\log(1 + 1/D) \ge \log(3/2) > \frac{1}{2}\log 2$.
+  \item In dimension $D = 2$, the uniform bound $\log(3/2)$ is not sharp: every strictly full $2 \times 2$ tuple satisfies $DB(M) \ge \log 2$, and this exact minimum is attained over every number field $K$ by $(E_{11}, E_{22}, \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\bigr))$.
+  \item Every full tuple with identically singular determinant pencil $\det(\sum_i z_i M_i) \equiv 0$ satisfies $DB(M) \ge \frac{3}{2}\log 2$, attained in every $D \ge 3$ over every number field $K$ by the $3 \times 3$ skew-symmetric triple padded with coordinate blocks.
+  \item For any complex tuple $B = (B_1, \dots, B_m) \in \Mat_d(\CC)^m$ with $P(z) = \det(\sum_i z_i B_i) = \sum_\alpha c_\alpha z^\alpha$ and $H = \frac{1}{d}\sum_i \|B_i\|_F^2$, every pair of distinct Newton-polytope vertices $\alpha \ne \beta$ satisfies $|c_\alpha c_\beta| \le 2^{-\|\alpha-\beta\|_1/2} H^d$ and $|c_\alpha|^2 + |c_\beta|^2 \le H^d$.
+\end{enumerate}
+We present two distinct approaches to the sharp gap: a self-contained adelic vector-bundle proof via Harder--Narasimhan slopes and direct one-step Sinkhorn balancing (which also establishes $q_v > 0$, absolute summability, $DB \ge 0$, invariance, and block superadditivity without free-group lifts), and a determinantal-pencil approach via integral weighted filtrations, almost-full permutation lifts, and finite label refinements. We also prove arbitrary-field descent of $\condF$, base-field invariance of $DB$, direct-sum additivity, bad-prime reduction over $\QQ$, and counterexamples falsifying two natural auxiliary conjectures (unnormalized generic matrix-variable vertex bounds and unconditional archimedean free-lift lower bounds). The full Harder--Narasimhan proof of Theorems~A and~B, the exact $2 \times 2$ strictly-full minimum Theorem~B', arbitrary-field descent of $\condF$, exact sharpness witnesses for Theorems~A, B', and~C, and the core analytic and combinatorial lemmas of the second approach are machine-verified in Lean~4 without \texttt{sorry} or custom axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Adelic operator capacity}
+Let $K$ be a number field of degree $[K : \QQ]$, and let $M_K = M_K^\infty \sqcup M_K^{\mathrm{fin}}$ denote the set of places of $K$. For each place $v \in M_K$, let $|\cdot|_v$ be the normalized absolute value extending the standard archimedean absolute value $|\cdot|_\infty$ or the $p$-adic absolute value $|\cdot|_p$ on $\QQ$ (with $|p|_p = p^{-1}$), and let
+\[
+  n_v \;=\; \frac{[K_v : \QQ_v]}{[K : \QQ]}
+\]
+be the local weight. Then $\sum_{v \mid \infty} n_v = 1$, and for every $x \in K^\times$ the product formula states
+\begin{equation}\label{eq:product-formula}
+  \sum_{v \in M_K} n_v \log |x|_v \;=\; 0,
+\end{equation}
+where all but finitely many terms vanish.
+
+Let $D \ge 1$ and let $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ be a finite tuple of $D \times D$ matrices over $K$. For each infinite place $v \in M_K^\infty$ (fixing an embedding $\sigma_v : K \hookrightarrow \CC$ inducing $|\cdot|_v$), define the \emph{archimedean local operator capacity}
+\begin{equation}\label{eq:q-arch}
+  q_v(M) \;:=\; \inf_{H, G \in \GL_D(\CC)}
+    \left(\frac{1}{D}\sum_{i=1}^m \|H \sigma_v(M_i) G\|_F^2\right)^{\!1/2}
+    |\det(H G)|^{-1/D},
+\end{equation}
+where $\|A\|_F^2 = \sum_{p,q} |A_{pq}|^2 = \tr(A^* A)$ is the squared Frobenius norm. By homogeneity, $q_v(M)$ coincides with the infimum over $H, G \in \SL_D(\CC)$ of $(\frac{1}{D}\sum_i \|H \sigma_v(M_i) G\|_F^2)^{1/2}$. Equivalently, letting $T_{M,v}(X) := \sum_{i=1}^m \sigma_v(M_i) X \sigma_v(M_i)^*$ be the associated completely positive operator, $q_v(M)^{2D}$ equals Gurvits's operator capacity $\operatorname{cap}(T_{M,v}) := \inf_{X \succ 0} \det(T_{M,v}(X)) / \det(X)$ \cite{Gurvits04,GGOW18}.
+
+For each finite place $w \in M_K^{\mathrm{fin}}$, let $\mathcal{E}_w$ be the class of valued field extensions $(L, \iota, |\cdot|_L)$ where $\iota : K \hookrightarrow L$ is a field embedding and $|\cdot|_L : L \to \RR_{\ge 0}$ is a non-archimedean absolute value extending $|\cdot|_w$ (for instance, finite extensions of $K_w$ or $\overline{K}_w$). Define the \emph{non-archimedean local operator capacity}
+\begin{equation}\label{eq:q-fin}
+  q_w(M) \;:=\; \inf_{(L,\iota,|\cdot|_L) \in \mathcal{E}_w}\; \inf_{H, G \in \GL_D(L)}
+    \left(\max_{1 \le i \le m}\; \max_{1 \le p,q \le D} |(H \iota(M_i) G)_{pq}|_L\right)
+    |\det(H G)|_L^{-1/D}.
+\end{equation}
+Notice that replacing $|\cdot|_L$ by $|\cdot|_L^c$ for any $c > 0$ raises $q_w(M)$ to the power $c$, so $n_w \log q_w(M)$ is invariant under re-normalizing the non-archimedean absolute value (in particular, absorbing the local degree $[K_w : \QQ_p]$ into $|\cdot|_w$ as in Mathlib's \texttt{NumberField.FinitePlace} multiplies $\log q_w$ by $[K_w:\QQ_p]$ and divides $n_w$ by $[K_w:\QQ_p]$, leaving $n_w \log q_w(M)$ identically unchanged).
+
+\begin{definition}[Fullness, strict fullness, and condition $\condF$]
+Let $F$ be an arbitrary field and $M = (M_1, \dots, M_m) \in \Mat_D(F)^m$. For a subspace $U \subseteq F^D$, denote its joint image span by
+\[
+  M(U) \;:=\; \sum_{i=1}^m M_i(U) \;\subseteq\; F^D.
+\]
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $M$ is \emph{full} (or \emph{non-shrinking}) if $\dim_F M(U) \ge \dim_F U$ for every subspace $U \subseteq F^D$.
+  \item $M$ is \emph{strictly full} if $M$ is full and $\dim_F M(U) > \dim_F U$ for every proper nonzero subspace $0 \subsetneq U \subsetneq F^D$.
+  \item $M$ satisfies \emph{condition $\condF$} over $F$ if there exist $P, Q \in \GL_D(F)$ such that every $P M_i Q$ is upper triangular (all entries below the main diagonal vanish) and for each diagonal position $r \in \{1, \dots, D\}$ there exists a \emph{unique} index $i \in \{1, \dots, m\}$ with $(P M_i Q)_{rr} \ne 0$.
+\end{enumerate}
+\end{definition}
+
+When $M \in \Mat_D(K)^m$ is full, we prove unconditionally (Theorem~\ref{thm:pos-summable}) that $q_v(M) > 0$ for every $v \in M_K$, that $q_w(M) \le 1$ outside the finite set $S_{\mathrm{bad}}(M)$ of finite places where some entry of $M$ has $|(M_i)_{pq}|_w > 1$, and that the series $\sum_{w \in M_K^{\mathrm{fin}}} n_w \log q_w(M)$ converges absolutely. (In fact, $q_w(M) = 1$ for all but finitely many $w$: since $K$ is infinite, Cohn's regularity theorem together with finite-dimensional blow-up existence \cite{Cohn95,DerksenMakam17,IQS18} produces $r \ge 1$ and $X_1, \dots, X_m \in \Mat_r(K)$ with $\Delta := \det(\sum_i M_i \otimes X_i) \in K^\times$; at every finite place $w$ where all entries of $M_i, X_i$ have norm $\le 1$ and $|\Delta|_w = 1$, the ultrametric determinant bound $|\det(HG)|_L^r = |\det(\sum_i (H M_i G) \otimes X_i)|_L \le \|H M G\|_\infty^{Dr}$ forces $q_w(M) = 1$. Our adelic slope proof does not require this finiteness.) We define the \emph{global adelic operator-capacity height}
+\begin{equation}\label{eq:DB-def}
+  DB(M) \;=\; DB_K(M) \;:=\; D \left( \sum_{v \in M_K^\infty} n_v \log q_v(M) \;+\; \sum_{w \in M_K^{\mathrm{fin}}} n_w \log q_w(M) \right).
+\end{equation}
+The factor $D$ makes $DB(M)$ additive on direct sums (Theorem~\ref{thm:pos-summable}(6)) and superadditive on block upper-triangular decompositions (Theorem~\ref{thm:pos-summable}(5)), $DB_K(M)$ is invariant under finite field extensions $L/K$ (Proposition~\ref{prop:base-change}), and $DB(M) \ge 0$ for every full tuple.
+
+\subsection{Main theorems}
+An unconditional gap of the form $DB(M) > c_0 > 0$ (such as $c_0 = 1/19$ obtained via free-group lifts and noncommutative determinant estimates) left open whether the sharp threshold $\frac{1}{2}\log 2 = 0.34657\dots$ holds unconditionally across all dimensions and number fields. Our main results settle this question completely and establish sharp refinements for strictly full tuples, dimension $D = 2$, identically singular pencils, and multivariate determinantal pencils.
+
+\begin{theorem}[Theorem A --- Sharp unconditional adelic operator-capacity gap]\label{thm:A}
+Let $K$ be a number field, $D \ge 1$, and $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ a full tuple. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $DB(M) = 0$ if and only if $M$ satisfies $\condF$ over $K$.
+  \item If $M$ does not satisfy $\condF$, then
+  \[
+    DB(M) \;\ge\; \frac{\log 2}{2}.
+  \]
+  \item The constant $\frac{1}{2}\log 2$ is sharp in every dimension $D \ge 1$ over every number field $K$: the full tuple $M = (I_D, E_{11})$ fails $\condF$ and satisfies $DB(I_D, E_{11}) = \frac{1}{2}\log 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Theorem B --- Strictly-full gap]\label{thm:B}
+Let $K$ be a number field, $D \ge 2$, and $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ a strictly full tuple. Then
+\[
+  DB(M) \;\ge\; \frac{D}{2}\log\!\left(1 + \frac{1}{D}\right) \;\ge\; \log\!\left(\frac{3}{2}\right) \;>\; \frac{\log 2}{2}.
+\]
+\end{theorem}
+
+The uniform slope bound $\frac{D}{2}\log(1 + 1/D)$ in Theorem~\ref{thm:B} is not sharp at $D = 2$; combining the Harder--Narasimhan trichotomy with a direct three-slice rank-$1$ determinant estimate yields the exact $2 \times 2$ strictly-full minimum:
+
+\begin{theorem}[Theorem B' --- Exact minimum for strictly full $2 \times 2$ tuples]\label{thm:dim2-exact}
+Let $K$ be a number field and $M = (M_1, \dots, M_m) \in \Mat_2(K)^m$ a strictly full tuple. Then
+\[
+  DB(M) \;\ge\; \log 2.
+\]
+The constant $\log 2$ is sharp over every number field $K$: the strictly full tuple
+\[
+  M_1 = E_{11}, \qquad M_2 = E_{22}, \qquad M_3 = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}
+\]
+satisfies $DB(M_1, M_2, M_3) = \log 2$ over every number field $K$.
+\end{theorem}
+
+\begin{theorem}[Theorem C --- Exact minimum for identically singular pencils]\label{thm:C}
+Let $K$ be a number field, $D \ge 1$, and $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ a full tuple whose scalar determinant pencil vanishes identically: $\det(\sum_{i=1}^m z_i M_i) \equiv 0$ in $K[z_1, \dots, z_m]$. Then $D \ge 3$ and
+\[
+  DB(M) \;\ge\; \frac{3}{2}\log 2.
+\]
+The constant $\frac{3}{2}\log 2$ is sharp in every dimension $D \ge 3$ over every number field $K$: the $3 \times 3$ skew-symmetric triple
+\[
+  S_1 = E_{12} - E_{21}, \qquad S_2 = E_{13} - E_{31}, \qquad S_3 = E_{23} - E_{32}
+\]
+is strictly full, has identically zero determinant pencil, and satisfies $DB(S_1, S_2, S_3) = \frac{3}{2}\log 2$; padding by $D-3$ distinct coordinate blocks yields exact equality $DB = \frac{3}{2}\log 2$ in every $D \ge 3$.
+\end{theorem}
+
+\begin{theorem}[Theorem D --- Pairwise Newton-vertex bounds for determinantal pencils]\label{thm:D}
+Let $d \ge 1$ and $B_1, \dots, B_m \in \Mat_d(\CC)$. Write
+\[
+  P(z_1, \dots, z_m) \;=\; \det\!\left(\sum_{i=1}^m z_i B_i\right) \;=\; \sum_{\alpha \in \ZZ_{\ge 0}^m} c_\alpha z^\alpha,
+  \qquad
+  H \;:=\; \frac{1}{d}\sum_{i=1}^m \|B_i\|_F^2.
+\]
+For any two distinct vertices $\alpha, \beta$ of the Newton polytope $\Newt(P) = \operatorname{conv}\{\alpha : c_\alpha \ne 0\}$,
+\begin{equation}\label{eq:thmD-prod}
+  |c_\alpha c_\beta| \;\le\; 2^{-\|\alpha - \beta\|_1 / 2} H^d,
+\end{equation}
+and
+\begin{equation}\label{eq:thmD-sumsq}
+  |c_\alpha|^2 + |c_\beta|^2 \;\le\; H^d.
+\end{equation}
+\end{theorem}
+
+In addition, we establish three foundational algebraic and arithmetic invariance theorems needed to move seamlessly between $K$, finite extensions $L/K$, and integral models over $\QQ$:
+
+\begin{proposition}[Arbitrary-field descent of $\condF$]\label{prop:descent}
+Let $K \hookrightarrow L$ be any embedding of fields (of any characteristic, finite or infinite) and $M \in \Mat_D(K)^m$. Then $M$ satisfies $\condF$ over $L$ if and only if $M$ satisfies $\condF$ over $K$. Consequently, in Theorem~\ref{thm:A}, $DB(M) = 0$ if and only if $M$ satisfies $\condF$ over $\overline{K}$ (or over $\CC$).
+\end{proposition}
+
+\begin{proposition}[Base-field invariance of fullness and $DB$]\label{prop:base-change}
+Let $L/K$ be a finite extension of number fields and $M \in \Mat_D(K)^m$. Then $M$ is full over $L$ if and only if $M$ is full over $K$, and when $M$ is full,
+\[
+  q_u(M) \;=\; q_v(M) \quad (\forall u \in M_L \text{ lying over } v \in M_K),
+  \qquad\text{hence}\qquad
+  DB_L(M) \;=\; DB_K(M).
+\]
+\end{proposition}
+
+\begin{proposition}[Bad-prime reduction over $\QQ$]\label{prop:badprime}
+Every full tuple $M \in \Mat_D(\QQ)^m$ is $\GL_D(\QQ) \times \GL_D(\QQ)$-equivalent to an integral tuple $N \in \Mat_D(\ZZ)^m$ satisfying $q_p(N) = 1$ at every prime $p$, so that $DB(M) = D \log q_\infty(N)$.
+\end{proposition}
+
+\subsection{Two approaches to the sharp gap and Lean 4 verification}
+A notable feature of this paper is that we present two distinct approaches to the sharp gap (Theorem~\ref{thm:A}), sharing the foundational analytic and structural properties of Theorem~\ref{thm:pos-summable}:
+\begin{itemize}
+  \item \textbf{Approach 1 (Section~\ref{sec:proof1}):} An elementary Arakelov-geometry / adelic vector-bundle proof using Harder--Narasimhan (HN) filtrations (compare Maculan \cite{Maculan14} and Cornut \cite{Cornut20}), combined with direct one-step Sinkhorn balancing at archimedean places and non-archimedean max-pivot bases (requiring neither discrete valuation rings nor Smith normal form). This proof establishes Theorems~\ref{thm:A}, \ref{thm:B}, and~\ref{thm:dim2-exact} directly over $K$, proves $q_v > 0$, summability, $DB \ge 0$, invariance, and block superadditivity without ever invoking free-group lifts or Cohn regularity, and has been \textbf{completely formalized and verified in Lean~4} (Section~\ref{sec:lean}).
+  \item \textbf{Approach 2 (Sections~\ref{sec:proof2}--\ref{sec:thmC}):} A determinantal-pencil approach combining Theorem~\ref{thm:D}, integral weighted filtrations (in the spirit of Hirai--Ikeda \cite{HiraiIkeda22}), almost-full permutation lifts, partial-permutation completions, and finite label refinements terminating in a bipartite forest contradiction (compare Weist \cite{Weist13}). While Approach~2 relies on free-group lifts for almost-full permutation lifts (via Mai--Speicher--Yin \cite{MSY23}) and uses the foundational nonnegativity and block superadditivity of Theorem~\ref{thm:pos-summable} (which also admit direct single-lift/local proofs), it extends naturally via Sidon weights $w_i = 3^i$ and a new $3 \times 3$ block-partition circulation inequality to yield the exact singular minimum $\frac{3}{2}\log 2$ (Theorem~\ref{thm:C}).
+\end{itemize}
+
+Section~\ref{sec:examples} establishes Proposition~\ref{prop:badprime}, exhibits sharp and near-sharp families across dimensions and number fields (with complete proofs for odd skew cycles and non-$\condF$ single-monomial pencils), and gives explicit counterexamples falsifying two natural auxiliary conjectures: the unnormalized generic matrix-variable vertex bound and an unconditional pointwise lower bound on the archimedean free-lift deficit. Section~\ref{sec:lean} documents the Lean~4 formalization (\texttt{SharpOperatorGap}, zero \texttt{sorry}, standard axioms only) with a complete theorem-by-theorem correspondence table and a clear separation between machine-checked and paper-only proofs. Section~\ref{sec:open} collects remaining open problems.
+
+% ==============================================================================
+\section{Algebraic Preliminaries, Descent, and Local Geometry}\label{sec:prelim}
+
+\subsection{Fullness, rank sums, duality, and block splitting}
+Throughout this subsection, $F$ is an arbitrary field, $D \ge 1$, and $M = (M_1, \dots, M_m) \in \Mat_D(F)^m$.
+
+\begin{lemma}[Basic properties of fullness]\label{lem:basic-full}
+Let $M \in \Mat_D(F)^m$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{($\GL_D \times \GL_D$ invariance)} For any $P, Q \in \GL_D(F)$, the tuple $P M Q = (P M_1 Q, \dots, P M_m Q)$ is full (resp.\ strictly full, resp.\ satisfies $\condF$) if and only if $M$ is.
+  \item \textup{(Transpose duality)} Equip $F^D$ with the standard bilinear pairing $x \cdot y = \sum_{r=1}^D x_r y_r$ and orthogonal complement $U^\perp = \{x \in F^D : x \cdot u = 0 \;\forall u \in U\}$. Then $M^T = (M_1^T, \dots, M_m^T)$ is full (resp.\ strictly full) if and only if $M$ is.
+  \item \textup{(Trivial joint kernel and full joint span)} If $M$ is full, then $\bigcap_{i=1}^m \ker M_i = \{0\}$ and $\sum_{i=1}^m \im M_i = F^D$.
+  \item \textup{(Block upper-triangular splitting)} If $M$ is full and $0 \subsetneq U \subsetneq F^D$ is a \emph{tight} subspace, i.e., $\dim_F M(U) = \dim_F U =: D_1$ (with $D_2 := D - D_1 \ge 1$), then there exist $P, Q \in \GL_D(F)$ such that
+  \[
+    P M_i Q \;=\; \begin{pmatrix} A_i & C_i \\ 0 & B_i \end{pmatrix}
+    \qquad (1 \le i \le m),
+  \]
+  where $A = (A_1, \dots, A_m) \in \Mat_{D_1}(F)^m$ and $B = (B_1, \dots, B_m) \in \Mat_{D_2}(F)^m$ are both full. Conversely, any block upper-triangular tuple with full diagonal blocks $A, B$ is full, and satisfies $\condF$ whenever both $A$ and $B$ satisfy $\condF$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Immediate from $(PMQ)(U) = P(M(QU))$.
+
+(2) For any subspace $W \subseteq F^D$, one has $x \in (M^T(W))^\perp$ if and only if $x^T M_i^T w = 0$ for all $i$ and $w \in W$, equivalently $M_i x \in W^\perp$ for all $i$, i.e., $M(F x) \subseteq W^\perp$. Hence $U := (M^T(W))^\perp$ satisfies $M(U) \subseteq W^\perp$, so $\dim M(U) \le D - \dim W$. If $M$ is full, then $D - \dim M^T(W) = \dim U \le \dim M(U) \le D - \dim W$, giving $\dim M^T(W) \ge \dim W$. If $M$ is strictly full and $0 \subsetneq W \subsetneq F^D$, then either $U = 0$ (so $\dim M^T(W) = D > \dim W$) or $0 \subsetneq U \subsetneq F^D$ (since $U = F^D$ would imply $M(F^D) \subseteq W^\perp \subsetneq F^D$, contradicting fullness on $F^D$), in which case $\dim U < \dim M(U) \le D - \dim W$ gives $\dim M^T(W) > \dim W$. The converse follows from $(M^T)^T = M$.
+
+(3) Setting $U = \bigcap_i \ker M_i$ gives $0 = \dim M(U) \ge \dim U$, so $U = \{0\}$; setting $U = F^D$ gives $\dim M(F^D) \ge D$.
+
+(4) Choose $Q \in \GL_D(F)$ whose first $D_1$ columns span $U$, and choose $P^{-1} \in \GL_D(F)$ whose first $D_1$ columns span $M(U)$. Then $P M_i Q$ maps $F^{D_1} \oplus \{0\}$ into $F^{D_1} \oplus \{0\}$, yielding the block upper-triangular form. For any $U_1 \subseteq F^{D_1}$, we have the equality $(PMQ)(U_1 \oplus \{0\}) = A(U_1) \oplus \{0\}$, so fullness of $PMQ$ gives $\dim A(U_1) = \dim (PMQ)(U_1 \oplus \{0\}) \ge \dim U_1$, proving fullness of $A$. For any $U_2 \subseteq F^{D_2}$, let $\widetilde{U} = F^{D_1} \oplus U_2$; then $(PMQ)(\widetilde{U})$ contains $A(F^{D_1}) \oplus \{0\} = F^{D_1} \oplus \{0\}$ and projects onto $B(U_2)$ in the last $D_2$ coordinates, so $D_1 + \dim B(U_2) = \dim(PMQ)(\widetilde{U}) \ge \dim \widetilde{U} = D_1 + \dim U_2$, proving fullness of $B$. The converse follows by decomposing any $U \subseteq F^D$ via $U_1 = U \cap (F^{D_1} \oplus \{0\})$ and $U_2 = \pi_2(U)$ so $\dim U = \dim U_1 + \dim U_2$, and conjugating $A, B$ independently inside block-diagonal $\GL_{D_1} \times \GL_{D_2}$ preserves upper-triangularity and diagonal uniqueness for $\condF$.
+\end{proof}
+
+\begin{lemma}[Rank-sum inequalities and characterization of $\sum_i \rk M_i = D$]\label{lem:rank-sum}
+Let $M \in \Mat_D(F)^m$ be full.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $\sum_{i=1}^m \rk(M_i) \ge D$.
+  \item If $\sum_{i=1}^m \rk(M_i) = D$, then $M$ satisfies $\condF$ over $F$ (in fact, $P M_i Q$ are simultaneously diagonal complementary coordinate projections).
+  \item If $M$ is strictly full and $D \ge 2$, then $\sum_{i=1}^m \rk(M_i) \ge D + \max_{1 \le i \le m} \rk(M_i) \ge D + 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By Lemma~\ref{lem:basic-full}(3), $F^D = \sum_i \im M_i$, so $D \le \sum_i \dim(\im M_i) = \sum_i \rk(M_i)$.
+
+(2) Suppose $\sum_i \rk(M_i) = D$. Since $F^D = \sum_i \im M_i$, the sum must be direct: $F^D = \bigoplus_{i=1}^m \im M_i$. Let $r_i = \rk(M_i)$, and factor each $M_i = U_i V_i$ with $U_i \in \Mat_{D \times r_i}(F)$ having columns a basis of $\im M_i$ and $V_i \in \Mat_{r_i \times D}(F)$. Stacking the blocks $U = [U_1 \;\cdots\; U_m] \in \Mat_D(F)$ yields an invertible matrix since $F^D = \bigoplus_i \im M_i$. Stacking $V = [V_1^T \;\cdots\; V_m^T]^T \in \Mat_D(F)$ satisfies $\ker V = \bigcap_i \ker V_i = \bigcap_i \ker M_i = \{0\}$ (as $U_i$ is injective), so $V \in \GL_D(F)$. Then $U^{-1} M_i V^{-1}$ is the diagonal coordinate projection onto the $i$-th block of size $r_i$, giving $\condF$.
+
+(3) Suppose $M$ is strictly full and $D \ge 2$. For any label $j$, let $U := \bigcap_{i \ne j} \ker M_i$. If $U = F^D$, then $M_i = 0$ for all $i \ne j$, so any $1$-dimensional subspace $U' \subsetneq F^D$ satisfies $\dim M(U') = \dim M_j(U') \le \dim U'$, contradicting strict fullness since $D \ge 2$. If $0 \subsetneq U \subsetneq F^D$, then strict fullness gives $\dim U < \dim M(U) = \dim M_j(U) \le \dim U$, again a contradiction. Hence $\bigcap_{i \ne j} \ker M_i = \{0\}$ for every $j$. Stacking the matrices $\{M_i\}_{i \ne j}$ vertically gives an injective linear map $F^D \hookrightarrow \bigoplus_{i \ne j} \im M_i$, so $D \le \sum_{i \ne j} \rk(M_i)$, i.e., $\sum_{i=1}^m \rk(M_i) \ge D + \rk(M_j)$ for every $j$. Since $M$ is full and $D \ge 1$, $\max_j \rk(M_j) \ge 1$.
+\end{proof}
+
+\subsection{Arbitrary-field descent of condition \texorpdfstring{$\condF$}{(F)}}
+We now prove Proposition~\ref{prop:descent}, showing that $\condF$ is invariant under arbitrary field extensions $K \hookrightarrow L$ with no restrictions on characteristic or cardinality of $K$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:descent}]
+The ``if'' direction is trivial by mapping $P, Q \in \GL_D(K)$ into $\GL_D(L)$. For the ``only if'' direction, we first verify that over any field $F$, $M \in \Mat_D(F)^m$ satisfies $\condF$ if and only if $A := \sum_{i=1}^m M_i$ is invertible and there exists $Q \in \GL_D(F)$ such that all $Q^{-1} A^{-1} M_i Q$ are upper triangular with diagonal entries equal to $\delta_{i, i_r}$ at each position $r \in \{1, \dots, D\}$. Indeed, if $P M_i Q$ are upper triangular with unique nonzero diagonal label $i_r$ at row $r$, then $P A Q = \sum_i P M_i Q$ is upper triangular with every diagonal entry nonzero, hence invertible; thus $A$ is invertible, $(P A Q)^{-1}$ is upper triangular, and $Q^{-1} A^{-1} M_i Q = (P A Q)^{-1}(P M_i Q)$ is upper triangular with diagonal entry $(P A Q)_{rr}^{-1} (P M_i Q)_{rr} = \delta_{i, i_r}$. The converse takes $P = Q^{-1} A^{-1}$.
+
+Now assume $M \in \Mat_D(K)^m$ satisfies $\condF$ over $L \supseteq K$. Since $\det(A) \in K$ is nonzero in $L$, $A \in \GL_D(K)$. Put $T_i := A^{-1} M_i \in \Mat_D(K)$, so $\sum_{i=1}^m T_i = I_D$. By the sum-normalized characterization over $L$, there is a complete flag $0 = F_0 \le F_1 \le \dots \le F_D = L^D$ and labels $i_1, \dots, i_D \in \{1, \dots, m\}$ such that
+\begin{equation}\label{eq:flag-step}
+  (T_i - \delta_{i, i_k} I_D) F_k \;\subseteq\; F_{k-1}
+  \qquad (1 \le k \le D,\; 1 \le i \le m).
+\end{equation}
+We prove by induction on $d \ge 0$ that for any tuple $T = (T_1, \dots, T_m) \in \Mat_d(K)^m$ with $\sum_i T_i = I_d$ admitting a flag $0 = F_0 \le \dots \le F_d = L^d$ satisfying \eqref{eq:flag-step}, there exists $Q \in \GL_d(K)$ such that $Q^{-1} T_i Q$ are upper triangular with $\{0,1\}$ diagonal entries having a unique $1$ per row. The base case $d = 0$ is vacuous.
+
+For $d \ge 1$, let
+\[
+  \mathcal{I} \;:=\; \bigl\{ X \in \Mat_d(K) : X(F_k) \subseteq F_{k-1} \text{ for all } 1 \le k \le d \bigr\}.
+\]
+Then $\mathcal{I}$ is a $K$-subspace of $\Mat_d(K)$ closed under left and right multiplication by every $T_i$ (as \eqref{eq:flag-step} implies $T_i(F_k) \subseteq F_k$), and every $d$-fold product $X_1 \cdots X_d$ with $X_r \in \mathcal{I}$ satisfies $X_1 \cdots X_d(L^d) \subseteq F_0 = \{0\}$, hence $X_1 \cdots X_d = 0$. Moreover, for every $i$, $T_i^2 - T_i \in \mathcal{I}$, and for every $i \ne j$, $T_i T_j \in \mathcal{I}$ (since on each $F_k/F_{k-1}$ at most one $T_i$ acts as $1$ and the rest act as $0$).
+
+Consider the descending chain of $K$-subspaces $W_0 := K^d$, $W_{r+1} := \sum_{X \in \mathcal{I}} X(W_r)$. Since $W_d = \{0\}$ while $W_0 = K^d \ne \{0\}$, there is a largest $r < d$ with $W_r \ne \{0\}$. Set $V := W_r$. Then $V$ is a nonzero $K$-subspace of $K^d$ satisfying $X(V) = \{0\}$ for all $X \in \mathcal{I}$ and $T_i(V) \subseteq V$ for all $i$ (since $T_i \mathcal{I} \subseteq \mathcal{I}$ implies $T_i(W_r) \subseteq W_r$ by induction on $r$). On $V$, the restricted operators satisfy $T_i^2|_V = T_i|_V$, $T_i T_j|_V = 0$ ($i \ne j$), and $\sum_{i=1}^m T_i|_V = I_V$. Since $V \ne \{0\}$, there exist $i_0 \in \{1, \dots, m\}$ and $v_0 \in V$ such that $w_0 := T_{i_0} v_0 \ne 0$. Then $T_{i_0} w_0 = T_{i_0}^2 v_0 = w_0$, while for every $i \ne i_0$, $T_i w_0 = T_i T_{i_0} v_0 = 0$.
+
+Complete $w_0$ to a basis of $K^d$ to obtain $P_0 \in \GL_d(K)$ with first column $w_0$. Then
+\[
+  P_0^{-1} T_i P_0 \;=\; \begin{pmatrix} \delta_{i, i_0} & c_i^T \\ 0 & \overline{T}_i \end{pmatrix},
+  \qquad \overline{T}_i \in \Mat_{d-1}(K),
+\]
+with $\sum_i \overline{T}_i = I_{d-1}$. Under the quotient projection $\pi : L^d \to L^d / L w_0 \cong L^{d-1}$, the projected flag $\overline{F}_k := \pi(F_k)$ still satisfies \eqref{eq:flag-step} for $\overline{T}_i$; since $\dim_L \overline{F}_k \in \{0, \dots, d-1\}$ increases by at most $1$ at each step, one step has $\overline{F}_{k_*} = \overline{F}_{k_*-1}$ and dropping that redundant index yields a flag of length $d-1$ for $\overline{T}$. Applying the induction hypothesis to $\overline{T}$ gives $\overline{Q} \in \GL_{d-1}(K)$, and setting $Q = P_0 \operatorname{diag}(1, \overline{Q}) \in \GL_d(K)$ completes the induction.
+\end{proof}
+
+We also record the proof of Proposition~\ref{prop:base-change} (base-field invariance of fullness and $DB$).
+
+\begin{proof}[Proof of Proposition~\ref{prop:base-change}]
+\emph{Invariance of fullness.} If $M$ is full over $L$, restricting to subspaces of the form $U \otimes_K L$ immediately shows $M$ is full over $K$. Conversely, assume $M$ is full over $K$, and let $E/K$ be the Galois closure of $L/K$. Define the defect $\delta(U) := \dim_E U - \dim_E M(U)$ for subspaces $U \subseteq E^D$. Because $M(U + V) = M(U) + M(V)$ and $M(U \cap V) \subseteq M(U) \cap M(V)$, the dimension function $U \mapsto \dim_E M(U)$ is submodular, so $\delta$ is supermodular: $\delta(U + V) + \delta(U \cap V) \ge \delta(U) + \delta(V)$. Consequently, the set of subspaces attaining $\delta_{\max} := \max_{U \subseteq E^D} \delta(U)$ is closed under sums, hence has a unique largest-dimensional element $U_{\max} \subseteq E^D$. Since the entries of $M$ lie in $K$, every $\sigma \in \Gal(E/K)$ preserves $\delta$ and therefore fixes $U_{\max}$. By Galois descent (the reduced row-echelon basis of a $\Gal(E/K)$-invariant subspace is fixed by $\Gal(E/K)$, hence lies in $K^D$), $U_{\max} = U_0 \otimes_K E$ for a subspace $U_0 \subseteq K^D$. Thus $\delta_{\max} = \delta(U_0) \le 0$ by fullness over $K$, so $M$ is full over $E$ and hence over $L$. (Over arbitrary fields, invariance of fullness under field extension is also recorded in \cite[Lemma~5.3]{IQS18}.)
+
+\emph{Local capacity and global height invariance.} Let $u \in M_L$ lie over $v \in M_K$.
+\begin{itemize}
+  \item If $v \in M_K^\infty$, then up to complex conjugation (which leaves $\|H \sigma_v(M_i) G\|_F$ and $|\det(HG)|$ invariant upon conjugating $H, G$) the embedding $\sigma_u : L \hookrightarrow \CC$ extends $\sigma_v : K \hookrightarrow \CC$, so $q_u(M) = q_v(M)$ identically.
+  \item If $v = w \in M_K^{\mathrm{fin}}$, recall that $|\cdot|_u$ on $L$ extends the $\QQ_p$-normalized absolute value $|\cdot|_w$ on $K$. Every $(E, \iota, |\cdot|_E) \in \mathcal{E}_u$ restricts to an extension in $\mathcal{E}_w$ with the identical objective, giving $q_w(M) \le q_u(M)$. Conversely, given any $(E, \iota, |\cdot|_E) \in \mathcal{E}_w$ and $H, G \in \GL_D(E)$, pass to the completion $\widehat{E}$ of $(E, |\cdot|_E)$ (which contains $K_w$ as a closed subfield), choose an algebraic closure $\overline{\widehat{E}}$ equipped with the unique extension of $|\cdot|_{\widehat{E}}$, and fix a $K_w$-embedding $L_u \hookrightarrow \overline{\widehat{E}}$. By uniqueness of extensions of absolute values to finite extensions of complete non-archimedean fields, the absolute value on $\overline{\widehat{E}}$ restricts to $|\cdot|_u$ on $L_u$ and extends $|\cdot|_E$ on $E$. Thus $(\overline{\widehat{E}}, |\cdot|) \in \mathcal{E}_u$ gives $q_u(M) \le \operatorname{finObj}_w(M; E, H, G)$; taking the infimum yields $q_u(M) \le q_w(M)$, hence $q_u(M) = q_w(M)$.
+\end{itemize}
+Finally, for every place $v \in M_K$ (archimedean or non-archimedean), $\sum_{u \mid v} [L_u : K_v] = [L : K]$, whence $\sum_{u \mid v} n_u = \sum_{u \mid v} \frac{[L_u : \QQ_v]}{[L : \QQ]} = \frac{[K_v : \QQ_v]}{[K : \QQ]} = n_v$. Grouping the absolute-convergent sum \eqref{eq:DB-def} over $M_L$ by places $v \in M_K$ yields $DB_L(M) = DB_K(M)$.
+\end{proof}
+
+\subsection{Non-archimedean max-pivot bases and local exterior norms}
+Over an arbitrary valued field $(L, |\cdot|)$ whose absolute value is non-archimedean ($|x+y| \le \max(|x|, |y|)$)---importantly, \emph{not} assumed to be discretely valued---we define the exterior max-norm of a $D \times r$ matrix $B \in \Mat_{D \times r}(L)$ ($r \le D$) by
+\begin{equation}\label{eq:ext-max-norm}
+  \|B\|_{\wedge^r} \;:=\; \max_{\substack{I \subseteq \{1,\dots,D\} \\ |I| = r}} |\det B_{I, \bullet}|,
+\end{equation}
+where $B_{I, \bullet}$ is the $r \times r$ submatrix formed by rows $I$. Immediately $\|B X\|_{\wedge^r} = \|B\|_{\wedge^r} |\det X|$ for $X \in \Mat_r(L)$, and by the ultrametric inequality $|\det A| \le 1$ whenever all entries of $A \in \Mat_r(L)$ have $|A_{pq}| \le 1$.
+
+\begin{lemma}[Max-pivot and flag max-pivot bases]\label{lem:max-pivot}
+Let $(L, |\cdot|)$ be a non-archimedean valued field and $B \in \Mat_{D \times r}(L)$ of full column rank $r \le D$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Max-pivot basis)} There exists $R \in \GL_r(L)$ such that every entry of $B' := B R$ has $|B'_{pq}| \le 1$, $\|B'\|_{\wedge^r} = 1$, and $|\det R| = \|B\|_{\wedge^r}^{-1}$.
+  \item \textup{(Flag max-pivot basis)} If $B_1 \in \Mat_{D \times r_1}(L)$ and $B_2 \in \Mat_{D \times r_2}(L)$ are such that $[B_1 \;\; B_2] \in \Mat_{D \times (r_1+r_2)}(L)$ has full column rank $r_1 + r_2 \le D$, then there exists an upper-triangular block change $\begin{pmatrix} R_1 & C \\ 0 & R_2 \end{pmatrix} \in \GL_{r_1+r_2}(L)$ such that $B_1' = B_1 R_1$ and $B_2' = B_1 C + B_2 R_2$ satisfy: all entries of $B_1', B_2'$ have norm $\le 1$, $\|B_1'\|_{\wedge^{r_1}} = 1$, and $\|[B_1' \;\; B_2']\|_{\wedge^{r_1+r_2}} = 1$.
+  \item \textup{(Subquotient contractivity)} Suppose $A \in \Mat_D(L)$ has all entries $|A_{pq}| \le 1$, $W \subseteq L^D$ has basis $W_0$ of rank $s_1$, $U_1 \subseteq U_2 \subseteq L^D$ have dimensions $r_1$ and $r_1 + k$, and $A(U_1) \subseteq W$ while $W + A(U_2)$ has dimension $s_1 + k$. Letting $[W_0 \;\; A U_{\mathrm{ext}}]$ be a basis of $W + A(U_2)$ extending $W_0$ and $[U_0 \;\; U_{\mathrm{ext}}]$ a basis of $U_2$ extending a basis $U_0$ of $U_1$, we have
+  \[
+    \frac{\|[W_0 \;\; A U_{\mathrm{ext}}]\|_{\wedge^{s_1+k}}}{\|W_0\|_{\wedge^{s_1}}}
+    \;\le\;
+    \frac{\|[U_0 \;\; U_{\mathrm{ext}}]\|_{\wedge^{r_1+k}}}{\|U_0\|_{\wedge^{r_1}}}.
+  \]
+  \item \textup{(Non-archimedean duality)} If $U \subseteq L^D$ has dimension $r$ with basis $B_U$ and $U^\perp \subseteq L^D$ has dimension $s = D - r$ with basis $B_\perp$, and $H \in \GL_D(L)$, then
+  \[
+    \frac{\|H^{-T} B_\perp\|_{\wedge^s}}{\|H B_U\|_{\wedge^r}} \;=\; |\det H|^{-1} \cdot \frac{\|B_\perp\|_{\wedge^s}}{\|B_U\|_{\wedge^r}}.
+  \]
+  \item \textup{(Non-archimedean block lower bound)} Let $M_i = \begin{pmatrix} A_i & C_i \\ 0 & B_i \end{pmatrix} \in \Mat_D(L)$ with $D = D_1 + D_2$, and let $H, G \in \GL_D(L)$. Then there exist $G_1, H_1 \in \GL_{D_1}(L)$ and $G_2, H_2 \in \GL_{D_2}(L)$ such that $|\det(H_1 G_1)|\,|\det(H_2 G_2)| = |\det(H G)|$ and, for every $i$,
+  \[
+    \max\bigl(\|H_1 A_i G_1\|_\infty,\; \|H_2 B_i G_2\|_\infty\bigr) \;\le\; \|H M_i G\|_\infty,
+  \]
+  where $\|X\|_\infty := \max_{p,q} |X_{pq}|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Choose a row subset $I$ of size $r$ attaining $|\det B_{I, \bullet}| = \|B\|_{\wedge^r} > 0$, and put $R := B_{I, \bullet}^{-1}$. Then $B' = B R$ has $B'_{I, \bullet} = I_r$, so $\|B'\|_{\wedge^r} \ge 1$. On the other hand, for any row $p \notin I$ and column $q$, replacing row $I_q$ by row $p$ in $B'_{I, \bullet} = I_r$ gives a minor equal to $\pm B'_{pq}$, so $|B'_{pq}| = |\det(B'_{J,\bullet})| = |\det(B_{J,\bullet})|\,|\det B_{I,\bullet}|^{-1} \le 1$. Thus all entries of $B'$ have norm $\le 1$, forcing $\|B'\|_{\wedge^r} \le 1$ by the ultrametric inequality.
+
+(2) First apply (1) to $B_1$ to get $B_1' = B_1 R_1$ with entries $\le 1$ and pivot row set $I_1$ ($|I_1| = r_1$) such that $(B_1')_{I_1, \bullet} = I_{r_1}$. Subtract $(B_1') (B_2)_{I_1, \bullet}$ from $B_2$ to obtain $\widetilde{B}_2 = B_2 - B_1' (B_2)_{I_1, \bullet}$ vanishing identically on rows $I_1$. Now apply (1) to the remaining rows $I_1^c$ of $\widetilde{B}_2$ to choose $R_2 \in \GL_{r_2}(L)$ so that $B_2' = \widetilde{B}_2 R_2$ has all entries $\le 1$, vanishes on $I_1$, and has an identity block on some $I_2 \subseteq I_1^c$ of size $r_2$. Then $[B_1' \;\; B_2']$ has all entries $\le 1$ and an identity submatrix on $I_1 \sqcup I_2$ (up to column-row block triangularity with diagonal $I_{r_1}, I_{r_2}$), hence $\|[B_1' \;\; B_2']\|_{\wedge^{r_1+r_2}} = 1$.
+
+(3) Apply (2) to $[U_0 \;\; U_{\mathrm{ext}}]$ to replace them by $U_0', U_{\mathrm{ext}}'$ with entries $\le 1$ and $\|U_0'\|_{\wedge^{r_1}} = \|[U_0' \;\; U_{\mathrm{ext}}']\|_{\wedge^{r_1+k}} = 1$; both sides scale identically under $\begin{pmatrix} R_1 & C \\ 0 & R_2 \end{pmatrix}$ since $A(U_1) \subseteq W$. Similarly normalize $W_0$ by (1) so $W_0'$ has entries $\le 1$ and $\|W_0'\|_{\wedge^{s_1}} = 1$. Because all entries of $A$ and $U_{\mathrm{ext}}'$ have norm $\le 1$, all entries of $A U_{\mathrm{ext}}'$ have norm $\le 1$ by the ultrametric inequality, hence all entries of $[W_0' \;\; A U_{\mathrm{ext}}']$ have norm $\le 1$, so $\|[W_0' \;\; A U_{\mathrm{ext}}']\|_{\wedge^{s_1+k}} \le 1$.
+
+(4) Complete $B_U$ to $B_0 = [B_U \;\; B_c] \in \GL_D(L)$ and let $B_0^{-T} = [C_1 \;\; C_2]$ where $C_2$ spans $U^\perp$. By complementary minor duality (Jacobi's identity for $B_0^{-T}$), for every $I \subseteq \{1,\dots,D\}$ of size $r$, $|\det((C_2)_{I^c,\bullet})| = |\det B_0|^{-1} |\det((B_U)_{I,\bullet})|$. Taking the maximum over $I$ yields $\|C_2\|_{\wedge^s} = |\det B_0|^{-1} \|B_U\|_{\wedge^r}$. Applying the same identity to $H B_0$ (whose inverse transpose has last $s$ columns $H^{-T} C_2$) gives $\|H^{-T} C_2\|_{\wedge^s} / \|H B_U\|_{\wedge^r} = |\det(H B_0)|^{-1}$, and dividing by the $H = I$ identity yields (4) because $B_\perp = C_2 X$ for some $X \in \GL_s(L)$.
+
+(5) Apply (2) to the column partition $H = [H^{(1)} \;\; H^{(2)}]$ (first $D_1$ columns followed by the last $D_2$ columns) to obtain a block upper-triangular matrix $R_H \in \GL_D(L)$ such that $U_H := H R_H$ has all entries of norm $\le 1$ and $|\det U_H| = 1$. By Cramer's rule and the ultrametric inequality, $U_H^{-1}$ also has all entries of norm $\le 1$, and $H = U_H \begin{pmatrix} H_1 & X \\ 0 & H_2 \end{pmatrix}$ where $\begin{pmatrix} H_1 & X \\ 0 & H_2 \end{pmatrix} = R_H^{-1}$. Symmetrically, applying (2) to the transpose $G^T$ (taking its last $D_2$ columns first, then its first $D_1$ columns) yields a factorization $G = \begin{pmatrix} G_1 & Y \\ 0 & G_2 \end{pmatrix} U_G$ where $U_G$ and $U_G^{-1}$ have all entries of norm $\le 1$ and $|\det U_G| = 1$. Then
+\[
+  U_H^{-1} (H M_i G) U_G^{-1}
+  \;=\; \begin{pmatrix} H_1 & X \\ 0 & H_2 \end{pmatrix}
+        \begin{pmatrix} A_i & C_i \\ 0 & B_i \end{pmatrix}
+        \begin{pmatrix} G_1 & Y \\ 0 & G_2 \end{pmatrix}
+  \;=\; \begin{pmatrix} H_1 A_i G_1 & * \\ 0 & H_2 B_i G_2 \end{pmatrix}.
+\]
+Because $U_H^{-1}$ and $U_G^{-1}$ have all entries $\le 1$, the ultrametric inequality yields
+\[
+  \|U_H^{-1} (H M_i G) U_G^{-1}\|_\infty \;\le\; \|H M_i G\|_\infty,
+\]
+so both diagonal blocks satisfy $\|H_1 A_i G_1\|_\infty, \|H_2 B_i G_2\|_\infty \le \|H M_i G\|_\infty$, while
+\[
+  |\det(H_1 G_1)|\,|\det(H_2 G_2)| \;=\; |\det(U_H^{-1} H G U_G^{-1})| \;=\; |\det(H G)|. \qedhere
+\]
+\end{proof}
+
+\subsection{Archimedean exterior volumes and direct one-step Sinkhorn balancing}
+Over $\CC$, for $B \in \Mat_{D \times r}(\CC)$ of full column rank $r \le D$, define the squared Hermitian exterior volume $\operatorname{gramDet}(B) := \det(B^* B) > 0$. By standard Gram--Schmidt / polar orthonormalization, the archimedean analogues of Lemma~\ref{lem:max-pivot}(1)--(5) hold with exact equality on orthonormal bases; we record the exact subquotient and block inequalities used in Section~\ref{sec:proof1}:
+
+\begin{lemma}[Archimedean subquotient, duality, and block lower bound]\label{lem:arch-basic}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Subquotient singular values)} Let $A \in \Mat_D(\CC)$, let $W \subseteq \CC^D$ have orthonormal basis $W_0 \in \Mat_{D \times s_1}(\CC)$, let $U_1 \subseteq U_2 \subseteq \CC^D$ have orthonormal flag basis $[U_0 \;\; U_{\mathrm{ext}}]$ ($U_{\mathrm{ext}} \in \Mat_{D \times k}(\CC)$), and suppose $A(U_1) \subseteq W$ and $\dim(W + A(U_2)) = s_1 + k$. Let $\Pi_{W^\perp} = I_D - W_0 W_0^*$ be the orthogonal projection onto $W^\perp$, and let $\lambda_1, \dots, \lambda_k > 0$ be the eigenvalues of $(\Pi_{W^\perp} A U_{\mathrm{ext}})^* (\Pi_{W^\perp} A U_{\mathrm{ext}})$. Then
+  \[
+    \frac{\operatorname{gramDet}([W_0 \;\; A U_{\mathrm{ext}}])}{\operatorname{gramDet}(W_0)} \;=\; \prod_{\ell=1}^k \lambda_\ell,
+    \qquad
+    \sum_{\ell=1}^k \lambda_\ell \;=\; \|\Pi_{W^\perp} A U_{\mathrm{ext}}\|_F^2 \;\le\; \|A U_{\mathrm{ext}}\|_F^2.
+  \]
+  \item \textup{(Archimedean duality)} For $U \subseteq \CC^D$ of dimension $r$ with basis $B_U$, $U^\perp = \{x : x^T u = 0\;\forall u \in U\}$ with basis $B_\perp$, and $H \in \GL_D(\CC)$,
+  \[
+    \frac{\operatorname{gramDet}(H^{-T} B_\perp)}{\operatorname{gramDet}(H B_U)} \;=\; |\det H|^{-2} \frac{\operatorname{gramDet}(B_\perp)}{\operatorname{gramDet}(B_U)}.
+  \]
+  \item \textup{(Archimedean block lower bound)} Let $M_i = \begin{pmatrix} A_i & C_i \\ 0 & B_i \end{pmatrix} \in \Mat_D(\CC)$ ($D = D_1 + D_2$) and $H, G \in \GL_D(\CC)$. Factoring $H = U_H \begin{pmatrix} H_1 & * \\ 0 & H_2 \end{pmatrix}$ (QR) and $G = \begin{pmatrix} G_1 & * \\ 0 & G_2 \end{pmatrix} U_G$ (RQ) with unitary $U_H, U_G$ gives $|\det(H_1 G_1)|\,|\det(H_2 G_2)| = |\det(H G)|$ and
+  \[
+    \|H_1 A_i G_1\|_F^2 + \|H_2 B_i G_2\|_F^2 \;\le\; \|H M_i G\|_F^2
+    \qquad (1 \le i \le m).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $W_0^* W_0 = I_{s_1}$ and $\Pi_{W^\perp} W_0 = 0$, column reduction
+\[
+  [W_0 \;\; A U_{\mathrm{ext}}] \;=\; [W_0 \;\; \Pi_{W^\perp} A U_{\mathrm{ext}}] \begin{pmatrix} I & W_0^* A U_{\mathrm{ext}} \\ 0 & I \end{pmatrix}
+\]
+preserves Gram determinants and yields the block-diagonal Gram matrix
+\[
+  \operatorname{diag}\!\bigl(I_{s_1},\; (\Pi_{W^\perp} A U_{\mathrm{ext}})^* (\Pi_{W^\perp} A U_{\mathrm{ext}})\bigr).
+\]
+Taking the determinant and trace gives both formulas, and $\|\Pi_{W^\perp} X\|_F^2 \le \|X\|_F^2$ since $\Pi_{W^\perp}$ is an orthogonal projection.
+
+(2) Follows from Jacobi's complementary minor identity on $B_0^{-T}$ and Cauchy--Binet: $\operatorname{gramDet}(B) = \sum_{|I|=r} |\det B_{I,\bullet}|^2$.
+
+(3) Unitary invariance of $\|\cdot\|_F^2$ gives $\|H M_i G\|_F^2 = \|(U_H^* H) M_i (G U_G^*)\|_F^2$, whose upper-left and lower-right blocks are $H_1 A_i G_1$ and $H_2 B_i G_2$; dropping the upper-right block only decreases the sum of squared moduli.
+\end{proof}
+
+We next prove the direct, non-compact, one-step archimedean balancing lemma that eliminates any need for compactness or Lie-group optimization in Approach~1.
+
+\begin{lemma}[Stack equalization and direct one-step Sinkhorn balancing]\label{lem:sinkhorn}
+Let $D \ge 1$ and $A_1, \dots, A_m \in \Mat_D(\CC)$ satisfy $\bigcap_i \ker A_i = \{0\}$ and $\bigcap_i \ker A_i^* = \{0\}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Right equalization)} For every $H \in \GL_D(\CC)$, the matrix $S := \sum_{i=1}^m (H A_i)^* (H A_i)$ is Hermitian positive definite, and $G_1 := S^{-1/2} \in \GL_D(\CC)$ satisfies $\sum_i (H A_i G_1)^* (H A_i G_1) = I_D$ and
+  \[
+    D |\det G_1|^{-2/D} \;\le\; \left(\sum_{i=1}^m \|H A_i G'\|_F^2\right) |\det G'|^{-2/D}
+    \qquad \forall G' \in \GL_D(\CC).
+  \]
+  \item \textup{(One-step Sinkhorn balancing)} Suppose $q > 0$ is the infimum of
+  \[
+    \left(\frac{1}{D}\sum_{i=1}^m \|H A_i G\|_F^2\right)^{\!1/2} |\det(H G)|^{-1/D}
+  \]
+  over $H, G \in \GL_D(\CC)$. Then for every $\varepsilon > 0$ there exist $H, G \in \GL_D(\CC)$ such that
+  \[
+    \sum_{i=1}^m (H A_i G)^* (H A_i G) \;\le\; I_D,
+    \qquad
+    \sum_{i=1}^m (H A_i G) (H A_i G)^* \;\le\; I_D,
+    \qquad
+    |\det(H G)|^{-1/D} \;\le\; (1 + \varepsilon) q.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Positive definiteness of $S$ follows from $\bigcap_i \ker(H A_i) = \bigcap_i \ker A_i = \{0\}$. Setting $G_1 = S^{-1/2}$ immediately yields $\sum_i (H A_i G_1)^*(H A_i G_1) = S^{-1/2} S S^{-1/2} = I_D$. For any $G' \in \GL_D(\CC)$, put $R := S^{1/2} G'$. Then $\sum_i \|H A_i G'\|_F^2 = \tr(G'^* S G') = \tr(R^* R)$, while $|\det R|^2 = \det(S) |\det G'|^2 = |\det G_1|^{-2} |\det G'|^2$. By AM--GM on the positive eigenvalues of $R^* R$, $\tr(R^* R) \ge D (\det(R^* R))^{1/D} = D |\det G_1|^{-2/D} |\det G'|^{2/D}$, proving (1).
+
+(2) Fix $\varepsilon > 0$ and choose $\delta \in (0, \frac{1}{2D})$ small enough that $(1 + \delta)^{1/2} (1 - \sqrt{2 D \delta})^{-1/2} \le 1 + \varepsilon$. Pick $H_0, G_0 \in \GL_D(\CC)$ with $(\frac{1}{D}\sum_i \|H_0 A_i G_0\|_F^2) |\det(H_0 G_0)|^{-2/D} < (1 + \delta) q^2$. Apply (1) on the right to $H_0$ to get $G_1$ with $\sum_i (H_0 A_i G_1)^* (H_0 A_i G_1) = I_D$ and $|\det(H_0 G_1)|^{-2/D} < (1 + \delta) q^2$. Next apply the left analogue of (1) to $B_i := H_0 A_i G_1$: let $T := \sum_i B_i B_i^* > 0$, so $\tr(T) = \sum_i \|B_i\|_F^2 = \tr(I_D) = D$. Put $H_1 := T^{-1/2} H_0$. Then $\sum_i (H_1 A_i G_1)(H_1 A_i G_1)^* = I_D$, so by the definition of $q$,
+\[
+  q^2 \;\le\; |\det(H_1 G_1)|^{-2/D} \;=\; (\det T)^{1/D} |\det(H_0 G_1)|^{-2/D} \;<\; (\det T)^{1/D} (1 + \delta) q^2,
+\]
+whence $(\det T)^{1/D} > (1 + \delta)^{-1}$. Let $\lambda_1, \dots, \lambda_D > 0$ be the eigenvalues of $T$, so $\sum_k \lambda_k = D$ and $\sum_k (\lambda_k - 1 - \log \lambda_k) = -\log \det T < D \log(1 + \delta) < D \delta$. Since $x - 1 - \log x \ge 0$ for all $x > 0$ and is strictly decreasing on $(0, 1]$, setting $\eta := \sqrt{2 D \delta} \in (0, 1)$ gives, for every $x \in (0, 1 - \eta]$,
+\[
+  x - 1 - \log x \;\ge\; -\eta - \log(1 - \eta) \;=\; \sum_{j=2}^\infty \frac{\eta^j}{j} \;>\; \frac{\eta^2}{2} \;=\; D \delta,
+\]
+a contradiction! Therefore $\lambda_k \ge 1 - \eta$ for every $k$, i.e., $T \ge (1 - \eta) I_D$ and $T^{-1} \le (1 - \eta)^{-1} I_D$.
+
+Now scale $H := (1 - \eta)^{1/2} H_1$ and $G := G_1$. Then:
+\begin{itemize}
+  \item Horizontal stack: $\sum_i (H A_i G)(H A_i G)^* = (1 - \eta) I_D \le I_D$.
+  \item Vertical stack: $\sum_i (H A_i G)^*(H A_i G) = (1 - \eta) \sum_i B_i^* T^{-1} B_i \le \sum_i B_i^* B_i = I_D$.
+  \item Determinant bound: using $\det T \le 1$ (by AM--GM from $\tr T = D$),
+  \begin{align*}
+    |\det(H G)|^{-1/D}
+    &= (1 - \eta)^{-1/2} |\det(H_1 G_1)|^{-1/D} \\
+    &= (1 - \eta)^{-1/2} (\det T)^{1/(2D)} |\det(H_0 G_1)|^{-1/D}
+     \le (1 - \eta)^{-1/2} (1 + \delta)^{1/2} q
+     \le (1 + \varepsilon) q. \qedhere
+  \end{align*}
+\end{itemize}
+\end{proof}
+
+% ==============================================================================
+\section{Approach 1: Adelic Vector Bundles and Harder--Narasimhan Slopes}\label{sec:proof1}
+
+In this section we give a completely self-contained proof of Theorems~\ref{thm:A}, \ref{thm:B}, and~\ref{thm:dim2-exact} via adelic vector bundles over $K$. No free-group lifts, no Cohn blow-up regularity, and no compactness arguments are used anywhere.
+
+\subsection{Adelic metrics, degrees, Northcott finiteness, and HN filtrations}
+\begin{definition}[Adelic metric on $K^D$]
+An \emph{adelic metric} $E$ on $K^D$ consists of:
+\begin{itemize}
+  \item for each $v \in M_K^\infty$, a matrix $G_v \in \GL_D(\CC)$;
+  \item a finite set $S_E \subseteq M_K^{\mathrm{fin}}$, and for each $w \in S_E$, a valued field extension $(L_w, \iota_w, |\cdot|_{L_w}) \in \mathcal{E}_w$ together with a matrix $G_w \in \GL_D(L_w)$.
+\end{itemize}
+For $w \notin S_E$, we take $(L_w, \iota_w, |\cdot|_{L_w}) = (K, \mathrm{id}, |\cdot|_w)$ and $G_w = I_D$. The \emph{dual adelic metric} $E^*$ has matrices $G_v^{-T}$ at $v \mid \infty$ and $G_w^{-T}$ at $w \in S_E$.
+\end{definition}
+
+For any nonzero $K$-subspace $U \subseteq K^D$ of dimension $r = \dim_K U$ and any matrix $B \in \Mat_{D \times r}(K)$ whose columns form a $K$-basis of $U$, define the \emph{Arakelov degree} of $U$ with respect to $E$ by
+\begin{equation}\label{eq:arakelov-deg}
+  \deg_E(U) \;:=\; -\frac{1}{2} \sum_{v \in M_K^\infty} n_v \log \operatorname{gramDet}\!\bigl(G_v^{-1} \sigma_v(B)\bigr)
+  \;-\; \sum_{w \in M_K^{\mathrm{fin}}} n_w \log \|G_w^{-1} \iota_w(B)\|_{\wedge^r, L_w},
+\end{equation}
+and set $\deg_E(\{0\}) := 0$. (Notice the convention: $G_v^{-1}$ is the metric-normalizing frame, so that the basis $G_v$ is orthonormal for $E$; equivalently, in $E$-coordinates a vector $x$ has norm $\|G_v^{-1} x\|_2$ at $v \mid \infty$ and $\|G_w^{-1} x\|_\infty$ at $w < \infty$.)
+
+\begin{lemma}[Well-definedness, top degree, duality, and Northcott finiteness]\label{lem:adelic-bundle}
+Let $E$ be an adelic metric on $K^D$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $\deg_E(U)$ is independent of the choice of $K$-basis $B$ of $U$, and only finitely many finite-place terms in \eqref{eq:arakelov-deg} are nonzero.
+  \item $\deg_E(K^D) = \sum_{v \mid \infty} n_v \log |\det G_v| + \sum_{w \in S_E} n_w \log |\det G_w|_{L_w}$.
+  \item \textup{(Duality)} For every $K$-subspace $U \subseteq K^D$, $\deg_{E^*}(U^\perp) = \deg_E(U) - \deg_E(K^D)$.
+  \item \textup{(Northcott finiteness)} For every $c \in \RR$, the set $\{U \subseteq K^D : \deg_E(U) \ge c\}$ is finite.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Changing $B \mapsto B X$ with $X \in \GL_r(K)$ multiplies $\operatorname{gramDet}(G_v^{-1} \sigma_v(B))$ by $|\sigma_v(\det X)|^2$ and $\|G_w^{-1}\iota_w(B)\|_{\wedge^r}$ by $|\det X|_w$; the resulting additive shift $-\sum_{v \in M_K} n_v \log |\det X|_v$ vanishes by the product formula \eqref{eq:product-formula}. Outside $S_E$ and the finitely many finite places where some entry of $B$ has $|\cdot|_w > 1$ or some nonzero $r \times r$ minor of $B$ has $|\cdot|_w \ne 1$, we have $\|B\|_{\wedge^r, w} = 1$.
+
+(2) Take $B = I_D$: $\operatorname{gramDet}(G_v^{-1}) = |\det G_v|^{-2}$ and $\|G_w^{-1}\|_{\wedge^D} = |\det G_w|_{L_w}^{-1}$.
+
+(3) Immediate from Lemma~\ref{lem:max-pivot}(4) and Lemma~\ref{lem:arch-basic}(2) applied to $H = G_v^{-1}$ and $H = G_w^{-1}$: taking a single $K$-basis completion $B_0 = [B_U \;\; B_c] \in \GL_D(K)$ and $B_\perp$ as the last $D - r$ columns of $B_0^{-T}$, the intrinsic ratio $\|B_\perp\|_{\wedge^{D-r}, v} / \|B_U\|_{\wedge^r, v}$ equals $|\det B_0|_v^{-1}$ at every place $v$ (both archimedean and non-archimedean), whose $n_v \log$-weighted sum vanishes by \eqref{eq:product-formula}, leaving $\deg_{E^*}(U^\perp) - \deg_E(U) = -\deg_E(K^D)$.
+
+(4) Fix $r \in \{1, \dots, D\}$. Comparing $G_v^{-1}, G_w^{-1}$ against $I_D$ shifts $\deg_E(U)$ by a uniform constant $C_E$ depending only on $E$ (via operator norms of $G_v, G_v^{-1}$ at $v \mid \infty$ and entry norms of $G_w, G_w^{-1}$ at $w \in S_E$). Thus $\deg_E(U) \ge c$ implies that the standard projective multiplicative height $H(\wedge^r U) = \prod_{v \in M_K} (\max_{|I|=r} |\det B_{I,\bullet}|_v)^{n_v}$ of the Plücker coordinate vector $[\det B_{I,\bullet}]_{|I|=r} \in \mathbb{P}^{\binom{D}{r}-1}(K)$ is bounded by $e^{C_E - c}$ (using $\operatorname{gramDet}(B)^{1/2} \ge \max_{|I|=r} |\det B_{I,\bullet}|$ at $v \mid \infty$). By Northcott's theorem on $\mathbb{P}^{\binom{D}{r}-1}(K)$, only finitely many Plücker points arise; since a subspace $U$ is uniquely determined by its Plücker coordinates (explicitly, normalizing a nonzero $r \times r$ pivot minor to $I_r$ recovers the reduced column-echelon basis entries directly as quotients of $r \times r$ minors), only finitely many $U$ satisfy $\deg_E(U) \ge c$.
+\end{proof}
+
+\begin{lemma}[Supermodularity and Harder--Narasimhan filtration]\label{lem:hn-existence}
+Let $E$ be an adelic metric on $K^D$ ($D \ge 1$).
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Supermodularity)} For any two $K$-subspaces $U, V \subseteq K^D$,
+  \[
+    \deg_E(U + V) + \deg_E(U \cap V) \;\ge\; \deg_E(U) + \deg_E(V).
+  \]
+  \item \textup{(HN filtration)} For $U \subsetneq V$, define the quotient slope $\mu_E(V/U) := \frac{\deg_E(V) - \deg_E(U)}{\dim_K V - \dim_K U}$, and $\mu_E(V) := \mu_E(V/\{0\})$. There exists a filtration
+  \[
+    \{0\} = E_0 \subsetneq E_1 \subsetneq \cdots \subsetneq E_t = K^D
+  \]
+  with strictly decreasing slopes $a_1 > a_2 > \dots > a_t$ (where $a_j := \mu_E(E_j / E_{j-1})$) such that each layer $E_j / E_{j-1}$ is \emph{semistable}: for every intermediate subspace $E_{j-1} \subsetneq U \subseteq E_j$, $\mu_E(U / E_{j-1}) \le a_j$, and equivalently for every $E_{j-1} \subseteq U \subsetneq E_j$, $\mu_E(E_j / U) \ge a_j$. (Uniqueness of this filtration follows by applying (1) to two maximal-slope maximizers, though only existence is used below.)
+  \item \textup{(Semistability and duality)} Say $E$ is \emph{semistable} if $t = 1$, i.e., $\mu_E(U) \le \mu_E(K^D)$ for all $0 \subsetneq U \subseteq K^D$. Then $E$ is semistable if and only if $E^*$ is semistable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) At each infinite place, orthonormalize a basis of $U \cap V$, extend to orthonormal bases of $U$ and $V$, and project the $V$-extension orthogonally onto $U^\perp$; orthogonal projection can only shrink Gram determinants, giving $\operatorname{gramDet}(U+V)\operatorname{gramDet}(U\cap V) \le \operatorname{gramDet}(U)\operatorname{gramDet}(V)$. At each finite place, apply Lemma~\ref{lem:max-pivot}(2) to $U \cap V \subseteq U$ and $U \cap V \subseteq V$ separately; all entries of the concatenated spanning matrix for $U+V$ have norm $\le 1$, giving $\|U+V\|_{\wedge}\|U\cap V\|_{\wedge} \le \|U\|_{\wedge}\|V\|_{\wedge}$. Taking $-\log$ and summing over all places gives (1).
+
+(2) Given $E_{j-1} \subsetneq K^D$, Northcott finiteness (Lemma~\ref{lem:adelic-bundle}(4)) guarantees that the finite-above set $\{\mu_E(V / E_{j-1}) : E_{j-1} \subsetneq V \subseteq K^D\}$ attains a maximum $a_j$ (since comparing with $V = K^D$ restricts $\deg_E(V)$ from below). Choose $E_j \supsetneq E_{j-1}$ of \emph{maximal dimension} attaining slope $a_j$. Then $\mu_E(U/E_{j-1}) \le a_j$ for all $E_{j-1} \subsetneq U \subseteq E_j$, and subtracting from $\deg_E(E_j) - \deg_E(E_{j-1}) = a_j (\dim E_j - \dim E_{j-1})$ gives $\mu_E(E_j/U) \ge a_j$. For $j \ge 2$, strict inequality $a_j < a_{j-1}$ follows from maximality of $\dim E_{j-1}$: if $a_j \ge a_{j-1}$, then $\mu_E(E_j / E_{j-2}) \ge a_{j-1}$ with $\dim E_j > \dim E_{j-1}$, contradicting the choice of $E_{j-1}$.
+
+(3) Immediate from Lemma~\ref{lem:adelic-bundle}(3): $\mu_{E^*}(U^\perp) \le \mu_{E^*}(K^D) = -\mu_E(K^D) \iff \frac{\deg_E(U) - \deg_E(K^D)}{D - \dim U} \le -\frac{\deg_E(K^D)}{D} \iff \mu_E(U) \le \mu_E(K^D)$.
+\end{proof}
+
+\subsection{Adelic pairs and the HN master lower bound}
+An \emph{adelic pair} $P = (G_v, H_v)_{v \in M_K}$ on $K^D$ consists of invertible frames $G_v, H_v \in \GL_D(\CC)$ for $v \in M_K^\infty$ and a finite support $S_P \subseteq M_K^{\mathrm{fin}}$ together with extensions $(L_w, \iota_w, |\cdot|_{L_w}) \in \mathcal{E}_w$ and $G_w, H_w \in \GL_D(L_w)$ for $w \in S_P$ (and $G_w = H_w = I_D$ for $w \notin S_P$). We associate to $P$ two adelic metrics:
+\begin{itemize}
+  \item the \emph{source metric} $E$ with frames $G_v$ ($v \mid \infty$) and $G_w$ ($w \in S_P$),
+  \item the \emph{target metric} $F$ with frames $H_v^{-1}$ ($v \mid \infty$) and $H_w^{-1}$ ($w \in S_P$).
+\end{itemize}
+By Lemma~\ref{lem:adelic-bundle}(2), the degree gap of $P$ is exactly
+\begin{equation}\label{eq:deg-diff}
+  \deg_F(K^D) - \deg_E(K^D) \;=\; -\sum_{v \in M_K^\infty} n_v \log |\det(H_v G_v)| \;-\; \sum_{w \in S_P} n_w \log |\det(H_w G_w)|_{L_w}.
+\end{equation}
+The \emph{dual pair} $P^*$ replaces $(G_v, H_v)$ by $(H_v^T, G_v^T)$, which swaps $(E, F)$ with $(F^*, E^*)$ and preserves $\deg_{E^*}(K^D) - \deg_{F^*}(K^D) = \deg_F(K^D) - \deg_E(K^D)$.
+
+For a matrix tuple $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$, denote the normalized operators in $(E, F)$-frames by $A_{i,v} := H_v \sigma_v(M_i) G_v \in \Mat_D(\CC)$ ($v \mid \infty$) and $A_{i,w} := H_w \iota_w(M_i) G_w \in \Mat_D(L_w)$ ($w < \infty$). We say that $P$ is:
+\begin{itemize}
+  \item \emph{finitely contractive} for $M$ if $|(A_{i,w})_{pq}|_{L_w} \le 1$ for all $i, p, q$ and every $w \in M_K^{\mathrm{fin}}$;
+  \item \emph{vertically contractive} for $M$ if $\sum_{i=1}^m A_{i,v}^* A_{i,v} \le I_D$ for every $v \in M_K^\infty$;
+  \item \emph{horizontally contractive} for $M$ if $\sum_{i=1}^m A_{i,v} A_{i,v}^* \le I_D$ for every $v \in M_K^\infty$.
+\end{itemize}
+Note that $P$ is horizontally contractive for $M$ if and only if $P^*$ is vertically contractive for $M^T$, and $P$ is finitely contractive for $M$ if and only if $P^*$ is finitely contractive for $M^T$.
+
+\begin{theorem}[HN master lower bound]\label{thm:hn-master}
+Let $M \in \Mat_D(K)^m$ be full ($D \ge 1$), and let $P$ be an adelic pair that is finitely contractive and vertically contractive for $M$. Let $\{0\} = E_0 \subsetneq E_1 \subsetneq \cdots \subsetneq E_t = K^D$ be the HN filtration of $E$, with layer ranks $r_j = \dim E_j - \dim E_{j-1}$ and slopes $a_1 > \dots > a_t$. Set $W_j := M(E_j)$ and $s_j := \dim W_j - \dim W_{j-1}$. Then
+\begin{equation}\label{eq:hn-master}
+  \deg_F(K^D) - \deg_E(K^D) \;\ge\; \frac{s_1}{2}\log\!\left(\frac{s_1}{r_1}\right) \;\ge\; 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For each layer $j \in \{1, \dots, t\}$, refine the inclusion $W_{j-1} \subseteq W_j$ label by label: set $W_{j,0} := W_{j-1}$ and $W_{j,i} := W_{j,i-1} + M_i(E_j)$ for $1 \le i \le m$, so $W_{j,m} = W_j$. Let $k_{j,i} := \dim W_{j,i} - \dim W_{j,i-1}$, so $\sum_{i=1}^m k_{j,i} = s_j$.
+
+Fix $(j, i)$ with $k := k_{j,i} \ge 1$. Consider the induced surjection $E_j / E_{j-1} \to W_{j,i} / W_{j,i-1}$ induced by $M_i$, and let $U \subseteq E_j$ be the preimage of $W_{j,i-1}$ under $M_i|_{E_j}$, so $E_{j-1} \subseteq U \subsetneq E_j$ and $\dim(E_j / U) = k$. Choosing a $K$-basis $[U_0 \;\; U_{\mathrm{ext}}]$ of $E_j$ adapted to $U$ and a $K$-basis $W_0$ of $W_{j,i-1}$, the matrix $[W_0 \;\; M_i U_{\mathrm{ext}}]$ is a $K$-basis of $W_{j,i}$. At every finite place $w$, finite contractivity and Lemma~\ref{lem:max-pivot}(3) (applied in $(E, F)$-frames) give
+\[
+  -\log \frac{\|H_w \iota_w([W_0 \;\; M_i U_{\mathrm{ext}}])\|_{\wedge}}{\|H_w \iota_w(W_0)\|_{\wedge}}
+  \;\ge\;
+  -\log \frac{\|G_w^{-1} \iota_w([U_0 \;\; U_{\mathrm{ext}}])\|_{\wedge}}{\|G_w^{-1} \iota_w(U_0)\|_{\wedge}}.
+\]
+At each infinite place $v$, Lemma~\ref{lem:arch-basic}(1) yields $k$ positive eigenvalues $\lambda_{j,i,\ell,v} > 0$ ($\ell = 1, \dots, k$) with $\sum_{\ell=1}^k \lambda_{j,i,\ell,v} \le \|A_{i,v} \widehat{U}_{j,i,v}\|_F^2$ (where $\widehat{U}_{j,i,v}$ is an orthonormal basis of $G_v^{-1} \sigma_v(E_j) \cap (G_v^{-1} \sigma_v(U))^\perp$) such that
+\[
+  -\frac{1}{2} \log \frac{\operatorname{gramDet}(H_v \sigma_v([W_0 \;\; M_i U_{\mathrm{ext}}]))}{\operatorname{gramDet}(H_v \sigma_v(W_0))}
+  \;=\;
+  -\frac{1}{2}\log \frac{\operatorname{gramDet}(G_v^{-1}\sigma_v([U_0 \;\; U_{\mathrm{ext}}]))}{\operatorname{gramDet}(G_v^{-1}\sigma_v(U_0))}
+  \;-\; \frac{1}{2}\sum_{\ell=1}^k \log \lambda_{j,i,\ell,v}.
+\]
+Note that every $\lambda_{j,i,\ell,v} \le 1$, because vertical contractivity implies $A_{i,v}^* A_{i,v} \le I_D$, hence $-\frac{1}{2}\log \lambda_{j,i,\ell,v} \ge 0$. Summing over all places and using semistability of $E_j / E_{j-1}$ ($\deg_E(E_j) - \deg_E(U) \ge k a_j$) gives the \emph{subquotient degree step}:
+\begin{equation}\label{eq:subquotient-step}
+  \deg_F(W_{j,i}) - \deg_F(W_{j,i-1}) \;\ge\; k_{j,i} a_j \;+\; \sum_{v \in M_K^\infty} n_v \left(-\frac{1}{2}\sum_{\ell=1}^{k_{j,i}} \log \lambda_{j,i,\ell,v}\right).
+\end{equation}
+For $j \ge 2$, we discard the nonnegative archimedean penalty; summing over $i = 1, \dots, m$ telescopes to $\deg_F(W_j) - \deg_F(W_{j-1}) \ge s_j a_j$.
+
+For the first layer $j = 1$, $W_1 = M(E_1)$ has dimension $s_1 \ge r_1 \ge 1$ by fullness. At each infinite place $v$, fix an orthonormal basis $Q_{1,v} \in \Mat_{D \times r_1}(\CC)$ of $V_{1,v} := G_v^{-1} \sigma_v(E_1) \subseteq \CC^D$. For each label $i$, the orthonormal columns of $\widehat{U}_{1,i,v}$ lie inside $V_{1,v}$ and therefore extend to an orthonormal basis $Q_{1,i,v} = Q_{1,v} R_{i,v}$ ($R_{i,v} \in \mathrm{U}(r_1)$) of $V_{1,v}$, so unitary invariance of the Frobenius norm gives $\|A_{i,v} \widehat{U}_{1,i,v}\|_F^2 \le \|A_{i,v} Q_{1,i,v}\|_F^2 = \|A_{i,v} Q_{1,v}\|_F^2$. Summing over $i$ yields
+\[
+  \sum_{i=1}^m \sum_{\ell=1}^{k_{1,i}} \lambda_{1,i,\ell,v}
+  \;\le\; \sum_{i=1}^m \|A_{i,v} Q_{1,v}\|_F^2
+  \;=\; \tr\!\left(Q_{1,v}^* \Bigl(\sum_{i=1}^m A_{i,v}^* A_{i,v}\Bigr) Q_{1,v}\right)
+  \;\le\; \tr(Q_{1,v}^* Q_{1,v}) \;=\; r_1,
+\]
+by vertical contractivity. Since there are $\sum_{i=1}^m k_{1,i} = s_1$ positive eigenvalues $\lambda_{1,i,\ell,v}$ with sum $\le r_1$, logarithmic AM--GM yields
+\[
+  -\frac{1}{2}\sum_{i=1}^m \sum_{\ell=1}^{k_{1,i}} \log \lambda_{1,i,\ell,v} \;\ge\; \frac{s_1}{2}\log\!\left(\frac{s_1}{r_1}\right)
+\]
+at every $v \in M_K^\infty$. Weighting by $n_v$ (with $\sum_{v \mid \infty} n_v = 1$) and telescoping \eqref{eq:subquotient-step} across $j = 1, \dots, t$ (noting $W_t = M(K^D) = K^D$ by fullness) yields
+\[
+  \deg_F(K^D) \;\ge\; \sum_{j=1}^t s_j a_j \;+\; \frac{s_1}{2}\log\!\left(\frac{s_1}{r_1}\right).
+\]
+Finally, let $R_j = \dim E_j = \sum_{u=1}^j r_u$ and $S_j = \dim W_j = \sum_{u=1}^j s_u$. Fullness gives $S_j \ge R_j$ for every $j$, with $R_0 = S_0 = 0$ and $R_t = S_t = D$. Since $a_1 > a_2 > \dots > a_t$, summation by parts yields
+\[
+  \sum_{j=1}^t (s_j - r_j) a_j \;=\; \sum_{j=1}^{t-1} (S_j - R_j)(a_j - a_{j+1}) \;\ge\; 0,
+\]
+and $\sum_{j=1}^t r_j a_j = \deg_E(K^D)$. Subtracting $\deg_E(K^D)$ establishes \eqref{eq:hn-master}.
+\end{proof}
+
+\subsection{Positivity, absolute summability, invariance, and block superadditivity}
+Remarkably, Theorem~\ref{thm:hn-master} immediately proves all foundational analytic properties of $DB(M)$ with zero external machinery!
+
+\begin{theorem}[Unconditional positivity, summability, nonnegativity, invariance, and blocks]\label{thm:pos-summable}
+Let $M \in \Mat_D(K)^m$ be full ($D \ge 1$), and let $S_{\mathrm{bad}}(M) := \{w \in M_K^{\mathrm{fin}} : \exists i,p,q,\; |(M_i)_{pq}|_w > 1\}$ (a finite set).
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For every finite set $S \supseteq S_{\mathrm{bad}}(M)$ and arbitrary local choices $H_v, G_v \in \GL_D(\CC)$ ($v \mid \infty$) and $(L_w, \iota_w, |\cdot|_{L_w}) \in \mathcal{E}_w$, $H_w, G_w \in \GL_D(L_w)$ ($w \in S$),
+  \[
+    \sum_{v \in M_K^\infty} n_v \log \operatorname{archObj}_v(M; H_v, G_v)
+    \;+\;
+    \sum_{w \in S} n_w \log \operatorname{finObj}_w(M; L_w, H_w, G_w) \;\ge\; 0.
+  \]
+  \item $q_v(M) > 0$ for every $v \in M_K^\infty$, and $q_w(M) > 0$ for every $w \in M_K^{\mathrm{fin}}$.
+  \item For every $w \notin S_{\mathrm{bad}}(M)$, $q_w(M) \le 1$. The series $\sum_{w \in M_K^{\mathrm{fin}}} n_w \log q_w(M)$ converges absolutely, and $DB(M) \ge 0$.
+  \item For every $P, Q \in \GL_D(K)$, $DB(P M Q) = DB(M)$.
+  \item If $M_i = \begin{pmatrix} A_i & C_i \\ 0 & B_i \end{pmatrix}$ with $A \in \Mat_{D_1}(K)^m$ and $B \in \Mat_{D_2}(K)^m$ both full ($D_1, D_2 \ge 1$), then
+  \[
+    DB(M) \;\ge\; DB(A) + DB(B).
+  \]
+  \item \textup{(Direct-sum additivity)} If $M_i = A_i \oplus B_i$ with $A \in \Mat_{D_1}(K)^m$ and $B \in \Mat_{D_2}(K)^m$ both full ($D_1, D_2 \ge 1$), then
+  \[
+    DB(A \oplus B) \;=\; DB(A) + DB(B).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) At each $v \mid \infty$, apply Lemma~\ref{lem:sinkhorn}(1) to replace $G_v$ by $G_{1,v}$ satisfying
+\[
+  \sum_{i=1}^m (H_v \sigma_v(M_i) G_{1,v})^* (H_v \sigma_v(M_i) G_{1,v}) = I_D
+  \quad\text{and}\quad
+  |\det(H_v G_{1,v})|^{-1/D} \le \operatorname{archObj}_v(M; H_v, G_v).
+\]
+At each $w \in S$, since $M$ is full and $D \ge 1$, some entry of $H_w \iota_w(M_i) G_w$ is nonzero; pick an entry $\alpha \in L_w^\times$ attaining $\max_{i,p,q} |(H_w \iota_w(M_i) G_w)_{pq}|_{L_w}$, and rescale $H'_w := \alpha^{-1} H_w$. Then $H'_w \iota_w(M_i) G_w$ has all entries of norm $\le 1$ and $|\det(H'_w G_w)|_{L_w}^{-1/D} = \operatorname{finObj}_w(M; L_w, H_w, G_w)$ identically. Outside $S$, all entries of $M_i$ have $|\cdot|_w \le 1$ since $S \supseteq S_{\mathrm{bad}}(M)$. Applying Theorem~\ref{thm:hn-master} and \eqref{eq:deg-diff} to the resulting adelic pair $P = (G_{1,v}, H_v; G_w, H'_w)$ gives
+\[
+  0 \;\le\; \deg_F(K^D) - \deg_E(K^D)
+  \;\le\; D\left(\sum_{v \mid \infty} n_v \log \operatorname{archObj}_v + \sum_{w \in S} n_w \log \operatorname{finObj}_w\right).
+\]
+
+(2) Fixing $H_v = G_v = I_D$ at all other places in (1) bounds $\log \operatorname{archObj}_{v_0}(M; H, G)$ (resp.\ $\log \operatorname{finObj}_{w_0}(M; L, H, G)$) from below by a constant independent of $(H, G)$ (and $L$), so taking the infimum yields $q_{v_0}(M) > 0$ (resp.\ $q_{w_0}(M) > 0$).
+
+(3) Taking $H = G = I_D$ over $K$ at $w \notin S_{\mathrm{bad}}(M)$ gives $q_w(M) \le 1$, hence $n_w \log q_w(M) \le 0$. Choosing $(1+\varepsilon)$-near-minimizers at $v \mid \infty$ and $w \in S$ in (1) and letting $\varepsilon \to 0^+$ yields
+\begin{equation}\label{eq:partial-nonneg}
+  \sum_{v \in M_K^\infty} n_v \log q_v(M) + \sum_{w \in S} n_w \log q_w(M) \;\ge\; 0
+  \qquad \forall \text{ finite } S \supseteq S_{\mathrm{bad}}(M).
+\end{equation}
+Thus the nonnegative tail terms $\{ -n_w \log q_w(M) : w \notin S_{\mathrm{bad}}(M) \}$ have uniformly bounded finite partial sums, proving absolute convergence; passing to the limit along finite $S \uparrow M_K^{\mathrm{fin}}$ in \eqref{eq:partial-nonneg} gives $DB(M) \ge 0$.
+
+(4) Bijecting $(H, G) \mapsto (H P, Q G)$ at every place gives $q_v(P M Q) = q_v(M) |\det(PQ)|_v^{1/D}$ at every $v \in M_K$; summing $n_v \log q_v$ cancels $\frac{1}{D} \sum_v n_v \log |\det(PQ)|_v = 0$ by \eqref{eq:product-formula}.
+
+(5) At each $v \mid \infty$, for any $H, G \in \GL_D(\CC)$, Lemma~\ref{lem:arch-basic}(3) yields $H_1, G_1 \in \GL_{D_1}(\CC)$ and $H_2, G_2 \in \GL_{D_2}(\CC)$ with $|\det(H_1 G_1)|\,|\det(H_2 G_2)| = |\det(H G)|$ and $S_1 + S_2 \le S_M$, where $S_1 = \sum_i \|H_1 A_i G_1\|_F^2$, $S_2 = \sum_i \|H_2 B_i G_2\|_F^2$, $S_M = \sum_i \|H M_i G\|_F^2$. By weighted concavity of $\log$ with weights $D_1/D$ and $D_2/D$,
+\[
+  \frac{D_1}{D}\log\frac{S_1}{D_1} + \frac{D_2}{D}\log\frac{S_2}{D_2}
+  \;\le\; \log\frac{S_1 + S_2}{D} \;\le\; \log\frac{S_M}{D}.
+\]
+Halving and subtracting $\frac{1}{D}\log|\det(HG)| = \frac{D_1}{D}\cdot\frac{1}{D_1}\log|\det(H_1G_1)| + \frac{D_2}{D}\cdot\frac{1}{D_2}\log|\det(H_2G_2)|$ gives $D_1 \log q_v(A) + D_2 \log q_v(B) \le D \log \operatorname{archObj}_v(M; H, G)$; taking the infimum yields $D_1 \log q_v(A) + D_2 \log q_v(B) \le D \log q_v(M)$. At each $w < \infty$, Lemma~\ref{lem:max-pivot}(5) gives $\max(T_1, T_2) \le T_M$ and $|\det(H_1 G_1)|_{L_w} |\det(H_2 G_2)|_{L_w} = |\det(H G)|_{L_w}$, whence $\frac{D_1}{D}\log T_1 + \frac{D_2}{D}\log T_2 \le \log T_M$ and therefore $D_1 \log q_w(A) + D_2 \log q_w(B) \le D \log q_w(M)$. Summing over all places yields $DB(A) + DB(B) \le DB(M)$.
+
+(6) By (5) it suffices to prove the local upper bounds $q_v(A \oplus B)^D \le q_v(A)^{D_1} q_v(B)^{D_2}$ for every $v \in M_K$ ($D = D_1 + D_2$).
+\begin{itemize}
+  \item At $v \in M_K^\infty$: given arbitrary $H_1, G_1 \in \GL_{D_1}(\CC)$ and $H_2, G_2 \in \GL_{D_2}(\CC)$, rescale $H_1$ and $H_2$ by positive reals (which leaves $\operatorname{archObj}_v$ unchanged) so that $\frac{1}{D_1}\sum_i \|H_1 \sigma_v(A_i) G_1\|_F^2 = \frac{1}{D_2}\sum_i \|H_2 \sigma_v(B_i) G_2\|_F^2 = 1$. Putting $H = H_1 \oplus H_2$ and $G = G_1 \oplus G_2$ gives $\frac{1}{D}\sum_i \|H \sigma_v(A_i \oplus B_i) G\|_F^2 = 1$ and $|\det(HG)|^{-1} = |\det(H_1 G_1)|^{-1} |\det(H_2 G_2)|^{-1}$, so
+  \[
+    \operatorname{archObj}_v(A \oplus B; H, G)^D \;=\; \operatorname{archObj}_v(A; H_1, G_1)^{D_1} \operatorname{archObj}_v(B; H_2, G_2)^{D_2}.
+  \]
+  Taking infima gives $q_v(A \oplus B)^D \le q_v(A)^{D_1} q_v(B)^{D_2}$.
+  \item At $w \in M_K^{\mathrm{fin}}$: given $(E_1, \iota_1, |\cdot|_1), (E_2, \iota_2, |\cdot|_2) \in \mathcal{E}_w$ with $H_1, G_1 \in \GL_{D_1}(E_1)$ and $H_2, G_2 \in \GL_{D_2}(E_2)$, we first embed both into a common valued extension $(E, |\cdot|_E) \in \mathcal{E}_w$. Pass to the completions $\widehat{E}_1, \widehat{E}_2$, which are non-archimedean Banach algebras over the locally compact (hence spherically complete) field $K_w$. By the non-archimedean Hahn--Banach theorem over $K_w$, the completed projective tensor product $\mathcal{A} := \widehat{E}_1 \widehat{\otimes}_{K_w} \widehat{E}_2$ satisfies $\|1 \otimes 1\|_\otimes = 1 \ne 0$, so its Berkovich spectrum $\mathcal{M}(\mathcal{A})$ is nonempty \cite[Theorem~1.2.1]{Berkovich90}. Choose a bounded multiplicative ultrametric seminorm $|\cdot| \in \mathcal{M}(\mathcal{A})$. For every $x \in \widehat{E}_1^\times$, $|x \otimes 1| \le |x|_1$ and $|x^{-1} \otimes 1| \le |x|_1^{-1}$ force $|x \otimes 1| = |x|_1$, and identically $|1 \otimes y| = |y|_2$ on $\widehat{E}_2$. Quotienting by the prime ideal $\mathfrak{p} = \{a \in \mathcal{A} : |a| = 0\}$ and passing to $E := \operatorname{Frac}(\mathcal{A}/\mathfrak{p})$ with the induced absolute value $|\cdot|_E$ gives a common extension $(E, |\cdot|_E) \in \mathcal{E}_w$. Now let $S_1 := \max_i \|H_1 \iota_1(A_i) G_1\|_\infty > 0$ and $S_2 := \max_i \|H_2 \iota_2(B_i) G_2\|_\infty > 0$ (both strictly positive since $A, B$ are full, hence nonzero). Because $S_1$ and $S_2$ are attained at actual nonzero matrix entries in $E^\times$, their ratio yields $c \in E^\times$ with $|c|_E = S_2 / S_1$. Setting $H := (c H_1) \oplus H_2$ and $G := G_1 \oplus G_2$ in $\GL_D(E)$ gives $\max_i \|H (A_i \oplus B_i) G\|_\infty = \max(|c|_E S_1, S_2) = S_2$ and
+  \begin{align*}
+    \operatorname{finObj}_w(A \oplus B; E, H, G)^D
+    &\;=\; \frac{S_2^{D_1 + D_2}}{(S_2/S_1)^{D_1} |\det(H_1 G_1)|_E |\det(H_2 G_2)|_E} \\
+    &\;=\; \operatorname{finObj}_w(A; E_1, H_1, G_1)^{D_1} \operatorname{finObj}_w(B; E_2, H_2, G_2)^{D_2}.
+  \end{align*}
+  Taking infima gives $q_w(A \oplus B)^D \le q_w(A)^{D_1} q_w(B)^{D_2}$.
+\end{itemize}
+Summing over all places yields $DB(A \oplus B) \le DB(A) + DB(B)$, hence equality.
+\end{proof}
+
+\subsection{Proof of Theorems B, B', and A}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Let $M \in \Mat_D(K)^m$ be strictly full with $D \ge 2$. Fix any finite set $S \supseteq S_{\mathrm{bad}}(M)$ and any $\varepsilon > 0$. By Lemma~\ref{lem:sinkhorn}(2), at each $v \in M_K^\infty$ there exist $H_v, G_v \in \GL_D(\CC)$ such that $A_{i,v} = H_v \sigma_v(M_i) G_v$ satisfies both vertical and horizontal stack contractions ($\sum_i A_{i,v}^* A_{i,v} \le I_D$ and $\sum_i A_{i,v} A_{i,v}^* \le I_D$) and $|\det(H_v G_v)|^{-1/D} \le (1 + \varepsilon) q_v(M)$. At each $w \in S$, pick a $(1+\varepsilon)$-near-minimizer $(L_w, H_w, G_w)$ and rescale $H_w$ by a maximal entry as in Theorem~\ref{thm:pos-summable}(1) so that $P = (G_v, H_v; G_w, H_w)$ is finitely contractive, vertically contractive, and horizontally contractive for $M$. Write $x_P := \deg_F(K^D) - \deg_E(K^D)$. We claim that
+\begin{equation}\label{eq:strictly-full-pair}
+  x_P \;\ge\; \frac{D}{2}\log\!\left(1 + \frac{1}{D}\right).
+\end{equation}
+Consider three exhaustive cases for the adelic metrics $E$ and $F$ of $P$:
+
+\emph{Case 1: $E$ is not semistable.} Then the first HN layer $E_1$ satisfies $1 \le r_1 < D$. By strict fullness, $s_1 = \dim M(E_1) \ge r_1 + 1$. Since $s \mapsto \frac{s}{2}\log(s/r_1)$ is increasing for $s \ge r_1 + 1$ and $\log(r_1/(r_1+1)) < r_1/(r_1+1) - 1 = -1/(r_1+1)$, Theorem~\ref{thm:hn-master} gives
+\[
+  x_P \;\ge\; \frac{s_1}{2}\log\!\left(\frac{s_1}{r_1}\right)
+  \;\ge\; \frac{r_1 + 1}{2}\log\!\left(1 + \frac{1}{r_1}\right)
+  \;>\; \frac{1}{2}
+  \;>\; \frac{D}{2}\log\!\left(1 + \frac{1}{D}\right),
+\]
+where the last inequality holds because $\log(1 + 1/D) < 1/D$.
+
+\emph{Case 2: $F$ is not semistable.} By Lemma~\ref{lem:hn-existence}(3), $F^*$ is not semistable. The dual pair $P^*$ has source metric $F^*$, target metric $E^*$, identical degree gap $x_{P^*} = x_P$, and is finitely contractive and vertically contractive for the strictly full transpose tuple $M^T$ (Lemma~\ref{lem:basic-full}(2)). Applying Case~1 to $(M^T, P^*)$ yields $x_P > \frac{1}{2} > \frac{D}{2}\log(1 + 1/D)$.
+
+\emph{Case 3: Both $E$ and $F$ are semistable.} For each index $i \in \{1, \dots, m\}$, let $k_i := \rk(M_i)$. If $k_i \ge 1$, set $U_i := \ker M_i \subsetneq K^D$ (so $\dim(K^D / U_i) = k_i$) and $W_i := \im M_i \subseteq K^D$ ($\dim W_i = k_i$). Apply the subquotient degree step \eqref{eq:subquotient-step} with $(U_1, U_2) = (U_i, K^D)$ and $W = \{0\}$:
+\begin{itemize}
+  \item By semistability of $E$, $\deg_E(K^D) - \deg_E(U_i) \ge k_i \mu_E(K^D) = \frac{k_i}{D} \deg_E(K^D)$.
+  \item By semistability of $F$, $\deg_F(W_i) \le k_i \mu_F(K^D) = \frac{k_i}{D} \deg_F(K^D)$.
+  \item At each $v \mid \infty$, the $k_i$ positive eigenvalues $\lambda_{i,\ell,v}$ of $(A_{i,v} \widehat{U}_{i,v})^* (A_{i,v} \widehat{U}_{i,v})$ satisfy $\sum_{\ell=1}^{k_i} \lambda_{i,\ell,v} = \|A_{i,v} \widehat{U}_{i,v}\|_F^2 \le \|A_{i,v}\|_F^2$.
+\end{itemize}
+Therefore
+\[
+  \frac{k_i}{D} x_P
+  \;\ge\; \deg_F(W_i) - \bigl(\deg_E(K^D) - \deg_E(U_i)\bigr)
+  \;\ge\; \sum_{v \in M_K^\infty} n_v \left(-\frac{1}{2}\sum_{\ell=1}^{k_i} \log \lambda_{i,\ell,v}\right).
+\]
+By AM--GM on the $k_i$ positive numbers $\lambda_{i,\ell,v}$ at each $v \mid \infty$ followed by concavity of $\log$ over the weights $n_v$ ($\sum_{v \mid \infty} n_v = 1$),
+\[
+  \frac{k_i}{D} x_P
+  \;\ge\; \sum_{v \in M_K^\infty} n_v \cdot \frac{k_i}{2}\log\!\left(\frac{k_i}{\|A_{i,v}\|_F^2}\right)
+  \;\ge\; \frac{k_i}{2}\log\!\left(\frac{k_i}{\sum_{v \mid \infty} n_v \|A_{i,v}\|_F^2}\right),
+\]
+which rearranges to $\sum_{v \mid \infty} n_v \|A_{i,v}\|_F^2 \ge k_i e^{-2 x_P / D}$. This also holds trivially when $k_i = 0$. Summing over $i = 1, \dots, m$ and using vertical contractivity ($\sum_i \|A_{i,v}\|_F^2 = \tr(\sum_i A_{i,v}^* A_{i,v}) \le D$) gives
+\[
+  D \;\ge\; \sum_{v \in M_K^\infty} n_v \sum_{i=1}^m \|A_{i,v}\|_F^2 \;\ge\; e^{-2 x_P / D} \sum_{i=1}^m k_i.
+\]
+Since $M$ is strictly full and $D \ge 2$, Lemma~\ref{lem:rank-sum}(3) gives $\sum_{i=1}^m k_i \ge D + 1$, whence $D \ge (D + 1) e^{-2 x_P / D}$, i.e., $x_P \ge \frac{D}{2}\log(1 + 1/D)$. This proves \eqref{eq:strictly-full-pair} in all three cases.
+
+Finally, by construction of $P$ and \eqref{eq:deg-diff},
+\[
+  \frac{D}{2}\log\!\left(1 + \frac{1}{D}\right)
+  \;\le\; x_P
+  \;\le\; D\left(\sum_{v \in M_K^\infty} n_v \log q_v(M) + \sum_{w \in S} n_w \log q_w(M)\right)
+  \;+\; D\Bigl(1 + \sum_{w \in S} n_w\Bigr) \log(1 + \varepsilon).
+\]
+Letting $\varepsilon \to 0^+$ and then passing to the limit along finite $S \uparrow M_K^{\mathrm{fin}}$ (using absolute summability from Theorem~\ref{thm:pos-summable}(3)) gives $DB(M) \ge \frac{D}{2}\log(1 + 1/D)$. Since $(1 + 1/D)^D$ is increasing in $D \ge 1$ by Bernoulli's inequality, for all $D \ge 2$ we have $\frac{D}{2}\log(1+1/D) \ge \log(3/2) > \frac{1}{2}\log 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dim2-exact}]
+Let $M = (M_1, \dots, M_m) \in \Mat_2(K)^m$ be strictly full, and set $R := \sum_{i=1}^m \rk(M_i)$.
+
+\emph{Case 1: $R \ge 4$.} Construct balanced adelic pairs $P$ as in the proof of Theorem~\ref{thm:B}. If $E$ is unstable, its first HN layer satisfies $1 \le r_1 < 2$, hence $r_1 = 1$ and $s_1 = \dim M(E_1) = 2$ by strict fullness; Theorem~\ref{thm:hn-master} gives $x_P \ge \frac{2}{2}\log(2/1) = \log 2$. If $F$ is unstable, dualizing to $(M^T, P^*)$ identically gives $x_P \ge \log 2$. If both $E$ and $F$ are semistable, \eqref{eq:strictly-full-pair}'s Case~3 rank-sum inequality gives $2 \ge R e^{-x_P} \ge 4 e^{-x_P}$, whence $x_P \ge \log 2$. Passing to the limit $\varepsilon \to 0^+$ and $S \uparrow M_K^{\mathrm{fin}}$ gives $DB(M) \ge \log 2$.
+
+\emph{Case 2: $R \le 3$.} By Lemma~\ref{lem:rank-sum}(3), $R \ge 2 + \max_i \rk(M_i)$ and $R \ge 3$. Thus $R = 3$ and every slice has rank $\le 1$, so there are exactly three nonzero slices $M_{i_1}, M_{i_2}, M_{i_3}$, each of rank $1$. Factor them as $M_{i_k} = u_k v_k^T$ with nonzero vectors $u_k, v_k \in K^2$ ($k = 1, 2, 3$). If some pair $v_r, v_s$ ($r \ne s$) were linearly dependent, choosing a nonzero $x \in K^2$ orthogonal to $v_r$ (hence also to $v_s$) would give $M(K x) \subseteq K u_t$ (where $\{r, s, t\} = \{1, 2, 3\}$), contradicting strict fullness ($\dim M(K x) = 2$). By transpose duality (Lemma~\ref{lem:basic-full}(2)), every pair $u_r, u_s$ ($r \ne s$) is likewise linearly independent. Hence each scalar
+\[
+  c_{rs} \;:=\; \det[u_r, u_s] \det[v_r, v_s] \;\in\; K^\times
+  \qquad (1 \le r < s \le 3)
+\]
+is nonzero, as is $C := c_{12} c_{13} c_{23} \in K^\times$.
+
+At each infinite place $v \in M_K^\infty$ and arbitrary $H, G \in \GL_2(\CC)$, put $x_k := H \sigma_v(u_k) \ne 0$, $y_k := G^T \sigma_v(v_k) \ne 0$, and $t_k := \|x_k\|_2 \|y_k\|_2 = \|H \sigma_v(M_{i_k}) G\|_F > 0$. Rescaling $a_k := \sqrt{\|y_k\|_2 / \|x_k\|_2}\, x_k$ and $b_k := \sqrt{\|x_k\|_2 / \|y_k\|_2}\, y_k$ gives $\|a_k\|_2^2 = \|b_k\|_2^2 = t_k$ and $\det[a_r, a_s]\det[b_r, b_s] = \det(H G)\, \sigma_v(c_{rs})$. Put $h := \frac{1}{2}\sum_{i=1}^m \|H \sigma_v(M_i) G\|_F^2 \ge \frac{1}{2}(t_1^2 + t_2^2 + t_3^2)$. Writing $P = \sum_k |a_{k,1}|^2$, $Q = \sum_k |a_{k,2}|^2$, $R_a = \sum_k a_{k,1}\overline{a_{k,2}}$, Lagrange's identity gives
+\[
+  \sum_{1 \le r < s \le 3} |\det[a_r, a_s]|^2 \;=\; P Q - |R_a|^2 \;\le\; \frac{(P + Q)^2}{4} \;=\; \frac{(t_1 + t_2 + t_3)^2}{4} \;\le\; \frac{3(t_1^2 + t_2^2 + t_3^2)}{4} \;\le\; \frac{3h}{2},
+\]
+and identically $\sum_{r < s} |\det[b_r, b_s]|^2 \le \frac{3h}{2}$. Setting $d_{rs} := |\det[a_r, a_s]|\,|\det[b_r, b_s]| = |\det(HG)|\,|\sigma_v(c_{rs})|$, the elementary inequality $d_{rs} \le \frac{1}{2}(|\det[a_r, a_s]|^2 + |\det[b_r, b_s]|^2)$ gives $d_{12} + d_{13} + d_{23} \le \frac{3h}{2}$, so three-term AM--GM yields
+\[
+  8 |\det(HG)|^3 |\sigma_v(C)| \;=\; 8 d_{12} d_{13} d_{23} \;\le\; 8 \left(\frac{d_{12} + d_{13} + d_{23}}{3}\right)^{\!3} \;\le\; h^3.
+\]
+Dividing by $|\det(HG)|^3$ gives $8 |\sigma_v(C)| \le \operatorname{archObj}_v(M; H, G)^6$, and taking the infimum yields $8 |\sigma_v(C)| \le q_v(M)^6$.
+
+At each finite place $w \in M_K^{\mathrm{fin}}$, let $(L, \iota, |\cdot|_L) \in \mathcal{E}_w$, $H, G \in \GL_2(L)$, and $S := \max_i \|H \iota(M_i) G\|_\infty$. Setting $X := H \iota(M_{i_r}) G$ and $Y := H \iota(M_{i_s}) G$ for $r < s$, direct expansion of the rank-$1$ outer products gives
+\[
+  \det(H G)\, \iota(c_{rs}) \;=\; X_{11} Y_{22} - X_{12} Y_{21} - X_{21} Y_{12} + X_{22} Y_{11}.
+\]
+By the ultrametric inequality, $|\det(HG)|_L |c_{rs}|_w \le S^2$. Multiplying over the three pairs $r < s$ yields $|C|_w \le S^6 |\det(HG)|_L^{-3} = \operatorname{finObj}_w(M; L, H, G)^6$, hence $|C|_w \le q_w(M)^6$. Taking logarithms at all places, weighting by $n_v$, and summing via the product formula \eqref{eq:product-formula} for $C \in K^\times$ gives
+\begin{align*}
+  3 \log 2
+  &\;=\; \sum_{v \mid \infty} n_v (3 \log 2 + \log |C|_v) + \sum_{w < \infty} n_w \log |C|_w \\
+  &\;\le\; 6 \left(\sum_{v \mid \infty} n_v \log q_v(M) + \sum_{w < \infty} n_w \log q_w(M)\right) \;=\; 3 DB(M),
+\end{align*}
+proving $DB(M) \ge \log 2$.
+
+\emph{Sharpness.} For $M = (E_{11}, E_{22}, \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\bigr))$ over any number field $K$, every nonzero $x = (x_1, x_2)^T \in K^2$ has $M_1 x = (x_1, 0)^T$, $M_2 x = (0, x_2)^T$, $M_3 x = (x_1 + x_2)(1, 1)^T$, which span $K^2$ in all cases ($x_1 = 0$, $x_2 = 0$, or $x_1 x_2 \ne 0$); thus $M$ is strictly full, so $DB(M) \ge \log 2$. Conversely, at every finite place $w$ all entries lie in $\{0, 1\}$, so $q_w(M) \le 1$. At every infinite place $v$, testing
+\[
+  H \;=\; \begin{pmatrix} 1 & -1/2 \\ 0 & \sqrt{3}/2 \end{pmatrix}, \qquad G \;=\; H^T
+\]
+gives $H^* H = G G^* = \bigl(\begin{smallmatrix} 1 & -1/2 \\ -1/2 & 1 \end{smallmatrix}\bigr)$, $|\det(HG)| = 3/4$, and $\|H M_i G\|_F^2 = 1$ for each $i = 1, 2, 3$, so $q_v(M) \le \sqrt{3/2}\cdot (3/4)^{-1/2} = \sqrt{2}$. Hence $DB(M) \le 2 \sum_{v \mid \infty} n_v \log\sqrt{2} = \log 2$, establishing $DB(M) = \log 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+\emph{Step 1: $\condF \implies DB(M) = 0$.} By $\GL_D(K) \times \GL_D(K)$-invariance (Theorem~\ref{thm:pos-summable}(4)), assume $M_i$ are upper triangular with unique nonzero diagonal entry $d_r := (M_{i_r})_{rr} \in K^\times$ at each row $r \in \{1, \dots, D\}$. Put $\Delta := \prod_{r=1}^D d_r \in K^\times$.
+\begin{itemize}
+  \item At each infinite place $v \in M_K^\infty$, for any real $t \ge 1$ test $H_t := \operatorname{diag}(t, t^2, \dots, t^D)$ and $G_t := \operatorname{diag}(t^{-1}\sigma_v(d_1)^{-1}, \dots, t^{-D}\sigma_v(d_D)^{-1})$. Then $|\det(H_t G_t)| = |\Delta|_v^{-1}$, the diagonal entries of $H_t \sigma_v(M_i) G_t$ contribute exactly $D$ to $\sum_i \|H_t \sigma_v(M_i) G_t\|_F^2$, and every strictly upper-triangular entry $(p < q)$ is scaled by $t^{p-q} \le t^{-1}$. Hence $q_v(M) \le \sqrt{1 + C_v / (D t^2)}\, |\Delta|_v^{1/D}$; letting $t \to \infty$ gives $q_v(M) \le |\Delta|_v^{1/D}$.
+  \item At each finite place $w \in M_K^{\mathrm{fin}}$, choose $\pi_w \in K^\times$ with $|\pi_w|_w > 1$ (e.g.\ the inverse of a nonzero element of the maximal ideal $\mathfrak{p}_w \subset \mathcal{O}_K$), and pick $N \in \mathbb{N}$ so that $t := \pi_w^N$ satisfies $|t|_w \ge \max(1, \max_{i,p,q} |(M_i)_{pq} d_q^{-1}|_w)$. Testing $H_N = \operatorname{diag}(t, \dots, t^D)$ and $G_N = \operatorname{diag}(t^{-1} d_1^{-1}, \dots, t^{-D} d_D^{-1})$ over $K$ makes every entry of $H_N M_i G_N$ have $|\cdot|_w \le 1$ while $|\det(H_N G_N)|_w = |\Delta|_w^{-1}$, yielding $q_w(M) \le |\Delta|_w^{1/D}$.
+\end{itemize}
+Summing $n_v \log q_v(M) \le \frac{1}{D} n_v \log |\Delta|_v$ over all $v \in M_K$ and applying the product formula \eqref{eq:product-formula} gives $DB(M) \le 0$. Combined with $DB(M) \ge 0$ (Theorem~\ref{thm:pos-summable}(3)), we get $DB(M) = 0$.
+
+\emph{Step 2: $\neg\condF \implies DB(M) \ge \frac{1}{2}\log 2$.} We induct strongly on $D \ge 1$.
+\begin{itemize}
+  \item \emph{Base case $D = 1$.} Since $M$ is full and fails $\condF$, there exist two distinct indices $i_1 \ne i_2$ with $a_1 := (M_{i_1})_{11} \ne 0$ and $a_2 := (M_{i_2})_{11} \ne 0$. For any $H, G$ in $1 \times 1$ matrices, $\operatorname{archObj}_v(M; H, G) = (\sum_i |M_i|_v^2)^{1/2} \ge \sqrt{|a_1|_v^2 + |a_2|_v^2} \ge \sqrt{2}\, |a_1 a_2|_v^{1/2}$ at every $v \mid \infty$, and $\operatorname{finObj}_w(M; L, H, G) = \max_i |M_i|_w \ge \max(|a_1|_w, |a_2|_w) \ge |a_1 a_2|_w^{1/2}$ at every $w < \infty$. Taking logarithms, multiplying by $n_v$, summing over $v \in M_K$, and applying \eqref{eq:product-formula} to $a_1 a_2 \in K^\times$ gives $DB(M) \ge \frac{1}{2}\log 2$.
+  \item \emph{Inductive step $D \ge 2$.} If $M$ is strictly full, Theorem~\ref{thm:B} gives $DB(M) \ge \frac{D}{2}\log(1+1/D) > \frac{1}{2}\log 2$. Otherwise, $M$ has a proper nonzero tight subspace $U$; by Lemma~\ref{lem:basic-full}(4), $M$ is $\GL_D(K) \times \GL_D(K)$-equivalent to a block upper-triangular tuple $\begin{pmatrix} A & C \\ 0 & B \end{pmatrix}$ with full diagonal blocks $A \in \Mat_{D_1}(K)^m$ and $B \in \Mat_{D_2}(K)^m$ ($1 \le D_1, D_2 < D$). Since $M$ fails $\condF$, Lemma~\ref{lem:basic-full}(4) implies that at least one of $A$ or $B$ fails $\condF$. By invariance, block superadditivity, nonnegativity (Theorem~\ref{thm:pos-summable}), and the induction hypothesis on the failing block, $DB(M) \ge DB(A) + DB(B) \ge \frac{1}{2}\log 2$.
+\end{itemize}
+
+\emph{Step 3: Equivalence and sharpness.} Since $\frac{1}{2}\log 2 > 0$, Steps~1 and~2 together give $DB(M) = 0 \iff \condF$. Sharpness at $(I_D, E_{11})$ is proved in Proposition~\ref{prop:sharp-witness-A} below.
+\end{proof}
+
+% ==============================================================================
+\section{Approach 2: Determinantal Pencils, Weighted Filtrations, and Theorem D}\label{sec:proof2}
+
+We now present our second approach to Theorem~\ref{thm:A} (building on the foundational properties of Theorem~\ref{thm:pos-summable} and Proposition~\ref{prop:base-change}) together with the complete proof of Theorem~\ref{thm:D}. This framework is also the engine behind the exact singular minimum in Theorem~\ref{thm:C}.
+
+\subsection{Proof of Theorem D (pairwise Newton-vertex bounds)}
+
+\begin{lemma}[Binary extremal subset inequalities]\label{lem:binary-subsets}
+Let $d \ge 1$ and $a, b \in \CC^d$, and put $h := \frac{1}{d}\sum_{j=1}^d (|a_j|^2 + |b_j|^2)$. For $0 \le s \le d$, set
+\[
+  r_s \;:=\; \max_{|S|=s} \prod_{j \in S} |a_j| \prod_{j \notin S} |b_j|.
+\]
+Then for any $0 \le k, \ell \le d$ with $k \ne \ell$,
+\begin{equation}\label{eq:binary-rk-rl}
+  r_k r_\ell \;\le\; 2^{-|k - \ell|} h^d,
+  \qquad\text{and}\qquad
+  r_k^2 + r_\ell^2 \;\le\; h^d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose subsets $S_1, S_2 \subseteq \{1, \dots, d\}$ of cardinalities $k, \ell$ attaining $r_k, r_\ell$. Their symmetric difference $\Delta := S_1 \triangle S_2$ satisfies $|\Delta| \ge |k - \ell|$. For each $j \in \Delta$, the coordinate-$j$ factor in $r_k r_\ell$ is $|a_j||b_j| \le \frac{1}{2}(|a_j|^2 + |b_j|^2)$; for $j \notin \Delta$, it is $|a_j|^2$ or $|b_j|^2 \le |a_j|^2 + |b_j|^2$. Multiplying over $j = 1, \dots, d$ and applying AM--GM yields
+\[
+  r_k r_\ell \;\le\; 2^{-|\Delta|} \prod_{j=1}^d (|a_j|^2 + |b_j|^2) \;\le\; 2^{-|k-\ell|} h^d.
+\]
+For the second inequality, since $k \ne \ell$ forces $S_1 \ne S_2$, the two terms corresponding to $S_1$ and $S_2$ appear as distinct nonnegative summands in the expansion
+\[
+  \prod_{j=1}^d (|a_j|^2 + |b_j|^2) \;=\; \sum_{S \subseteq \{1,\dots,d\}} \prod_{j \in S} |a_j|^2 \prod_{j \notin S} |b_j|^2,
+\]
+whence $r_k^2 + r_\ell^2 \le \prod_{j=1}^d (|a_j|^2 + |b_j|^2) \le h^d$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+Let $\alpha \ne \beta$ be two distinct vertices of $\Newt(P)$. Since $P$ is homogeneous of degree $d$, $\sum_i \alpha_i = \sum_i \beta_i = d$. Put $J := \{i : \alpha_i > \beta_i\}$, and define $k := \sum_{i \in J} \alpha_i$, $\ell := \sum_{i \in J} \beta_i$. Then $k - \ell = \frac{1}{2}\|\alpha - \beta\|_1 > 0$.
+
+For each $z \in \TT^m$ (where $\TT = \{u \in \CC : |u| = 1\}$ with normalized Haar measure $dz$), set $A(z) := \sum_{i \in J} z_i B_i$, $C(z) := \sum_{i \notin J} z_i B_i$, and consider the univariate binary pencil
+\[
+  p_z(t) \;:=\; \det\bigl(C(z) + t A(z)\bigr).
+\]
+For any $z \in \TT^m$ with $p_z \not\equiv 0$ (which holds for a.e.\ $z \in \TT^m$ since $P \not\equiv 0$), we simultaneously unitarily triangularize the pair $(C(z), A(z))$: pick a root $t_0 \in \CC \cup \{\infty\}$ of the homogeneous determinant $\det(s C(z) + t A(z)) = 0$ and a nonzero vector $v$ in its kernel; then $C(z) v$ and $A(z) v$ lie in a common 1-dimensional subspace, so choosing unit vectors along $v$ and this common image direction as first basis vectors reduces to a $(d-1) \times (d-1)$ regular binary pencil. By induction, there exist unitaries $U, V$ such that $U A(z) V$ and $U C(z) V$ are upper triangular with diagonal entries $a_1, \dots, a_d$ and $b_1, \dots, b_d$, giving
+\[
+  p_z(t) \;=\; \omega \prod_{j=1}^d (b_j + t a_j), \qquad |\omega| = 1,
+\]
+with $\sum_{j=1}^d (|a_j|^2 + |b_j|^2) \le \|A(z)\|_F^2 + \|C(z)\|_F^2 =: d \cdot h(z)$. Define $r_s(z) := \max_{|S|=s} \prod_{j \in S} |a_j| \prod_{j \notin S} |b_j|$. By Lemma~\ref{lem:binary-subsets},
+\begin{equation}\label{eq:pointwise-rz}
+  r_k(z) r_\ell(z) \;\le\; 2^{-(k-\ell)} h(z)^d,
+  \qquad
+  r_k(z)^2 + r_\ell(z)^2 \;\le\; h(z)^d.
+\end{equation}
+
+To remove any binomial loss when $k, \ell$ are interior $t$-degrees of $p_z$ and to avoid any measurable-selection or integrability issues with $r_s(z)$, form the $N$-th cyclic product
+\[
+  F_N(t, z) \;:=\; \prod_{\zeta^N = 1} p_z(\zeta t) \;=\; \omega^N \prod_{j=1}^d \bigl(b_j^N - (-t)^N a_j^N\bigr).
+\]
+Expanding the right-hand side as a polynomial in $t^N$, every coefficient satisfies $|[t^{Ns}] F_N(t, z)| \le \binom{d}{s} r_s(z)^N$ ($0 \le s \le d$). Set
+\[
+  g_{N, s}(z) \;:=\; \left(\frac{\bigl|[t^{Ns}] F_N(t, z)\bigr|}{\binom{d}{s}}\right)^{\!1/N}.
+\]
+Because $[t^{Ns}] F_N(t, z)$ is a trigonometric polynomial in $z \in \TT^m$ (nonzero for $s \in \{k, \ell\}$ as shown below), $\log g_{N, k}$ and $\log g_{N, \ell}$ are automatically measurable and belong to $L^1(\TT^m)$, and \eqref{eq:pointwise-rz} gives the pointwise bounds
+\begin{equation}\label{eq:pointwise-gN}
+  g_{N, k}(z)\, g_{N, \ell}(z) \;\le\; 2^{-(k-\ell)} h(z)^d,
+  \qquad
+  g_{N, k}(z)^2 + g_{N, \ell}(z)^2 \;\le\; h(z)^d
+  \qquad (\text{a.e.\ } z \in \TT^m).
+\end{equation}
+
+On the other hand, write $P_J(t, z) := \det(C(z) + t A(z)) = \sum_\gamma c_\gamma t^{\sum_{i \in J}\gamma_i} z^\gamma$. Since $\alpha$ is a vertex of $\Newt(P)$, the \emph{only} way to express $N \alpha$ as a sum of $N$ support exponents of $P$ is to pick $\alpha$ in all $N$ factors. Therefore the coefficient of $z^{N\alpha}$ in $[t^{Nk}] F_N(t, z)$ has modulus $|c_\alpha|^N$ (all factors $\zeta^{k}$ multiply to $\pm 1$), and $N\alpha$ is itself a vertex of the Newton polytope of $[t^{Nk}] F_N(t, z)$. Choosing an integral weight $u \in \ZZ^m$ uniquely maximized at $N\alpha$ on this Newton polytope and applying ordinary one-variable Jensen's inequality along $e^{i\theta} \mapsto (e^{iu_1 \theta} z_1, \dots, e^{iu_m \theta} z_m)$ followed by averaging over $z \in \TT^m$ yields
+\begin{equation}\label{eq:jensen-gN}
+  \log |c_\alpha| - \frac{1}{N}\log\binom{d}{k} \;\le\; \int_{\TT^m} \log g_{N, k}(z)\, dz,
+  \qquad
+  \log |c_\beta| - \frac{1}{N}\log\binom{d}{\ell} \;\le\; \int_{\TT^m} \log g_{N, \ell}(z)\, dz.
+\end{equation}
+Adding the two inequalities in \eqref{eq:jensen-gN}, applying the first bound of \eqref{eq:pointwise-gN}, and using Jensen's inequality together with phase orthogonality $\int_{\TT^m} h(z)\, dz = \frac{1}{d}\sum_{i=1}^m \|B_i\|_F^2 = H$ yields
+\[
+  \log|c_\alpha c_\beta| - \frac{1}{N}\log\!\left(\binom{d}{k}\binom{d}{\ell}\right)
+  \;\le\; -(k-\ell)\log 2 + d \int_{\TT^m} \log h(z)\, dz
+  \;\le\; -\frac{\|\alpha-\beta\|_1}{2}\log 2 + d \log H;
+\]
+letting $N \to \infty$ proves \eqref{eq:thmD-prod}. For \eqref{eq:thmD-sumsq}, convexity of $(x, y) \mapsto \log(e^{2x} + e^{2y})$ combined with \eqref{eq:jensen-gN} and the second bound of \eqref{eq:pointwise-gN} gives
+\[
+  \log\!\left(\frac{|c_\alpha|^2}{\binom{d}{k}^{2/N}} + \frac{|c_\beta|^2}{\binom{d}{\ell}^{2/N}}\right)
+  \;\le\; \int_{\TT^m} \log\bigl(g_{N, k}(z)^2 + g_{N, \ell}(z)^2\bigr)\, dz
+  \;\le\; d \int_{\TT^m} \log h(z)\, dz
+  \;\le\; d \log H,
+\]
+and letting $N \to \infty$ establishes \eqref{eq:thmD-sumsq}.
+\end{proof}
+
+\begin{remark}[Generic-rank all-vertices bound]
+For generic complex tuples $(B_1, \dots, B_m)$ of prescribed slice ranks $r_1, \dots, r_m$ with $\sum_i r_i \ge d$, the stronger all-vertices sum-of-squares inequality $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ also holds. First reduce to the vertically balanced case $\sum_i \widetilde{B}_i^* \widetilde{B}_i = I_d$: if $\bigcap_i \ker B_i \ne \{0\}$ then $P \equiv 0$; otherwise set $G_1 := (\sum_i B_i^* B_i)^{-1/2}$ (Lemma~\ref{lem:sinkhorn}(1)) and $\widetilde{B}_i := B_i G_1$, so $|\widetilde{c}_\alpha|^2 = |\det G_1|^2 |c_\alpha|^2$ while $|\det G_1|^{-2} = \det(\sum_i B_i^* B_i) \le (\frac{1}{d}\tr(\sum_i B_i^* B_i))^d = H^d$ by AM--GM. Next, every integral point $\alpha$ of the capped simplex $\{0 \le \alpha_i \le r_i,\; \sum_i \alpha_i = d\}$ is realized by coordinate rank-$1$ slices (giving a nonzero monomial coefficient on the irreducible variety of rank-$\le r_i$ tuples), so generically $\Newt(P)$ equals this capped simplex. Factoring $\widetilde{B}_i = V_i X_i$ with $V_i$ isometric onto $\im \widetilde{B}_i$ makes the vertical stack of $X_i$ a column isometry; every vertex of the capped simplex has at most one partially chosen block ($0 < \alpha_i < r_i$), and projecting that sole partial block onto the orthogonal complement of the fixed columns via Cauchy--Binet gives $|\widetilde{c}_\alpha|^2 \le \sum_{\mathrm{counts}(I) = \alpha} |\det X_I|^2$, which sums over all vertices to $\le 1$, hence $\sum_\alpha |c_\alpha|^2 \le H^d$. The unrestricted all-vertices inequality remains open (Section~\ref{sec:open}).
+\end{remark}
+
+\subsection{Integral weighted filtrations and almost-full permutation lifts}
+Work over $\overline{K}$ (all finitely many bases below live over a finite extension $L/K$, leaving fullness and $DB(M)$ unchanged by Proposition~\ref{prop:base-change}). For integer label weights $w = (w_1, \dots, w_m) \in \ZZ^m$, define
+\begin{equation}\label{eq:cM-def}
+  c_M(w) \;:=\; \min \left\{ \sum_{p=1}^D b_p + \sum_{q=1}^D a_q \right\},
+\end{equation}
+where the minimum ranges over all choices of independent source and target bases of $\overline{K}^D$ and integer vectors $a, b \in \ZZ^D$ satisfying the support constraints
+\begin{equation}\label{eq:filt-ineq}
+  (M_j)_{pq} \ne 0 \;\Longrightarrow\; b_p + a_q \ge w_j
+  \qquad (1 \le j \le m,\; 1 \le p,q \le D).
+\end{equation}
+In any fixed bases, fullness implies via Hall's marriage theorem that the bipartite support graph $\{(p,q) : \exists j,\; (M_j)_{pq} \ne 0\}$ contains a perfect matching, so $\sum_p b_p + \sum_q a_q \ge D \min_j w_j$. Thus the integer minimum $c_M(w)$ is attained. Given an optimal choice, retain precisely the equality entries $b_p + a_q = w_j$ to form the \emph{equality tuple} $L = (L_1, \dots, L_m)$.
+
+\begin{lemma}[Fullness of the equality tuple]\label{lem:eq-tuple-full}
+For any full $M \in \Mat_D(\overline{K})^m$ and $w \in \ZZ^m$, the equality tuple $L$ of an optimal filtration for $c_M(w)$ is full.
+\end{lemma}
+
+\begin{proof}
+Suppose $L$ is not full, so $\delta_{\max} := \max_{U \subseteq \overline{K}^D} (\dim U - \dim L(U)) > 0$. By submodularity of $U \mapsto \dim L(U)$, if $U_1, U_2$ attain $\delta_{\max}$ then so does $U_1 + U_2$; hence there is a \emph{unique} largest-dimensional maximizing subspace $U$. The equality condition implies $L_j \operatorname{diag}(t^{a_q}) = t^{w_j} \operatorname{diag}(t^{-b_p}) L_j$ for all $t \in \overline{K}^\times$. By uniqueness, $U$ is invariant under the source weight torus $\operatorname{diag}(t^{a_q})$, and $Z := L(U)$ is invariant under the target weight torus $\operatorname{diag}(t^{-b_p})$. Choosing bases adapted to $U$ and $Z$ within each weight eigenspace, decrease $a_q$ by $1$ on $U$ and increase $b_p$ by $1$ on $Z$. Any entry of $M_j$ whose constraint $b_p + a_q \ge w_j$ could be violated must have been an equality entry from $U$ to the complement of $Z$ (all non-equality entries had integer slack $\ge 1$), which vanishes by definition of $Z = L(U)$. Thus the modified filtration remains feasible, while the objective changes by $-\dim U + \dim Z = -\delta_{\max} < 0$, contradicting minimality.
+\end{proof}
+
+Define the integer \emph{width} of $M$ in label $i$ by
+\[
+  W_i(M) \;:=\; c_M(e_i) + c_M(-e_i) \;\in\; \ZZ_{\ge 0}.
+\]
+(Nonnegativity $W_i(M) \ge 0$ holds because any two filtrations of a finite-dimensional vector space admit a simultaneous adapted basis; in simultaneous adapted bases for the optimal filtrations of $e_i$ and $-e_i$, summing the two inequalities $(b_p^+ + b_p^-) + (a_q^+ + a_q^-) \ge 0$ over a perfect matching yields $W_i(M) \ge 0$.)
+
+To convert positive widths into lower bounds on $DB(M)$ even when $\det(\sum_i z_i M_i) \equiv 0$, we use almost-full permutation lifts:
+
+\begin{lemma}[Almost-full common permutation lifts]\label{lem:perm-lift}
+Let $L^{(1)}, \dots, L^{(r)} \in \Mat_D(\CC)^m$ be finitely many full tuples. There exists a sequence of $m$-tuples of $n \times n$ permutation matrices $(P_1^{(n)}, \dots, P_m^{(n)})$ ($n \to \infty$) such that
+\[
+  \rk\!\left(\sum_{j=1}^m L_j^{(s)} \otimes P_j^{(n)}\right) \;=\; D n - o(n)
+  \qquad (1 \le s \le r).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $g_1, \dots, g_m$ be the free generators of the free group $F_m$, and for each full tuple $L = L^{(s)}$ let $T(L) := \sum_{j=1}^m L_j \otimes \lambda(g_j)$ acting on $\CC^D \otimes \ell^2(F_m)$, where $\lambda$ is the left regular representation. Because $L$ is full, the linear pencil $\sum_j L_j x_j$ has full inner rank $D$ (no hollow $a \times b$ zero submatrix with $a + b > D$ after scalar basis changes; \cite[Theorem~2.9]{MSY23}). By the characterization of analytic rank via free-group von Neumann algebras in Mai--Speicher--Yin \cite[Corollary~5.12(ii) and Corollary~6.4]{MSY23}, the analytic (Murray--von Neumann) rank of $T(L)$ equals its inner rank $D$; hence $\ker T(L) = \{0\}$, so the spectral measure $\mu_s$ of $T(L^{(s)})^* T(L^{(s)})$ satisfies $\mu_s(\{0\}) = 0$.
+
+Since $F_m$ is residually finite, choose finite quotients $F_m \twoheadrightarrow G_n$ of cardinality $n = |G_n| \to \infty$ whose Cayley graphs have injectivity radius tending to $\infty$, and let $P_j^{(n)}$ be the regular permutation representation of $g_j$ on $\CC^{G_n}$. Put $T_n^{(s)} := \sum_{j=1}^m L_j^{(s)} \otimes P_j^{(n)}$. Because permutation matrices are unitary, the operators $T_n^{(s)}$ satisfy the uniform operator-norm bound $\|T_n^{(s)}\|_{\mathrm{op}} \le \sum_{j=1}^m \|L_j^{(s)}\|_{\mathrm{op}} =: R_s$, so the empirical eigenvalue distributions $\mu_{n,s}$ of $(T_n^{(s)})^* T_n^{(s)}$ and $\mu_s$ are all supported inside the compact interval $[0, R_s^2]$. For every integer $k \ge 1$ and every $s \in \{1, \dots, r\}$, the normalized $k$-th moment $\frac{1}{Dn}\tr(((T_n^{(s)})^* T_n^{(s)})^k)$ coincides with $\int x^k\, d\mu_s(x) = \tau((T(L^{(s)})^* T(L^{(s)}))^k)$ once the injectivity radius exceeds $2k$. Hence $\mu_{n,s} \Rightarrow \mu_s$ weakly. Applying the closed-set Portmanteau inequality to $\{0\}$ gives
+\[
+  \limsup_{n \to \infty} \frac{\dim \ker T_n^{(s)}}{D n}
+  \;=\; \limsup_{n \to \infty} \mu_{n,s}(\{0\})
+  \;\le\; \mu_s(\{0\}) \;=\; 0,
+\]
+so $\rk(T_n^{(s)}) = D n - o(n)$ simultaneously for all $s = 1, \dots, r$.
+\end{proof}
+
+\begin{proposition}[The width inequality]\label{prop:width-ineq}
+For every full tuple $M \in \Mat_D(K)^m$ and every label $i \in \{1, \dots, m\}$,
+\begin{equation}\label{eq:width-ineq}
+  2 DB(M) \;\ge\; W_i(M) \log 2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If $W_i(M) = 0$, the inequality reduces to $DB(M) \ge 0$ (Theorem~\ref{thm:pos-summable}(3); note that nonnegativity also follows directly in the framework below from a single almost-full lift, completion, and single-vertex torus Jensen bound). Assume now that $W_i := W_i(M) \ge 1$. Let $L^+, L^-$ be the equality tuples of optimal filtrations for $w = e_i$ and $w = -e_i$ (full by Lemma~\ref{lem:eq-tuple-full}), and apply Lemma~\ref{lem:perm-lift} to obtain common $n \times n$ permutation matrices $P_j^{(n)}$ with $\rk(\sum_j L_j^\pm \otimes P_j^{(n)}) = Dn - o(n)$. Set $N := Dn$ and $T_n(z) := \sum_j z_j M_j \otimes P_j^{(n)}$.
+
+For $w = e_i$, pick a nonzero maximal minor of $\sum_j L_j^+ \otimes P_j^{(n)}$ in its adapted bases of size $r_+ = N - o(n)$. In the corresponding minor of $T_n(z)$ in the same adapted bases, every determinant term has $z_i$-degree at most the sum of its selected row and column weights, and the equality terms are precisely the nonzero determinant expansion of the $L^+$-minor. Since the $o(n)$ omitted rows and columns have uniformly bounded weights, this minor has a nonzero term of $z_i$-degree $n c_M(e_i) + o(n)$. By Cauchy--Binet, some minor of $T_n(z)$ of size $r_+$ in the \emph{original} bases has a nonzero term of $z_i$-degree $n c_M(e_i) + o(n)$. Symmetrically, for $w = -e_i$, some original-basis minor of $T_n(z)$ of size $r_- = N - o(n)$ has a nonzero term of $z_i$-degree $-n c_M(-e_i) + o(n)$.
+
+For each of these two minors, let $C_\pm^{(n)} \in \Mat_N(\{0, 1\})$ be a $0$--$1$ partial permutation matrix matching its complementary rows and columns, so $\rk(C_\pm^{(n)}) = \|C_\pm^{(n)}\|_F^2 = N - r_\pm = o(n)$. Introduce two auxiliary variables $u, v$ and form the completed determinant pencil
+\begin{equation}\label{eq:Qn-completion}
+  Q_n(z, u, v) \;:=\; \det\!\bigl(T_n(z) + u C_+^{(n)} + v C_-^{(n)}\bigr).
+\end{equation}
+Because $[u^{N-r_+} v^0] Q_n$ and $[u^0 v^{N-r_-}] Q_n$ recover the two chosen minors up to sign, $Q_n \not\equiv 0$ and its maximum and minimum $z_i$-degrees differ by at least $n W_i - o(n)$. Choose two vertices $\alpha_n, \beta_n$ of $\Newt(Q_n)$ realizing the maximum and minimum $z_i$-degrees, with nonzero algebraic coefficients $p_n, q_n \in K^\times$ (after passing to a finite extension of $K$ if needed, leaving $DB(M)$ unchanged by Proposition~\ref{prop:base-change}). For large $n$, $\alpha_n \ne \beta_n$ and $\|\alpha_n - \beta_n\|_1 \ge 2(\alpha_{n,i} - \beta_{n,i}) \ge 2 n W_i - o(n)$.
+
+Fix any finite set of places $S \supseteq M_K^\infty \cup S_{\mathrm{bad}}(M)$ and arbitrary local choices $(H_v, G_v)$ at $v \in S$. Rescaling $H_v$ by a $D$-th root of $\det(H_v G_v)^{-1}$ (inside an algebraic extension of $L_w$ at finite $w \in S$, which is permitted by $\mathcal{E}_w$), we may assume $\det(H_v G_v) = 1$ for all $v \in S$. Applying $H_v \otimes I_n$ and $G_v \otimes I_n$ leaves $Q_n$ unchanged:
+\begin{itemize}
+  \item At $v \mid \infty$, the squared Frobenius norm sum of the transformed coefficient matrices of $Q_n$ is $n D s_v^2 + o(n)$, where $s_v = \operatorname{archObj}_v(M; H_v, G_v)$ (since $P_j^{(n)}$ are permutation matrices and the two fixed-transform completion matrices have $\|H_v C_\pm^{(n)} G_v\|_F^2 = O(N - r_\pm) = o(n)$). By Theorem~\ref{thm:D},
+  \[
+    \log |p_n q_n|_v \;\le\; 2 D n \log s_v - \frac{\|\alpha_n - \beta_n\|_1}{2}\log 2 + o(n)
+    \;\le\; 2 D n \log s_v - n W_i \log 2 + o(n).
+  \]
+  \item At $w \in S \cap M_K^{\mathrm{fin}}$, each monomial in $Q_n$ has $u$-degree $\le \rk(C_+^{(n)}) = o(n)$ and $v$-degree $\le \rk(C_-^{(n)}) = o(n)$, and the transformed completion entries have uniformly bounded norm. Putting $s_w := \operatorname{finObj}_w(M; L_w, H_w, G_w)$, the ultrametric inequality yields $\log |p_n q_n|_w \le 2 D n \log s_w + o(n)$.
+  \item At $w \notin S$, all entries of $T_n$ and $C_\pm^{(n)}$ have $|\cdot|_w \le 1$, so $\log |p_n q_n|_w \le 0$.
+\end{itemize}
+Applying the product formula \eqref{eq:product-formula} to $p_n q_n \in K^\times$, dividing by $n$, and sending $n \to \infty$ gives
+\[
+  0 \;\le\; 2 D \sum_{v \in S} n_v \log s_v - W_i \log 2.
+\]
+Optimizing independently over $(H_v, G_v)$ at $v \in S$ and exhausting $S \uparrow M_K$ (using absolute convergence from Theorem~\ref{thm:pos-summable}(3)) proves $2 DB(M) \ge W_i \log 2$.
+\end{proof}
+
+\subsection{Zero-width gradings, triangular projection, label refinements, and the forest contradiction}
+We now finish Approach~2 to Theorem~\ref{thm:A}. Observe that strict fullness over $K$ need not persist over $\overline{K}$ (for instance, $(I_2, \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr))$ is strictly full over $\QQ$ but admits a tight eigenline over $\QQ(i)$). We therefore argue by induction on $D \ge 1$ simultaneously over \emph{all} number fields $K$: the case $D = 1$ holds as in Section~\ref{sec:proof1}. For $D \ge 2$, suppose for contradiction that there exists a number field $K$ and a full tuple $M \in \Mat_D(K)^m$ failing $\condF$ with $DB_K(M) < \frac{1}{2}\log 2$, chosen of minimal dimension $D$. If $M$ admits a proper nonzero tight subspace over some finite extension $L/K$, then passing to $L$ preserves fullness and $DB_L(M) = DB_K(M)$ (Proposition~\ref{prop:base-change}) as well as $\neg\condF$ (Proposition~\ref{prop:descent}); splitting $M$ over $L$ into two full diagonal blocks $A, B$ of dimensions $< D$ (Lemma~\ref{lem:basic-full}(4)), at least one block fails $\condF$ and Theorem~\ref{thm:pos-summable}(3),(5) gives $DB_L(M) \ge DB_L(A) + DB_L(B) \ge \frac{1}{2}\log 2$ by the induction hypothesis, a contradiction. Hence $M$ is \emph{geometrically strictly full} (strictly full over $\overline{K}$). By Proposition~\ref{prop:width-ineq} and integrality of $W_i(M)$, we must have $W_i(M) = 0$ for every label $i$.
+
+\begin{lemma}[Zero widths force exact gradings]\label{lem:zero-width-grading}
+If $M \in \Mat_D(\overline{K})^m$ is strictly full over $\overline{K}$ and $W_i(M) = 0$, then there exist source and target bases and integer weights $a_q, b_p \in \ZZ$ such that
+\begin{equation}\label{eq:exact-grading}
+  (M_j)_{pq} \ne 0 \;\Longrightarrow\; a_q + b_p = \delta_{ij}
+  \qquad (1 \le j \le m,\; 1 \le p, q \le D).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Take simultaneous adapted bases for the optimal filtrations of $e_i$ and $-e_i$, with weights $a_q^\pm, b_p^\pm$. Every supported entry satisfies $(a_q^+ + a_q^-) + (b_p^+ + b_p^-) \ge 0$, and the sum of all weights is $W_i(M) = 0$. By strict fullness over $\overline{K}$, deleting any single row $p$ and column $q$ from the bipartite support graph still satisfies Hall's marriage condition (every proper nonempty column subset had surplus $\ge 1$ before deletion), so every supported edge $(p, q)$ belongs to a perfect matching. Summing the nonnegative slack over that matching gives $0$, forcing zero slack in both filtrations on every supported entry. Thus the $e_i$-filtration satisfies \eqref{eq:exact-grading}.
+\end{proof}
+
+To compare heights after projecting onto equality entries or splitting homogeneous weight blocks, we record the exact triangular orientation required for both sides:
+
+\begin{lemma}[Triangular projection onto equality blocks]\label{lem:tri-proj}
+Let $M \in \Mat_D(K)^m$ be full, let $w \in \ZZ^m$, and suppose that after passing to a finite extension $L/K$ and changing bases there exist $a, b \in \ZZ^D$ satisfying $(M_j)_{rs} \ne 0 \implies b_r + a_s \ge w_j$ for all $j, r, s$. Let $E = (E_1, \dots, E_m)$ be the equality tuple retaining only the entries with $b_r + a_s = w_j$, and assume $E$ is full. Then $DB(E) \le DB(M)$.
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:base-change} and Theorem~\ref{thm:pos-summable}(4), we may work over $L$ in the adapted bases. Permute target coordinates so that $b_1 \ge b_2 \ge \dots \ge b_D$ (nonincreasing) and permute source coordinates so that $a_1 \le a_2 \le \dots \le a_D$ (nondecreasing). At any place $v \in M_L$ and any $H, G \in \GL_D$ (over $\CC$ at $v \mid \infty$, or over $(F, |\cdot|_F) \in \mathcal{E}_v$ at $v < \infty$):
+\begin{itemize}
+  \item Factor $H = U_H T_H$ with $T_H$ \emph{upper triangular} and $U_H$ a local isometry (QR factorization at $v \mid \infty$; flag max-pivot Lemma~\ref{lem:max-pivot}(2) on the standard column flag at $v < \infty$, giving $\|U_H^{-1}\|_\infty \le 1$ and $|\det U_H| = 1$). Then $(T_H)_{pr} \ne 0 \implies p \le r \implies b_p \ge b_r$.
+  \item Factor $G = T_G U_G$ with $T_G$ \emph{upper triangular} and $U_G$ a local isometry (RQ factorization at $v \mid \infty$; flag max-pivot on $G^T$ for the reversed flag $e_D, \dots, e_1$ followed by transposition at $v < \infty$, giving $\|U_G^{-1}\|_\infty \le 1$ and $|\det U_G| = 1$). Then $(T_G)_{sq} \ne 0 \implies s \le q \implies a_q \ge a_s$.
+\end{itemize}
+Consider any entry $(p, q)$ with $b_p + a_q = w_j$ in $(T_H M_j T_G)_{pq} = \sum_{r,s} (T_H)_{pr} (M_j)_{rs} (T_G)_{sq}$. For every nonzero summand, $b_p \ge b_r$, $a_q \ge a_s$, and $b_r + a_s \ge w_j$, so
+\[
+  w_j \;=\; b_p + a_q \;\ge\; b_r + a_s \;\ge\; w_j,
+\]
+forcing $b_p = b_r$, $a_q = a_s$, and $b_r + a_s = w_j$. Hence the entries of $T_H M_j T_G$ with $b_p + a_q = w_j$ coincide identically with $\operatorname{diag}_b(T_H)\, E_j\, \operatorname{diag}_a(T_G)$, where $\operatorname{diag}_b(T_H)$ and $\operatorname{diag}_a(T_G)$ are the block-diagonal parts with respect to the $b$- and $a$-weight decompositions. Because $T_H, T_G$ are upper triangular, $|\det(\operatorname{diag}_b(T_H)\operatorname{diag}_a(T_G))| = |\det(T_H T_G)| = |\det(H G)|$. Meanwhile, discarding the entries outside $\{b_p + a_q = w_j\}$ cannot increase $\|\cdot\|_F^2$ (at $v \mid \infty$) or $\|\cdot\|_\infty$ (at $v < \infty$), and $\|T_H M_j T_G\| = \|U_H^{-1}(H M_j G) U_G^{-1}\| \le \|H M_j G\|$. Taking infima gives $q_v(E) \le q_v(M)$ at every $v \in M_L$, hence $DB(E) \le DB(M)$.
+\end{proof}
+
+\begin{lemma}[Label refinement]\label{lem:refinement}
+Given a grading \eqref{eq:exact-grading} over a finite extension $L/K$, decompose each $M_j = \sum_{a + b = \delta_{ij}} M_{j,a,b}$ into its homogeneous weight blocks, and replace each nonzero block $M_{j,a,b}$ by its own distinct label to form a refined tuple $M'$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $M'$ is geometrically strictly full (if $M$ is);
+  \item $\sum \rk(M'_{j,a,b}) = \sum \rk(M_j)$ (total rank is preserved);
+  \item $DB(M') \le DB(M)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Immediate from $M(U) \subseteq M'(U)$ over $\overline{K}$. (2) Within a fixed $j$, distinct nonzero blocks have distinct source weight summands and distinct target weight summands (since $a + b = \delta_{ij}$ determines $b$ from $a$), so their ranks add. (3) In the proof of Lemma~\ref{lem:tri-proj} (with $E = M$ since every entry already satisfies $b_p + a_q = \delta_{ij}$), $\operatorname{diag}_b(T_H) M_j \operatorname{diag}_a(T_G)$ is the sum of the pairwise coordinate-disjoint blocks $\operatorname{diag}_b(T_H) M_{j,a,b} \operatorname{diag}_a(T_G)$, so splitting them into independent labels preserves both $\sum \|\cdot\|_F^2$ (at $v \mid \infty$) and $\max \|\cdot\|_\infty$ (at $v < \infty$). Thus $q_v(M') \le q_v(M)$ at every place $v$, giving $DB(M') \le DB(M)$.
+\end{proof}
+
+\begin{lemma}[Terminal bipartite forest leaf lemma]\label{lem:forest-leaf}
+Let $E$ be a nonempty finite edge set with bipartite endpoints $(u(e), v(e)) \in U \times V$. Suppose there exist integer weight maps $a : U \to \ZZ^E$ and $b : V \to \ZZ^E$ such that $a(u(e)) + b(v(e)) = \mathbf{e}_e$ (the $e$-th standard basis vector) for every $e \in E$. Then some active vertex in $U$ or $V$ has degree $1$.
+\end{lemma}
+
+\begin{proof}
+Let $U_0 = \im(u)$ and $V_0 = \im(v)$, and consider the $\QQ$-linear map $\Phi : \QQ^{U_0} \times \QQ^{V_0} \to \QQ^E$ sending $(\alpha, \beta) \mapsto (e \mapsto \alpha(u(e)) + \beta(v(e)))$. For each $e_0 \in E$, evaluating the $e_0$-th coordinate of $(a, b)$ gives a preimage of $\mathbf{e}_{e_0}$, so $\Phi$ is surjective. Meanwhile, since $E \ne \emptyset$, the vector $(1, -1)$ is a nonzero element of $\ker \Phi$. By rank--nullity, $|E| = \dim \im \Phi \le |U_0| + |V_0| - 1$, i.e., $|E| + 1 \le |U_0| + |V_0|$. If every vertex in $U_0$ and $V_0$ had degree $\ge 2$, then $2 |U_0| \le |E|$ and $2 |V_0| \le |E|$, giving $|U_0| + |V_0| \le |E|$, a contradiction.
+\end{proof}
+
+\begin{proof}[Completion of Approach~2 to Theorem~\ref{thm:A}]
+Starting from our putative geometrically strictly full counterexample $M$ ($D \ge 2$, $DB(M) < \frac{1}{2}\log 2$), repeatedly apply Lemma~\ref{lem:zero-width-grading} and Lemma~\ref{lem:refinement} whenever some zero-width grading splits an existing label into $\ge 2$ nonzero blocks. Each genuine split strictly increases the number of nonzero labels while preserving the finite total rank $\sum \rk(M_j)$, so the process terminates at a geometrically strictly full tuple $A = (A_1, \dots, A_s)$ ($DB(A) < \frac{1}{2}\log 2$, all $A_j \ne 0$) for which every label $A_j$ occupies a single source-weight and target-weight block in every grading $\mathcal{G}_i$ ($i = 1, \dots, s$).
+
+Hence for each $j$, $\im(A_j)$ lies in a single weight eigenspace of every target grading $\mathcal{G}_i$, and $\im(A_j^T)$ lies in a single weight eigenspace of every dual-source grading $\mathcal{G}_i$. Since $\sum_j \im(A_j) = \overline{K}^D$ and $\sum_j \im(A_j^T) = \overline{K}^D$ by fullness (Lemma~\ref{lem:basic-full}), extracting a target basis from $\bigcup_j \im(A_j)$ and a source basis from the dual of $\bigcup_j \im(A_j^T)$ produces simultaneous weight bases for all $s$ gradings. Grouping basis vectors by their joint weight vectors in $\ZZ^s$ partitions source and target into summands $U$ and $V$, with each nonzero label $A_j$ occupying a single pair $(u(j), v(j)) \in U \times V$ satisfying $a(u(j)) + b(v(j)) = \mathbf{e}_j$. By Lemma~\ref{lem:forest-leaf}, some active summand has degree $1$. If it is a source summand $X$, only one label $A_j$ acts nontrivially on $X$, so $\dim A(X) = \dim A_j(X) \le \dim X$; this contradicts geometric strict fullness if $X \subsetneq \overline{K}^D$, and if $X = \overline{K}^D$ then $s = 1$ with $A_1$ invertible, contradicting geometric strict fullness for $D \ge 2$. A target leaf yields the identical contradiction for $A^T$ (Lemma~\ref{lem:basic-full}(2)).
+\end{proof}
+
+% ==============================================================================
+\section{Exact Minimum for Identically Singular Pencils (Theorem C)}\label{sec:thmC}
+
+We now combine the weighted-filtration and binary-pencil machinery of Section~\ref{sec:proof2} with Sidon weights and an elementary $3 \times 3$ block-partition circulation inequality to prove Theorem~\ref{thm:C}.
+
+\begin{lemma}[Sidon weights forbid $4$-cycles]\label{lem:sidon}
+For any $a, b, c, d \in \ZZ_{\ge 0}$, if $3^a + 3^c = 3^b + 3^d$, then $(a = b \text{ and } c = d)$ or $(a = d \text{ and } c = b)$.
+\end{lemma}
+
+\begin{proof}
+Immediate by uniqueness of base-$3$ representations (equivalently, strong induction on $a + b + c + d$ checking residues modulo $3$).
+\end{proof}
+
+\begin{lemma}[Circulation $\ell^1 \ge 6$ bound on $4$-cycle-free bipartite graphs]\label{lem:circ-six}
+Let $U, V$ be finite sets and $E \subseteq U \times V$ a bipartite edge relation with no $4$-cycles: whenever $(u_1, v_1), (u_1, v_2), (u_2, v_2), (u_2, v_1) \in E$, either $u_1 = u_2$ or $v_1 = v_2$. Suppose $f : U \times V \to \RR$ is supported on $E$, satisfies $\sum_{v \in V} f(u, v) = 0$ for all $u \in U$ and $\sum_{u \in U} f(u, v) = 0$ for all $v \in V$, and $(u_0, v_0) \in E$. Then
+\[
+  \sum_{(u,v) \in U \times V} |f(u, v)| \;\ge\; 6 |f(u_0, v_0)|.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $c := f(u_0, v_0)$, and partition $U = \{u_0\} \sqcup U_1 \sqcup U_2$ and $V = \{v_0\} \sqcup V_1 \sqcup V_2$, where
+\begin{align*}
+  U_1 &:= \{u \ne u_0 : (u, v_0) \in E\}, & U_2 &:= \{u \ne u_0 : (u, v_0) \notin E\}, \\
+  V_1 &:= \{v \ne v_0 : (u_0, v) \in E\}, & V_2 &:= \{v \ne v_0 : (u_0, v) \notin E\}.
+\end{align*}
+We check the three zero blocks of $f$:
+\begin{itemize}
+  \item $f(u_0, v) = 0$ for all $v \in V_2$, by definition of $V_2$;
+  \item $f(u, v_0) = 0$ for all $u \in U_2$, by definition of $U_2$;
+  \item $f(u, v) = 0$ for all $(u, v) \in U_1 \times V_1$, because $(u, v) \in E$ would yield the $4$-cycle $(u_0, v_0)$, $(u_0, v)$, $(u, v)$, $(u, v_0) \in E$ with $u \ne u_0$ and $v \ne v_0$.
+\end{itemize}
+Summing the row and column circulation identities over the blocks of the $3 \times 3$ partition gives the exact signed block-sum matrix
+\[
+  \left(\sum_{(u,v) \in U_a \times V_b} f(u, v)\right)_{0 \le a,b \le 2}
+  \;=\;
+  \begin{pmatrix}
+    +c & -c & 0 \\
+    -c & 0 & +c \\
+    0 & +c & -c
+  \end{pmatrix}.
+\]
+Indeed: the $(0,1)$ sum is $-c$ from row $u_0$; the $(1,0)$ sum is $-c$ from column $v_0$; the $(1,2)$ sum equals $-\sum_{u \in U_1} f(u, v_0) = +c$ by summing row $u$ over $u \in U_1$; the $(2,1)$ sum equals $-\sum_{v \in V_1} f(u_0, v) = +c$ by summing column $v$ over $v \in V_1$; and finally the $(2,2)$ sum equals $-\sum_{u \in U_2, v \in V_1} f(u, v) = -c$ by summing row $u$ over $u \in U_2$. Applying the triangle inequality to each of the six disjoint nonzero blocks yields $\sum_{u,v} |f(u, v)| \ge 6 |c|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+First note that $D \ge 3$: for $D = 1$, fullness forces some $M_i \ne 0$, so $\det(\sum z_i M_i) \not\equiv 0$. For $D = 2$, if $\det(\sum z_i M_i) \equiv 0$, then every $M_i$ has rank $\le 1$ (otherwise setting $z_i = 1$ and the remaining variables to $0$ gives a nonzero determinant); write each nonzero slice as $M_i = u_i v_i^T$. For any two nonzero slices $M_i, M_j$, the coefficient of $z_i z_j$ in $\det(\sum_k z_k M_k)$ equals $\det[u_i, u_j]\det[v_i, v_j] = 0$, so either $u_i \parallel u_j$ or $v_i \parallel v_j$. Pick a nonzero slice $M_1 = u_1 v_1^T$. If all nonzero slices satisfy $u_i \parallel u_1$, then $M(K^2) \subseteq K u_1$, contradicting fullness. Otherwise some $M_2$ has $u_2 \nparallel u_1$, forcing $v_2 \parallel v_1$. Any third nonzero slice $M_3$ cannot satisfy both $u_3 \parallel u_1$ and $u_3 \parallel u_2$; hence if $v_3 \nparallel v_1$, then also $v_3 \nparallel v_2$, forcing both $u_3 \parallel u_1$ and $u_3 \parallel u_2$, impossible. Thus $v_i \parallel v_1$ for all nonzero slices, so $\ker(v_1^T)$ is a nonzero joint kernel, again contradicting fullness.
+
+Now let $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ be full with $\det(\sum_i z_i M_i) \equiv 0$.
+
+\emph{Step 1: Sidon weight filtration.} Assign Sidon label weights $w_i := 3^i$ ($1 \le i \le m$) and choose an optimal integral filtration attaining $c_M(w)$ in \eqref{eq:cM-def} (over a finite extension $L_0/K$, preserving fullness and $DB$ by Proposition~\ref{prop:base-change}). Let $L$ be its equality tuple ($b_p + a_q = 3^i$). By Lemma~\ref{lem:eq-tuple-full}, $L$ is full. Substituting $z_i \mapsto t^{w_i} z_i$ in $\det(\sum_i z_i M_i) \equiv 0$, every permutation term has $t$-degree $\sum_p w_{i_p} \le \sum_p (b_p + a_{\sigma(p)}) = c_M(w)$, with equality precisely on the terms coming from $L$; hence $\det(\sum_i z_i L_i) = [t^{c_M(w)}] \det(\sum_i t^{w_i} z_i M_i) \equiv 0$, so $L$ remains identically singular. Moreover, $DB(L) \le DB(M)$ directly by Lemma~\ref{lem:tri-proj}.
+
+\emph{Step 2: Passing to a grading-compatible geometrically strictly full singular block.} If $L$ fails strict fullness over $\overline{K}$, let $U \subseteq \overline{K}^D$ be a proper nonzero tight subspace. Degenerating $U$ under the grading torus $t \mapsto \operatorname{diag}(t^{a_q})$ as $t \to 0$ in the Grassmannian yields a proper nonzero weight-homogeneous subspace $U_0 \subseteq \overline{K}^D$ with $\dim L(U_0) \le \dim U_0$, hence tight by fullness. Passing to a finite extension of $L_0$ containing a weight-homogeneous basis of $U_0$ and $L(U_0)$ (leaving $DB$ unchanged by Proposition~\ref{prop:base-change}) and splitting $L$ along $U_0$ preserves the weight grading and decomposes $L$ into two full graded diagonal blocks $A, B$ with $DB(L) \ge DB(A) + DB(B)$ (Theorem~\ref{thm:pos-summable}(5)) and $\det(\sum z_i L_i) = \det(\sum z_i A_i)\det(\sum z_i B_i) \equiv 0$, so at least one diagonal block remains identically singular and full. Iterating yields a \emph{geometrically strictly full}, weight-graded, identically singular tuple $N$ of dimension $D' \ge 3$ with $DB(N) \le DB(M)$.
+
+\emph{Step 3: Girth $\ge 6$ bipartite graph and label splitting.} Group the source and target coordinates of $N$ by their weights $a_q, b_p$, obtaining a bipartite graph $G = (U \sqcup V, E)$ whose edges correspond to nonzero blocks $N_{i, a, b}$ ($a + b = 3^i$). Because $a + b = 3^i$ uniquely determines $i$ from $(a, b)$, each edge carries a unique label (so $G$ is simple), and each label $i$ forms a partial matching. Furthermore, $G$ has no $4$-cycles: on a $4$-cycle with alternating edges of labels $i_1, i_2, i_3, i_4$, taking the alternating sum of $a + b = 3^i$ cancels all four vertex weights and gives $3^{i_1} + 3^{i_3} = 3^{i_2} + 3^{i_4}$, forcing $\{i_1, i_3\} = \{i_2, i_4\}$ by Lemma~\ref{lem:sidon}, which is impossible since each label is a partial matching. Split each edge block into its own distinct label $e \in E$ to form $N'$. By Lemma~\ref{lem:refinement}, $N'$ remains geometrically strictly full of dimension $D' \ge 3$ and satisfies $DB(N') \le DB(N) \le DB(M)$. (Note that splitting into independent edge labels need not preserve singularity of the determinant pencil---for instance, splitting the six nonzero entries of the $3 \times 3$ skew-symmetric triple yields two nonzero cycle monomials; singularity was used only in Steps~1--2 to obtain a geometrically strictly full graded block $N$ of dimension $D' \ge 3$ with girth $\ge 6$, and Steps~4--5 require only geometric strict fullness, $D' \ge 2$, nonincreasing $DB$, and girth $\ge 6$.)
+
+\emph{Step 4: Positive edge width $\implies DB \ge \frac{3}{2}\log 2$.} Suppose some edge $e_0 = (u_0, v_0) \in E$ has width $W_{e_0}(N') \ge 1$. Form the completed permutation-lift determinant $Q_n(z, u, v)$ of \eqref{eq:Qn-completion} for label $e_0$, and let $\alpha_n, \beta_n$ be its two vertices realizing the maximum and minimum $z_{e_0}$-degrees, so $\alpha_{n, e_0} - \beta_{n, e_0} \ge n W_{e_0} - o(n) \ge n - o(n)$. In graph-adapted bases, every nonzero determinant permutation of $T_n(z) + u C_+^{(n)} + v C_-^{(n)}$ matches every row in target summand $v \in V$ (of size $n \dim v$) and every column in source summand $u \in U$ (of size $n \dim u$), with only $o(n)$ completion entries total. Hence at both $\alpha_n$ and $\beta_n$, the incident original-edge counts at every vertex equal $n \dim(\text{vertex}) + o(n)$. Therefore, passing to a subsequential limit $f := \lim_{n \to \infty} (\alpha_n - \beta_n) / n \in \RR^E$ yields a real circulation on $G = (U \sqcup V, E)$ with $f(u_0, v_0) \ge 1$. By Lemma~\ref{lem:circ-six}, $\|f\|_1 \ge 6$, so $\|\alpha_n - \beta_n\|_1 \ge 6 n - o(n)$ along this subsequence. Applying the full pairwise bound \eqref{eq:thmD-prod} of Theorem~\ref{thm:D} in the product-formula calculation of Proposition~\ref{prop:width-ineq} replaces $W_i$ by $\frac{1}{2}\|f\|_1 \ge 3$, giving
+\[
+  2 DB(M) \;\ge\; 2 DB(N') \;\ge\; 3 \log 2,
+  \qquad\text{i.e.,}\qquad DB(M) \;\ge\; \frac{3}{2}\log 2.
+\]
+
+\emph{Step 5: Zero-width refinement preserves girth $\ge 6$.} Suppose instead that $W_e(N') = 0$ for every edge $e \in E$. Write the current graph grading as $\overline{K}^{D'} = \bigoplus_{u \in U} X_u$ on the source and $\overline{K}^{D'} = \bigoplus_{v \in V} Y_v$ on the target, where each label $N'_e$ ($e = (u, v) \in E$) maps $X_u \to Y_v$ and vanishes on all other summands. For any chosen edge $e_0 \in E$ and sign $w = \pm e_{e_0}$, fix an optimal multiset of integer weights $(a, b)$ attaining $c_{N'}(w)$. A pair of flags $(F^{\mathrm{src}}_\bullet, F^{\mathrm{tgt}}_\bullet)$ in the projective product of flag varieties $\mathcal{F}_{\mathrm{src}} \times \mathcal{F}_{\mathrm{tgt}}$ (with $F^{\mathrm{src}}_{\le \alpha} = \operatorname{span}\{v_q : a_q \le \alpha\}$ and $F^{\mathrm{tgt}}_{\ge \beta} = \operatorname{span}\{u_p : b_p \ge \beta\}$) realizes the support constraint \eqref{eq:filt-ineq} if and only if
+\[
+  N'_e\bigl(F^{\mathrm{src}}_{\le \alpha}\bigr) \;\subseteq\; F^{\mathrm{tgt}}_{\ge w_e - \alpha}
+  \qquad (\forall e \in E,\; \alpha \in \ZZ),
+\]
+which defines a \emph{closed} incidence subvariety $\mathcal{Z}_w \subseteq \mathcal{F}_{\mathrm{src}} \times \mathcal{F}_{\mathrm{tgt}}$. Let the one-parameter torus $T = \mathbb{G}_m$ act on $\bigoplus_{u \in U} X_u$ by $t^{k_u}\mathrm{id}_{X_u}$ and on $\bigoplus_{v \in V} Y_v$ by $t^{\ell_v}\mathrm{id}_{Y_v}$ with pairwise distinct integers $k_u$ and pairwise distinct integers $\ell_v$. Since $t^{-\ell_v} N'_e t^{k_u} = t^{k_u - \ell_v} N'_e$ is a nonzero scalar multiple of $N'_e$, the incidence subvariety $\mathcal{Z}_w$ is $T$-invariant. By properness of $\mathcal{Z}_w$, the limit $\lim_{t \to 0} t \cdot (F^{\mathrm{src}}_\bullet, F^{\mathrm{tgt}}_\bullet)$ exists in $\mathcal{Z}_w$ and is $T$-fixed; because the $k_u$ (resp.\ $\ell_v$) are pairwise distinct, every $T$-fixed subspace splits as a direct sum of subspaces of the summands $X_u$ (resp.\ $Y_v$). Applying this to both $w = +e_{e_0}$ and $w = -e_{e_0}$, and choosing a common adapted basis for the two induced filtrations within each individual summand $X_u$ and each $Y_v$, produces global simultaneous adapted bases refining $\bigoplus_u X_u$ and $\bigoplus_v Y_v$. By Lemma~\ref{lem:zero-width-grading}, every supported entry satisfies $a_q + b_p = \delta_{e, e_0}$. Thus each old vertex $u \in U$ splits into sub-summands $X_{u,a}$, each $v \in V$ splits into $Y_{v,b}$, and each old edge $e = (u, v)$ decomposes into blocks $N'_{e,a,b} : X_{u,a} \to Y_{v,b}$ with $a + b = \delta_{e, e_0}$, forming a partial matching between the sub-summands of $u$ and $v$. Replacing each nonzero block by its own label (Lemma~\ref{lem:refinement}) yields a refined bipartite graph $G'$ admitting a locally injective graph homomorphism $G' \to G$ sending $(u,a) \mapsto u$ and $(v,b) \mapsto v$ (distinct edges incident to the same vertex in $G'$ map to distinct edges in $G$ because each old edge splits as a partial matching). A locally injective homomorphism sends any $4$-cycle in $G'$ to a closed walk of length $4$ without backtracking in $G$, which is impossible since $G$ has no $4$-cycles. Hence every refinement maintains girth $\ge 6$ and $DB \le DB(M)$. By finiteness of total rank, either some refinement acquires a positive edge width $W_e \ge 1$ (and Step~4 gives $DB(M) \ge \frac{3}{2}\log 2$), or the process terminates with all widths $0$ and every edge occupying a single weight block in every grading, which is impossible for $D' \ge 2$ by the forest leaf contradiction of Lemma~\ref{lem:forest-leaf}.
+
+Sharpness at the $3 \times 3$ skew-symmetric triple is proved in Proposition~\ref{prop:skew3} below.
+\end{proof}
+
+% ==============================================================================
+\section{Bad-Prime Reduction, Sharp Families, and Falsified Conjectures}\label{sec:examples}
+
+\subsection{Bad-prime reduction over \texorpdfstring{$\QQ$}{Q}}
+We first prove Proposition~\ref{prop:badprime}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:badprime}]
+By scaling by a common denominator, assume $M \in \Mat_D(\ZZ)^m$. Because $M$ is full over $\QQ$, the set of primes $p$ for which $q_p(M) < 1$ is finite (indeed, outside the finite set of bad primes, $M \bmod p$ is full over $\overline{\FF}_p$; even without invoking Cohn regularity, Theorem~\ref{thm:pos-summable}(3) shows $\sum_p \log q_p(M) > -\infty$, and each prime $p$ with $q_p(M) < 1$ contributes $\le -\frac{1}{D}\log p$ as shown below, so only finitely many primes can satisfy $q_p(M) < 1$).
+
+Suppose $p$ is a prime with $q_p(M) < 1$. We claim that the reduction $\overline{M} := M \bmod p \in \Mat_D(\FF_p)^m$ is \emph{not} full over $\overline{\FF}_p$. Indeed, if $\overline{M}$ were full over $\overline{\FF}_p$, then by finite-field blow-up regularity \cite[Theorem~1.5 and Corollary~1.7]{IQS18} (see also \cite{Cohn95,DerksenMakam17}) there exist $r, s \ge 1$ and matrices $X_1, \dots, X_m \in \Mat_r(\FF_{p^s})$ such that $\sum_i \overline{M}_i \otimes X_i \in \GL_{Dr}(\FF_{p^s})$. Replacing every entry of $X_i$ by its $s \times s$ regular-representation matrix over $\FF_p$ (a unital ring embedding $\FF_{p^s} \hookrightarrow \Mat_s(\FF_p)$) yields $Y_1, \dots, Y_m \in \Mat_{rs}(\FF_p)$ with $\det(\sum_i \overline{M}_i \otimes Y_i) \ne 0$ in $\FF_p$. Lifting $Y_i$ arbitrarily to integer matrices $\widetilde{Y}_i \in \Mat_{rs}(\ZZ)$ gives $\Delta := \det(\sum_i M_i \otimes \widetilde{Y}_i) \in \ZZ \setminus p\ZZ$. Consequently, for \emph{any} valued extension $(E, \iota, |\cdot|_E) \in \mathcal{E}_p$ and any $H, G \in \GL_D(E)$, $|\Delta|_E = |\Delta|_p = 1$ and all entries of $\widetilde{Y}_i$ have $|\cdot|_E \le 1$, so
+\[
+  1 \;=\; \Bigl|\det\!\Bigl(\sum_i M_i \otimes \widetilde{Y}_i\Bigr)\Bigr|_E
+  \;=\; |\det(H G)|_E^{-rs} \Bigl|\det\!\Bigl(\sum_i (H M_i G) \otimes \widetilde{Y}_i\Bigr)\Bigr|_E
+  \;\le\; |\det(H G)|_E^{-rs} \|H M G\|_\infty^{Drs},
+\]
+forcing $\operatorname{finObj}_p(M; E, H, G) \ge 1$ and hence $q_p(M) = 1$, a contradiction.
+
+Thus $\overline{M}$ is not full over $\overline{\FF}_p$. By submodularity of $U \mapsto \dim \overline{M}(U)$ (as in Lemma~\ref{lem:eq-tuple-full}), the largest-dimensional subspace $U \subseteq \overline{\FF}_p^D$ maximizing the positive defect $\delta := \dim U - \dim \overline{M}(U) > 0$ is \emph{unique}. Hence $U$ is invariant under $\Gal(\overline{\FF}_p / \FF_p)$ and therefore defined over $\FF_p$, as is $Z := \overline{M}(U)$. Put $b := \dim_{\FF_p} U$ and $a := \dim_{\FF_p} Z$, so $b > a$. Choose $P_0, Q_0 \in \SL_D(\ZZ)$ whose reductions place $U$ in the first $b$ source coordinates and $Z$ in the first $a$ target coordinates; then the lower-left $(D - a) \times b$ block of $P_0 M_i Q_0$ vanishes modulo $p$ for every $i$. Define
+\[
+  N_i \;:=\; \operatorname{diag}(I_a, p^{-1} I_{D-a})\, (P_0 M_i Q_0)\, \operatorname{diag}(I_b, p I_{D-b}) \;\in\; \Mat_D(\ZZ).
+\]
+Then $N \in \Mat_D(\ZZ)^m$ is still integral and $\GL_D(\QQ) \times \GL_D(\QQ)$-equivalent to $M$; letting $H = \operatorname{diag}(I_a, p^{-1} I_{D-a}) P_0$ and $G = Q_0 \operatorname{diag}(I_b, p I_{D-b})$, we have $\det(H G) = p^{a - b}$, hence $|\det(H G)|_p = p^{b - a}$ and $|\det(H G)|_\ell = 1$ for all primes $\ell \ne p$. By determinant covariance (proof of Theorem~\ref{thm:pos-summable}(4)),
+\[
+  q_p(N) \;=\; p^{(b-a)/D} q_p(M) \;\ge\; p^{1/D} q_p(M),
+  \qquad
+  q_\ell(N) \;=\; q_\ell(M) \quad (\ell \ne p),
+\]
+while still $q_p(N) \le 1$ because $N$ is integral. Each step increases $\sum_{\ell \text{ prime}} D \log q_\ell$ by at least $\log 2$ while keeping it $\le 0$. Since the initial sum is finite (Theorem~\ref{thm:pos-summable}(3)), the process terminates in finitely many steps at an integral tuple $N \in \Mat_D(\ZZ)^m$ with $q_p(N) = 1$ for every prime $p$.
+\end{proof}
+
+\begin{example}[A bad prime invisible to stack-rank tests]
+For any prime $p$, consider the $3 \times 3$ integral tuple
+\[
+  M \;=\; (E_{11},\; E_{12},\; E_{23},\; E_{33},\; p E_{31}) \;\in\; \Mat_3(\ZZ)^5.
+\]
+Modulo $p$, the horizontal stack $[M_1 \mid \cdots \mid M_5]$ contains $E_{11}, E_{23}, E_{33}$ (full row rank $3$), and the vertical stack contains $E_{11}, E_{12}, E_{33}$ (full column rank $3$), so both reduced stacks have full rank $3$ over $\FF_p$. Nevertheless, modulo $p$ the $2$-dimensional subspace $\operatorname{span}(e_1, e_2)$ maps into the $1$-dimensional subspace $\operatorname{span}(e_1)$ ($b = 2 > a = 1$). Applying $H = \operatorname{diag}(1, p^{-1}, p^{-1})$ and $G = \operatorname{diag}(1, 1, p)$ (with $\det(HG) = p^{-1}$, $|\det(HG)|_p = p$) produces the integral tuple
+\[
+  N \;=\; H M G \;=\; (E_{11},\; E_{12},\; E_{23},\; E_{33},\; E_{31}) \;\in\; \Mat_3(\ZZ)^5.
+\]
+In $\det(\sum_{i=1}^5 z_i N_i)$, the monomial $z_2 z_3 z_5$ has coefficient $\det(E_{12} + E_{23} + E_{31}) = +1$; by the ultrametric determinant bound, $q_\ell(N) = 1$ at every prime $\ell$. Hence $q_p(M) = p^{-1/3} < 1$ and $q_\ell(M) = 1$ for all $\ell \ne p$, demonstrating that stack-rank tests modulo $p$ do not detect all bad primes.
+\end{example}
+
+\subsection{Exact sharpness witnesses for Theorems A and C}
+
+\begin{proposition}[Sharpness of Theorem A in every dimension $D \ge 1$]\label{prop:sharp-witness-A}
+Over every number field $K$ and for every $D \ge 1$, the tuple $M = (I_D, E_{11}) \in \Mat_D(K)^2$ is full, fails $\condF$, and satisfies
+\[
+  DB(I_D, E_{11}) \;=\; \frac{\log 2}{2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fullness is immediate because $M_1 = I_D$ maps every subspace $U$ onto itself. Suppose $M$ satisfied $\condF$, so $A := P I_D Q = P Q$ and $B := P E_{11} Q$ are upper triangular with a unique nonzero label at each diagonal entry. Because $A = PQ$ is invertible upper triangular, $\det A = \prod_{r=1}^D A_{rr} \ne 0$, so every $A_{rr} \ne 0$, forcing $B_{rr} = 0$ for all $r$. Since $A^{-1}$ is upper triangular, $A^{-1} B$ is strictly upper triangular and has trace $0$. Yet $A^{-1} B = Q^{-1} E_{11} Q$ has trace $\tr(E_{11}) = 1$, a contradiction. Thus $M$ fails $\condF$, so Theorem~\ref{thm:A} gives $DB(M) \ge \frac{1}{2}\log 2$.
+
+For the upper bound, at every finite place $w$ all entries lie in $\{0, 1\}$, so $q_w(M) \le 1$. At every infinite place $v \in M_K^\infty$, test $H := \operatorname{diag}(1, \sqrt{2}, \dots, \sqrt{2})$ and $G := I_D$. Then
+\[
+  \|H I_D G\|_F^2 + \|H E_{11} G\|_F^2 \;=\; \bigl(1 + 2(D - 1)\bigr) + 1 \;=\; 2 D,
+  \qquad
+  |\det(H G)| \;=\; 2^{(D-1)/2},
+\]
+so
+\[
+  q_v(M) \;\le\; \sqrt{\frac{2D}{D}} \cdot 2^{-(D-1)/(2D)} \;=\; 2^{1/2 - (D-1)/(2D)} \;=\; 2^{1/(2D)}.
+\]
+Hence $DB(M) \le D \sum_{v \mid \infty} n_v \cdot \frac{\log 2}{2D} = \frac{1}{2}\log 2$.
+\end{proof}
+
+\begin{proposition}[Exact capacity of the $3 \times 3$ skew-symmetric triple]\label{prop:skew3}
+Over every number field $K$, the $3 \times 3$ skew-symmetric triple $S = (S_1, S_2, S_3)$ with $S_1 = E_{12} - E_{21}$, $S_2 = E_{13} - E_{31}$, $S_3 = E_{23} - E_{32}$ is strictly full, has $\det(z_1 S_1 + z_2 S_2 + z_3 S_3) \equiv 0$, and satisfies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $q_v(S) = \sqrt{2}$ for every infinite place $v \in M_K^\infty$;
+  \item $q_w(S) = 1$ for every finite place $w \in M_K^{\mathrm{fin}}$;
+  \item $DB(S) = \frac{3}{2}\log 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Vanishing of $\det(z_1 S_1 + z_2 S_2 + z_3 S_3)$ is immediate from skew-symmetry of a $3 \times 3$ matrix. For strict fullness, every nonzero $x \in K^3$ has two linearly independent images among $\{S_1 x, S_2 x, S_3 x\}$ (checking whichever coordinate $x_r \ne 0$), so $\dim S(U) \ge 2$ whenever $\dim U = 1$. For any 2-dimensional $U$, if $S(U) \subsetneq K^3$ then choosing a nonzero $w \in S(U)^\perp$ gives $S(K w) \subseteq U^\perp$ (using $S_i^T = -S_i$), forcing $2 \le \dim S(K w) \le \dim U^\perp = 1$, a contradiction; hence $S(U) = K^3$ for all $\dim U \ge 2$.
+
+(1) Testing $H = G = I_3$ gives $\sum_{i=1}^3 \|S_i\|_F^2 = 6$, so $q_v(S) \le \sqrt{6/3} = \sqrt{2}$. For the lower bound, let $H, G \in \GL_3(\CC)$ and set $A := H^* H$, $B^T := (G G^*)^T$. Direct entrywise expansion verifies the exact trace identity
+\[
+  \sum_{i=1}^3 \|H S_i G\|_F^2 \;=\; \tr(A)\tr(B^T) - \tr(A B^T).
+\]
+Diagonalize the positive definite matrix $A$ by a unitary $U$: $U^* A U = \operatorname{diag}(\lambda_1, \lambda_2, \lambda_3)$ with $\lambda_a > 0$ and $\lambda_1 \lambda_2 \lambda_3 = |\det H|^2$. Put $C := U^* B^T U = Y^* Y$ (where $Y := \overline{G}^* U$) and $d_b := C_{bb} > 0$. By Hadamard's inequality on $Y$, $d_1 d_2 d_3 \ge \det(C) = \det(B^T) = |\det G|^2$. By unitary invariance of the trace,
+\[
+  \sum_{i=1}^3 \|H S_i G\|_F^2
+  \;=\; \tr(U^* A U)\tr(C) - \tr(U^* A U C)
+  \;=\; \sum_{a \ne b} \lambda_a d_b.
+\]
+Applying 6-term AM--GM to the six positive terms $\lambda_a d_b$ ($a \ne b$) yields
+\[
+  \sum_{a \ne b} \lambda_a d_b
+  \;\ge\; 6 \left(\prod_{a \ne b} \lambda_a d_b\right)^{\!1/6}
+  \;=\; 6 (\lambda_1 \lambda_2 \lambda_3 \cdot d_1 d_2 d_3)^{1/3}
+  \;\ge\; 6 |\det(H G)|^{2/3}.
+\]
+Dividing by $3$, taking square roots, and multiplying by $|\det(H G)|^{-1/3}$ gives $\operatorname{archObj}_v(S; H, G) \ge \sqrt{2}$, hence $q_v(S) = \sqrt{2}$.
+
+(2) Since all entries of $S_i$ lie in $\{-1, 0, 1\}$, $q_w(S) \le 1$. For the lower bound, consider the $6 \times 6$ integer blow-up matrix
+\[
+  B \;:=\; S_1 \otimes \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}
+       + S_2 \otimes \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}
+       + S_3 \otimes \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
+  \;\in\; \Mat_6(\ZZ).
+\]
+Direct multiplication verifies that $B$ is unimodular over $\ZZ$ ($\det B = -1$), with explicit integer inverse
+\[
+  B^{-1} \;=\;
+  \begin{pmatrix}
+    -1 & 0 & 1 & 0 & -1 & -1 \\
+    0 & 1 & -1 & -1 & 0 & 1 \\
+    1 & 0 & -1 & 0 & 0 & 1 \\
+    1 & -1 & 0 & 1 & 1 & -1 \\
+    -1 & 1 & 1 & -1 & -1 & 0 \\
+    0 & 1 & -1 & 0 & 0 & 1
+  \end{pmatrix}.
+\]
+For any valued extension $(L, \iota, |\cdot|_L) \in \mathcal{E}_w$ and $H, G \in \GL_3(L)$, let $T := \max_{i,p,q} |(H S_i G)_{pq}|_L$. Every entry of $(H \otimes I_2) B (G \otimes I_2) = \sum_{i=1}^3 (H S_i G) \otimes U_i$ is a sum of entries of $H S_i G$ multiplied by $0$ or $1$, hence has $|\cdot|_L \le T$ by the ultrametric inequality. Therefore
+\[
+  |\det(H G)|_L^2 \;=\; |\det((H \otimes I_2) B (G \otimes I_2))|_L \;\le\; T^6,
+\]
+giving $T |\det(H G)|_L^{-1/3} \ge 1$ and hence $q_w(S) = 1$.
+
+(3) Substituting (1) and (2) into \eqref{eq:DB-def} yields $DB(S) = 3 \sum_{v \mid \infty} n_v \log\sqrt{2} = \frac{3}{2}\log 2$. Padding $S$ by $D - 3$ distinct coordinate blocks $E_{rr}$ ($4 \le r \le D$) preserves fullness and $\det \equiv 0$, and by direct-sum additivity (Theorem~\ref{thm:pos-summable}(6)) adds $0$ to $DB$, proving sharpness of Theorem~\ref{thm:C} in every $D \ge 3$.
+\end{proof}
+
+To compute exact capacities of further balanced families cleanly, we record the elementary doubly-balanced optimality criterion:
+
+\begin{lemma}[Exact archimedean capacity of doubly balanced tuples]\label{lem:doubly-balanced}
+If $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$ satisfies $\sum_{i=1}^m B_i^* B_i = c I_D$ and $\sum_{i=1}^m B_i B_i^* = c I_D$ for some $c > 0$, then $q_\infty(B) = \sqrt{c}$.
+\end{lemma}
+
+\begin{proof}
+Testing $H = G = I_D$ gives $\frac{1}{D}\sum_i \|B_i\|_F^2 = \frac{1}{D}\tr(c I_D) = c$, so $q_\infty(B) \le \sqrt{c}$. Conversely, for any $H, G \in \GL_D(\CC)$, diagonalize $H^* H = U \operatorname{diag}(\lambda_1, \dots, \lambda_D) U^*$ and $G G^* = V \operatorname{diag}(\mu_1, \dots, \mu_D) V^*$ with $U, V$ unitary and $\lambda_r, \mu_s > 0$. Putting $W_{rs} := \frac{1}{c}\sum_{i=1}^m |(U^* B_i V)_{rs}|^2 \ge 0$, we have $\sum_s W_{rs} = \frac{1}{c}(U^* (\sum_i B_i B_i^*) U)_{rr} = 1$ and $\sum_r W_{rs} = \frac{1}{c}(V^* (\sum_i B_i^* B_i) V)_{ss} = 1$. By weighted AM--GM with weights $W_{rs} / D$ (summing to $1$),
+\begin{align*}
+  \frac{1}{c D}\sum_{i=1}^m \|H B_i G\|_F^2
+  &\;=\; \sum_{r,s=1}^D \frac{W_{rs}}{D} (\lambda_r \mu_s)
+   \;\ge\; \prod_{r,s=1}^D (\lambda_r \mu_s)^{W_{rs}/D} \\
+  &\;=\; \left(\prod_{r=1}^D \lambda_r\right)^{\!1/D}\!\left(\prod_{s=1}^D \mu_s\right)^{\!1/D}
+   \;=\; |\det(H G)|^{2/D},
+\end{align*}
+so $\operatorname{archObj}(B; H, G) \ge \sqrt{c}$ and hence $q_\infty(B) = \sqrt{c}$.
+\end{proof}
+
+\begin{proposition}[Further exact families]\label{prop:exact-families}
+Over every number field $K$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Odd skew cycles.} For every odd $d = 2k + 1 \ge 3$, let $C_d = (S_1, \dots, S_d) \in \Mat_d(\ZZ)^d$ with $S_j := E_{j, j+1} - E_{j+1, j}$ ($1 \le j \le d$, indices modulo $d$). Then $C_d$ is strictly full, has $\det(\sum_j z_j S_j) \equiv 0$, and satisfies $q_v(C_d) = \sqrt{2}$ ($v \mid \infty$), $q_w(C_d) = 1$ ($w < \infty$), and $DB(C_d) = \frac{d}{2}\log 2$.
+  \item \emph{Non-$\condF$ single-monomial pencils.}
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item The triple $M = (I_3,\; E_{12} + E_{23},\; E_{21} - E_{32}) \in \Mat_3(\ZZ)^3$ has single-monomial determinant polynomial $\det(\sum_{i=1}^3 z_i M_i) = z_1^3$, fails $\condF$, and satisfies $q_w(M) = 1$ ($w < \infty$) and $e^{2 DB(M)} = \varphi^5 = \frac{11 + 5\sqrt{5}}{2}$ (where $\varphi = \frac{1+\sqrt{5}}{2}$).
+    \item For every odd $d = 2k + 1 \ge 3$, adding the loop $E_{11}$ to $C_d$ produces the strictly full tuple $M^{(d)} = (E_{11}, S_1, \dots, S_d) \in \Mat_d(\ZZ)^{d+1}$ having no invertible slice, single-monomial determinant
+    \[
+      \det\!\left(z_0 E_{11} + \sum_{j=1}^d z_j S_j\right) \;=\; z_0 \prod_{r=1}^k z_{2r}^2,
+    \]
+    $q_w(M^{(d)}) = 1$ ($w < \infty$), and exact global height $e^{2 DB(M^{(d)})} = (1 + u)^d / (1 - u)$, where $u \in (0, 1)$ is the unique positive root of $u^{k+1} + u = 1$.
+  \end{enumerate}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Odd-order skew-symmetry gives $\det(\sum_j z_j S_j) \equiv 0$. Note that $\sum_{j=1}^d S_j^* S_j = \sum_{j=1}^d S_j S_j^* = 2 I_d$, with $S_j^* S_j = E_{jj} + E_{j+1,j+1}$. By Lemma~\ref{lem:doubly-balanced}, $q_v(C_d) = \sqrt{2}$ for every $v \mid \infty$.
+
+For strict fullness, embed $K \hookrightarrow \CC$ and let $U \subseteq \CC^d$ be any subspace with $W := C_d(U)$ and orthogonal projections $P_U, P_W$. Then
+\[
+  2 \dim U \;=\; \sum_{j=1}^d \|S_j P_U\|_F^2 \;=\; \sum_{j=1}^d \|P_W S_j P_U\|_F^2 \;\le\; \sum_{j=1}^d \|P_W S_j\|_F^2 \;=\; 2 \dim W,
+\]
+proving fullness. Equality $\dim W = \dim U$ forces $P_W S_j (I - P_U) = 0$ for all $j$, hence $S_j^* W \subseteq U$ and therefore $S_j^* S_j(U) \subseteq U$ for every $j$. Since $d$ is odd, the alternating sum $\frac{1}{2}\sum_{t=0}^{d-1} (-1)^t (E_{r+t,r+t} + E_{r+t+1,r+t+1}) = E_{rr}$ shows that $E_{rr}(U) \subseteq U$ for every $r \in \{1, \dots, d\}$. Thus $U = \operatorname{span}\{e_r : r \in I\}$ for some $I \subseteq \{1, \dots, d\}$, and $W = \operatorname{span}\{e_s : s \in N(I)\}$ where $N(I) = \{r \pm 1 \pmod d : r \in I\}$. Double-counting edges between $I$ and $N(I)$ gives $2|I| \le 2|N(I)|$; equality forces $r \in I \implies r + 1 \in N(I) \implies r + 2 \in I$, which by $\gcd(2, d) = 1$ implies $I = \emptyset$ or $I = \{1, \dots, d\}$. Hence $C_d$ is strictly full.
+
+For $q_w(C_d) = 1$, integrality gives $q_w(C_d) \le 1$. For the lower bound, consider the $2d \times 2d$ integer blow-up
+\[
+  B_d \;:=\; S_1 \otimes X + S_2 \otimes Y + \sum_{j=3}^d S_j \otimes I_2 \;\in\; \Mat_{2d}(\ZZ),
+  \qquad
+  X = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix},
+  \quad
+  Y = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}.
+\]
+When $d \ge 5$, the last two $2 \times 2$ block rows/columns $\{d-1, d\}$ form the pivot block $R = \bigl(\begin{smallmatrix} 0 & I_2 \\ -I_2 & 0 \end{smallmatrix}\bigr)$ with $\det R = +1$ and $R^{-1} = -R$. Forming the Schur complement on the first $d - 2$ block rows/columns replaces the zero $(d-2, 1)$ and $(1, d-2)$ blocks by $+I_2$ and $-I_2$ respectively while leaving all other blocks unchanged, yielding precisely $B_{d-2}$. By induction, $\det B_d = \det B_3$; for $d = 3$, taking the Schur complement of the pivot $\bigl(\begin{smallmatrix} 0 & -I_2 \\ I_2 & 0 \end{smallmatrix}\bigr)$ in blocks $\{1, 3\}$ gives $\det B_3 = \det(Y X - X Y) = \det\bigl(\begin{smallmatrix} -1 & 0 \\ 0 & 1 \end{smallmatrix}\bigr) = -1$. By the same ultrametric blow-up inequality as in Proposition~\ref{prop:skew3}(2), $q_w(C_d) = 1$ at every $w < \infty$, giving $DB(C_d) = \frac{d}{2}\log 2$.
+
+(b)(i) Direct expansion gives $\det(z_1 I_3 + z_2 M_2 + z_3 M_3) = z_1(z_1^2 + z_2 z_3) - z_2(z_3 z_1) = z_1^3$. Since $M_1 = I_3$ is invertible, condition $\condF$ would force $Q^{-1} M_2 Q$ and $Q^{-1} M_3 Q$ to be simultaneously strictly upper triangular, hence to generate a nilpotent algebra; yet $M_2 M_3 = \operatorname{diag}(1, -1, 0)$ satisfies $(M_2 M_3)^2 = \operatorname{diag}(1, 1, 0) \ne 0$, contradicting $\condF$. Integrality and $\det M_1 = 1$ give $q_w(M) = 1$ at every $w < \infty$. At $v \mid \infty$, set $H = G = \operatorname{diag}(\varphi^{-1/4}, \varphi^{-3/4}, \varphi^{-1/4})$ and $B_i = H M_i G$. Using $\varphi^{-1} + \varphi^{-2} = 1$ and $\varphi^{-3} + 2\varphi^{-2} = 1$, both stacks satisfy $\sum_i B_i^* B_i = \sum_i B_i B_i^* = I_3$. By Lemma~\ref{lem:doubly-balanced}, $q_v(B) = 1$, whence $q_v(M) = |\det(HG)|^{-1/3} = (\varphi^{-5/2})^{-1/3} = \varphi^{5/6}$ and $e^{2 DB(M)} = q_v(M)^6 = \varphi^5$.
+
+(b)(ii) Since $C_d$ is strictly full, adding $E_{11}$ keeps $M^{(d)}$ strictly full, and every slice has rank $\le 2 < d$. Expanding $\det(z_0 E_{11} + \sum_{j=1}^d z_j S_j)$ at entry $(1, 1)$ kills the $z_0 = 0$ term by odd skew-symmetry and leaves $z_0$ times the determinant of the even-order skew-symmetric path on $\{2, \dots, d\}$, whose unique perfect matching consists of the edges $S_2, S_4, \dots, S_{2k}$, giving $z_0 \prod_{r=1}^k z_{2r}^2$ with coefficient $+1$. Integrality and this unit-coefficient monomial force $q_w(M^{(d)}) = 1$ at every $w < \infty$. At $v \mid \infty$, let $u \in (0, 1)$ be the unique root of $u^{k+1} + u = 1$, and define positive weights $x_1 := \sqrt{\frac{1-u}{1+u}} = \sqrt{\frac{u^{k+1}}{1+u}}$ and, for $1 \le r \le k$,
+\[
+  x_{2r} \;:=\; \frac{u^r}{(1 + u) x_1},
+  \qquad
+  x_{2r+1} \;:=\; u^{-r} x_1.
+\]
+Then $x_{2r-1} x_{2r} = \frac{u}{1+u}$ ($1 \le r \le k$), $x_{2r} x_{2r+1} = \frac{1}{1+u}$ ($1 \le r \le k$), and $x_d x_1 = u^{-k} x_1^2 = \frac{u}{1+u}$. Putting $H = G = \operatorname{diag}(\sqrt{x_1}, \dots, \sqrt{x_d})$ and $B_i = H M^{(d)}_i G$, both stacks $\sum_i B_i^* B_i = \sum_i B_i B_i^*$ are diagonal with $(1, 1)$-entry $x_1^2 + x_1 x_2 + x_d x_1 = \frac{1-u}{1+u} + \frac{2u}{1+u} = 1$ and $(j, j)$-entry $x_{j-1} x_j + x_j x_{j+1} = \frac{u}{1+u} + \frac{1}{1+u} = 1$ for $2 \le j \le d$. By Lemma~\ref{lem:doubly-balanced}, $q_v(B) = 1$, while
+\[
+  \det(H G) \;=\; \prod_{j=1}^d x_j \;=\; x_1 \prod_{r=1}^k (x_{2r} x_{2r+1}) \;=\; \sqrt{\frac{1 - u}{1 + u}} \cdot \frac{1}{(1 + u)^k} \;=\; \left(\frac{1 - u}{(1 + u)^d}\right)^{\!1/2}.
+\]
+Hence $q_v(M^{(d)}) = |\det(HG)|^{-1/d}$ and $e^{2 DB(M^{(d)})} = (\det(HG))^{-2} = (1 + u)^d / (1 - u)$.
+\end{proof}
+
+\subsection{Falsification of two auxiliary conjectures}
+During the investigation of the sharp gap, two natural stronger auxiliary statements were proposed as potential routes to $\frac{1}{2}\log 2$; both are false.
+
+\begin{example}[Failure of unnormalized generic matrix-variable vertex bounds]
+Theorem~\ref{thm:D} applies to any pencil with its \emph{actual} Frobenius normalization $H = \frac{1}{d}\sum_i \|B_i\|_F^2$. When a balanced tuple $B \in \Mat_D(\CC)^m$ ($H = 1$) is lifted to generic $n \times n$ matrix variables $X_i = (x_{i,ab})$ via $\sum_{i,a,b} x_{i,ab} (B_i \otimes E_{ab})$, the lifted coefficient array has $H_{\mathrm{lift}} = n$ (whereas permutation lifts with one permutation per label preserve $H = 1$). Consequently, the unnormalized vertex inequalities $|c_\alpha c_\beta| \le 1/2$ and $|c_\alpha|^2 + |c_\beta|^2 \le 1$ fail for generic matrix variables already at $D = 1, B_1 = 1, n = 2$, where $P_2 = \det X_1$ has two vertices of modulus $1$. Even for a balanced, full, rational non-$\condF$ tuple in every dimension $D \ge 1$, take
+\[
+  B_1 \;=\; \operatorname{diag}\!\left(\frac{12}{13}, 1, \dots, 1\right),
+  \qquad
+  B_2 \;=\; \frac{5}{13} E_{11}.
+\]
+Then $B_1^* B_1 + B_2^* B_2 = B_1 B_1^* + B_2 B_2^* = I_D$, $q_\infty = 1$, $q_{13} = 13^{1/D}$, $q_\ell = 1$ ($\ell \ne 13$), and $e^{2 DB} = 169$. In the $2 \times 2$ matrix-variable lift $P_2(X_1, X_2) = \det(B_1 \otimes X_1 + B_2 \otimes X_2)$, the two extreme monomials inherited from $\det(X_1)^D$ have modulus $(12/13)^2 = 144/169$, giving
+\[
+  |c_\alpha c_\beta| \;=\; \left(\frac{144}{169}\right)^{\!2} \;>\; \frac{1}{2},
+  \qquad
+  |c_\alpha|^2 + |c_\beta|^2 \;=\; 2 \left(\frac{144}{169}\right)^{\!2} \;>\; 1.
+\]
+\end{example}
+
+\begin{proposition}[Failure of an unconditional archimedean free-lift lower bound]\label{prop:free-lift-ce}
+For every integer $N \ge 2$ and every number field $K$, the $1 \times 1$ full non-$\condF$ tuple $M = (N, 1) \in \Mat_1(K)^2$ satisfies
+\[
+  DB(N, 1) \;=\; \frac{1}{2}\log(N^2 + 1),
+\]
+whereas the normalized archimedean free-lift deficit $D \tau(-\log(T^* T))$ of the balanced scalar tuple $(N/\sqrt{N^2+1},\; 1/\sqrt{N^2+1})$ equals
+\[
+  \log\!\left(1 + \frac{1}{N^2}\right) \;<\; \frac{\log 2}{2},
+\]
+and tends to $0$ as $N \to \infty$.
+\end{proposition}
+
+\begin{proof}
+At every $v \mid \infty$, $q_v(N, 1) = \sqrt{N^2 + 1}$; at every $w < \infty$, $|N|_w \le 1$ and $|1|_w = 1$, so $q_w(N, 1) = 1$, giving $DB(N, 1) = \frac{1}{2}\log(N^2 + 1)$. For the balanced scalar pair $(a, b) = (N, 1)/\sqrt{N^2+1}$ with free Haar unitaries $U, V$, $T = a U + b V = U(a + b U^* V)$ where $U^* V$ is Haar-distributed on $\TT$. By Jensen's formula on the unit circle (since $a > b > 0$), $\int_0^1 \log |a + b e^{2\pi i\theta}|^2\, d\theta = \log(a^2) = -\log(1 + N^{-2})$, so $\tau(-\log(T^* T)) = \log(1 + N^{-2})$. For $N \ge 2$, $(1 + N^{-2})^2 \le (5/4)^2 = 25/16 < 2$, hence $\log(1 + N^{-2}) < \frac{1}{2}\log 2$.
+\end{proof}
+
+% ==============================================================================
+\section{Machine Verification in Lean 4}\label{sec:lean}
+
+We have formalized the complete Harder--Narasimhan adelic slope proof of Theorems~\ref{thm:A} and~\ref{thm:B}, the exact dimension-$2$ strictly-full minimum (Theorem~\ref{thm:dim2-exact}), arbitrary-field descent (Proposition~\ref{prop:descent}), the exact sharpness witnesses for Theorems~\ref{thm:A}, \ref{thm:dim2-exact}, and~\ref{thm:C} (Propositions~\ref{prop:sharp-witness-A} and~\ref{prop:skew3}), the scalar height formula and inequality of Proposition~\ref{prop:free-lift-ce}, and the core analytic and combinatorial lemmas of Approach~2 and Theorems~\ref{thm:C}--\ref{thm:D} in Lean~4 (v4.36.0) with Mathlib (v4.36.0).
+
+\subsection{Architecture and verification status}
+The Lean library \texttt{SharpOperatorGap} comprises 8 modules totaling 13{,}138 lines of code under \texttt{lean/SharpOperatorGap/}, built via \texttt{lake build SharpOperatorGap} with zero errors and zero \texttt{sorry} (only routine Mathlib module-system/linter warnings). Running \texttt{lake env lean VerifyAxioms.lean} checks all 24 exported flagship theorems, and auditing all 230 public \texttt{theorem}/\texttt{lemma} declarations in the library confirms that every declaration depends \emph{exclusively} on subsets of Lean's three standard foundational axioms:
+\[
+  \texttt{[propext, Classical.choice, Quot.sound]}.
+\]
+No custom axioms, no \texttt{sorryAx}, and no \texttt{native\_decide} (\texttt{Lean.ofReduceBool}) are used; even the unimodularity check $B B^{-1} = I_6$ in Proposition~\ref{prop:skew3} is kernel-checked via \texttt{decide}.
+
+\begin{table}[p]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}p{0.22\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean Module} & \textbf{Lean Declarations} \\
+\midrule
+Elementary inequalities (AM--GM, Jensen, Bernoulli, comparisons, summation by parts) & \texttt{RealInequalities.lean} (246 lines) & \texttt{am\_gm\_log\_sum}, \texttt{weighted\_jensen\_log}, \texttt{half\_lt\_unstable\_penalty}, \texttt{one\_add\_inv\_pow\_mono}, \texttt{semistable\_bound\_mono}, \texttt{half\_log\_two\_le\_semistable\_bound}, \texttt{log\_three\_halves\_le\_semistable\_bound}, \texttt{semistable\_bound\_lt\_half}, \texttt{summation\_by\_parts\_nonneg} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:basic-full} (duality, block splitting) & \texttt{Algebraic.lean} (1{,}823 lines) & \texttt{isStrictlyFull\_transpose\_iff}, \texttt{block\_upper\_triangular\_of\_tight} \\
+Lemma~\ref{lem:rank-sum} (rank sums) & \texttt{Algebraic.lean} & \texttt{sum\_rank\_eq\_dim\_imp\_satisfiesF}, \texttt{sum\_rank\_ge\_dim\_add\_rank}, \texttt{sum\_rank\_ge\_dim\_add\_one} \\
+\textbf{Proposition~\ref{prop:descent}} (descent of $\condF$) & \texttt{Algebraic.lean} & \texttt{satisfiesF\_map\_iff} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:max-pivot} (max-pivot, flag pivot, submodularity, duality, blocks) & \texttt{NonArchMetric.lean} (1{,}402 lines) & \texttt{exists\_flag\_max\_pivot}, \texttt{nonarch\_quotient\_contractive}, \texttt{nonarch\_submodular}, \texttt{nonarch\_dual\_perp}, \texttt{nonarch\_block\_lower\_bound} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:arch-basic} (subquotient, duality, blocks) & \texttt{ArchMetric.lean} (1{,}993 lines) & \texttt{arch\_subquotient\_eigs}, \texttt{arch\_dual\_perp}, \texttt{arch\_block\_lower\_bound} \\
+Lemma~\ref{lem:sinkhorn} (equalization \& Sinkhorn) & \texttt{ArchMetric.lean} & \texttt{arch\_equalize\_stack}, \texttt{arch\_sinkhorn\_balance} \\
+\addlinespace[2pt]
+Lemmas~\ref{lem:adelic-bundle}--\ref{lem:hn-existence} (Arakelov degree, Northcott, HN existence) & \texttt{AdelicBundle.lean} (1{,}799 lines) & \texttt{deg\_dual\_dotPerp}, \texttt{finite\_subspaces\_deg\_ge}, \texttt{exists\_hn\_filtration} \\
+\addlinespace[2pt]
+Theorem~\ref{thm:hn-master} (HN master bound) & \texttt{SlopeProof.lean} (1{,}545 lines) & \texttt{hn\_master\_lower\_bound}, \texttt{deg\_diff\_nonneg\_of\_isFull} \\
+Cases 1--3 for balanced pairs & \texttt{SlopeProof.lean} & \texttt{unstable\_source\_bound}, \texttt{unstable\_target\_bound}, \texttt{semistable\_both\_rank\_sum\_le}, \texttt{semistable\_both\_bound}, \texttt{strictlyFull\_pair\_lower\_bound}, \texttt{dim2\_rank\_ge4\_pair\_bound} \\
+\addlinespace[2pt]
+Theorem~\ref{thm:pos-summable}(1)--(5) (positivity, summability, $DB \ge 0$, invariance, blocks) & \texttt{MainTheorem.lean} (2{,}095 lines) & \texttt{qFin\_le\_one\_of\_not\_mem\_badEntryPlaces}, \texttt{local\_obj\_log\_sum\_nonneg}, \texttt{qArch\_pos}, \texttt{qFin\_pos}, \texttt{summable\_finWeight\_log\_qFin}, \texttt{DB\_nonneg}, \texttt{DB\_mul\_mul}, \texttt{DB\_blockSplitMatrix\_ge}, \texttt{DB\_ge\_of\_balanced\_pair\_bound} \\
+\textbf{Theorem~\ref{thm:B}} (strictly full gap) & \texttt{MainTheorem.lean} & \texttt{strictlyFull\_sharp\_gap} \\
+\textbf{Theorem~\ref{thm:A}} (sharp gap + ext.\ cor.) & \texttt{MainTheorem.lean} & \texttt{sharp\_operator\_capacity\_gap}, \texttt{sharp\_operator\_capacity\_gap\_ext} \\
+\addlinespace[2pt]
+\textbf{Theorem~\ref{thm:dim2-exact}} (exact $2 \times 2$ minimum $= \log 2$) & \texttt{WitnessesAndBonus.lean} (2{,}235 lines) & \texttt{dim2\_strictlyFull\_DB\_ge\_log\_two}, \texttt{strictWitness2\_isStrictlyFull}, \texttt{strictWitness2\_DB\_eq\_log\_two} \\
+\textbf{Proposition~\ref{prop:sharp-witness-A}} ($DB(I_D, E_{11}) = \frac{1}{2}\log 2$) & \texttt{WitnessesAndBonus.lean} & \texttt{sharpWitnessA\_isFull}, \texttt{sharpWitnessA\_not\_satisfiesF}, \texttt{sharpWitnessA\_DB\_eq} \\
+\textbf{Proposition~\ref{prop:skew3}} ($DB(\mathrm{skew3}) = \frac{3}{2}\log 2$) & \texttt{WitnessesAndBonus.lean} & \texttt{skew3\_isStrictlyFull}, \texttt{skew3\_singular\_pencil}, \texttt{skew3\_qArch\_eq}, \texttt{skew3\_qFin\_eq}, \texttt{skew3\_DB\_eq} \\
+Lemma~\ref{lem:binary-subsets} (binary subset bounds) & \texttt{WitnessesAndBonus.lean} & \texttt{binary\_pencil\_subset\_prod\_le}, \texttt{binary\_pencil\_subset\_sum\_sq\_le} \\
+Lemma~\ref{lem:sidon} (Sidon no-$4$-cycle) & \texttt{WitnessesAndBonus.lean} & \texttt{sidon\_no\_four\_cycle} \\
+Lemma~\ref{lem:forest-leaf} (forest leaf) & \texttt{WitnessesAndBonus.lean} & \texttt{bipartite\_forest\_has\_leaf} \\
+Lemma~\ref{lem:circ-six} (girth $\ge 6$ $\ell^1 \ge 6$) & \texttt{WitnessesAndBonus.lean} & \texttt{bipartite\_girth6\_circulation\_l1\_ge\_six} \\
+Proposition~\ref{prop:free-lift-ce} (scalar height formula \& inequality) & \texttt{WitnessesAndBonus.lean} & \texttt{free\_lift\_counterexample\_1d} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact correspondence between paper results and verified Lean~4 declarations in \texttt{SharpOperatorGap} (13{,}138 lines across 8 modules, zero \texttt{sorry}, standard axioms only).}
+\label{tab:lean-map}
+\end{table}
+
+\subsection{Explicit scope boundary}
+To maintain strict intellectual honesty, we highlight the exact boundary between machine-checked theorems and paper-only proofs:
+\begin{itemize}
+  \item \textbf{Fully machine-verified in Lean~4:} Theorems~\ref{thm:A}, \ref{thm:B}, and~\ref{thm:dim2-exact} in full generality over arbitrary number fields $K$ and arbitrary finite index sets $\iota$; arbitrary-field descent (Proposition~\ref{prop:descent}); all local and global properties in Theorem~\ref{thm:pos-summable}(1)--(5); exact sharpness $DB(I_D, E_{11}) = \frac{1}{2}\log 2$ for every $D \ge 1$ and $K$ (Proposition~\ref{prop:sharp-witness-A}); exact singular capacity $DB(\mathrm{skew3}) = \frac{3}{2}\log 2$ for every $K$ (Proposition~\ref{prop:skew3}); the scalar height formula $DB(N, 1) = \frac{1}{2}\log(N^2 + 1)$ and inequality $\log(1 + N^{-2}) < \frac{1}{2}\log 2$ of Proposition~\ref{prop:free-lift-ce}; and the core analytic/combinatorial lemmas of Approach~2 and Theorems~\ref{thm:C}--\ref{thm:D} (Lemmas~\ref{lem:binary-subsets}, \ref{lem:sidon}, \ref{lem:forest-leaf}, and~\ref{lem:circ-six}).
+  \item \textbf{Proved mathematically in this paper (not yet formalized end-to-end in Lean~4):} Base-field invariance of fullness and $DB$ (Proposition~\ref{prop:base-change}), the direct-sum upper bound of Theorem~\ref{thm:pos-summable}(6), the analytic-to-combinatorial bridge of Theorem~\ref{thm:D} (simultaneous unitary triangularization of binary pencils and cyclic-product Jensen integration on $\TT^m$), the permutation-lift and completion steps of Approach~2 (Lemma~\ref{lem:perm-lift}, Proposition~\ref{prop:width-ineq}), the full end-to-end proof of Theorem~\ref{thm:C}, Proposition~\ref{prop:badprime} (finite-field blow-up regularity over $\FF_p$), the additional exact families of Proposition~\ref{prop:exact-families}, and the free-Haar unitary Fuglede--Kadison determinant evaluation $\tau(-\log(T^* T)) = \log(1 + N^{-2})$ in Proposition~\ref{prop:free-lift-ce}.
+\end{itemize}
+
+% ==============================================================================
+\section{Open Problems}\label{sec:open}
+
+We conclude with three natural open questions suggested by our results:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact strictly-full minimum in dimension $D \ge 3$.} Theorem~\ref{thm:B} gives $DB(M) \ge \frac{D}{2}\log(1 + 1/D)$ for every strictly full tuple of dimension $D \ge 2$, which increases monotonically toward $\frac{1}{2}$ as $D \to \infty$. Theorem~\ref{thm:dim2-exact} resolves the exact minimum at $D = 2$ (equal to $\log 2$). What is the exact infimum of $DB(M)$ over strictly full tuples of dimension $D \ge 3$ over number fields $K$?
+  \item \emph{All-vertices sum-of-squares inequality.} In Theorem~\ref{thm:D}, we proved $|c_\alpha|^2 + |c_\beta|^2 \le H^d$ for every pair of distinct vertices of $\Newt(P)$, and in the remark following Theorem~\ref{thm:D} we verified $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ for generic tuples of prescribed slice ranks (via right equalization). Does $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ hold unconditionally for all complex determinantal pencils?
+  \item \emph{Free-lift deficit for balanced identically singular pencils.} Proposition~\ref{prop:free-lift-ce} shows that an unconditional lower bound on the archimedean free-lift deficit fails on non-$\condF$ tuples in general. However, on the odd skew cycles $S_j = E_{j,j+1} - E_{j+1,j}$, the normalized free-lift deficit equals $d \log 2 = 2 DB(S)$. Does every balanced full tuple with identically singular determinant pencil satisfy $D \tau(-\log(T^* T)) \ge c > 0$ (or even $\ge 3 \log 2$)?
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Berkovich90}
+V.~G. Berkovich, \emph{Spectral Theory and Analytic Geometry over Non-Archimedean Fields}, Mathematical Surveys and Monographs, vol.~33, American Mathematical Society, Providence, RI, 1990.
+
+\bibitem{Cohn95}
+P.~M. Cohn, \emph{Skew Fields: Theory of General Division Rings}, Encyclopedia of Mathematics and its Applications, vol.~57, Cambridge University Press, 1995.
+
+\bibitem{Cornut20}
+C.~Cornut, \emph{Filtrations and Buildings}, Memoirs of the American Mathematical Society, vol.~266, no.~1296, 2020.
+
+\bibitem{DerksenMakam17}
+H.~Derksen and V.~Makam, \emph{Polynomial degree bounds for matrix semi-invariants}, Advances in Mathematics \textbf{310} (2017), 44--63.
+
+\bibitem{GGOW18}
+A.~Garg, L.~Gurvits, R.~Oliveira, and A.~Wigderson, \emph{Operator scaling: theory and applications}, Foundations of Computational Mathematics \textbf{20} (2020), 223--290 (arXiv:1511.03730).
+
+\bibitem{Gurvits04}
+L.~Gurvits, \emph{Classical complexity and quantum entanglement}, Journal of Computer and System Sciences \textbf{69} (2004), no.~3, 448--484.
+
+\bibitem{HiraiIkeda22}
+H.~Hirai and M.~Ikeda, \emph{A cost-scaling algorithm for computing the degree of determinants}, Computational Complexity \textbf{31} (2022), article~10 (arXiv:2008.11388).
+
+\bibitem{IQS18}
+G.~Ivanyos, Y.~Qiao, and K.~V. Subrahmanyam, \emph{Constructive non-commutative rank computation is in deterministic polynomial time}, Computational Complexity \textbf{27} (2018), 561--593 (arXiv:1512.03531).
+
+\bibitem{Maculan14}
+M.~Maculan, \emph{Height on GIT quotients and Kempf--Ness theory}, preprint (2014), arXiv:1411.6786.
+
+\bibitem{MSY23}
+T.~Mai, R.~Speicher, and S.~Yin, \emph{The free field: realization via unbounded operators and Atiyah property}, Journal of Functional Analysis \textbf{285} (2023), no.~5, 110016 (arXiv:1905.08187).
+
+\bibitem{Weist13}
+T.~Weist, \emph{Localization in quiver moduli spaces}, Representation Theory \textbf{17} (2013), 382--425 (arXiv:0903.5442).
+
+\end{thebibliography}
+
+\end{document}
