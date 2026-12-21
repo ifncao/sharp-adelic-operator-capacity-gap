@@ -89,3 +89,15 @@ import SharpOperatorGap
 #print axioms SharpOperatorGap.rank1_entropy_DB_ge
 #print axioms SharpOperatorGap.dim3_pattern_11111_DB_ge
 #print axioms SharpOperatorGap.dim3_strictlyFull_DB_ge_g3
+
+-- 8. Nuclear Gale Duality, Uniform-Rank Exact Minimum, & Sharp Asymptotic Growth (1/2) log(D+1) <= DB(M)
+#print axioms SharpOperatorGap.strictlyFull_DB_ge_half_log_excess_add_one
+#print axioms SharpOperatorGap.galeDual_nuclear_transfer
+#print axioms SharpOperatorGap.strictlyFull_nuclear_deg_diff_ge_log_D_add_one
+#print axioms SharpOperatorGap.strictlyFull_DB_ge_log_D_sub
+#print axioms SharpOperatorGap.strictlyFull_uniform_rank_k_DB_ge
+#print axioms SharpOperatorGap.compound_slope_le_secant
+#print axioms SharpOperatorGap.exists_reg_minimizer
+#print axioms SharpOperatorGap.strictlyFull_balanced_pair_ge_half_log_D_add_one
+#print axioms SharpOperatorGap.strictlyFull_DB_ge_half_log_D_add_one
+#print axioms SharpOperatorGap.strictlyFull_asymptotic_sharp_bounds

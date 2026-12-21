@@ -1,6 +1,6 @@
 # The Sharp Unconditional Adelic Operator-Capacity Gap
 
-Self-contained mathematical papers and a shared Lean 4 formalization (`SharpOperatorGap`: 14 modules, 54,486 lines, 482 public theorems/lemmas) establishing the sharp unconditional adelic operator-capacity gap for full tuples $M \in \mathrm{M}_D(K)^m$ over arbitrary number fields $K$:
+Self-contained mathematical papers and a shared Lean 4 formalization (`SharpOperatorGap`: 16 modules, 64,531 lines, 586 public theorems/lemmas) establishing the sharp unconditional adelic operator-capacity gap for full tuples $M \in \mathrm{M}_D(K)^m$ over arbitrary number fields $K$:
 
 $$
 DB(M) = 0 \iff M \text{ satisfies } \mathrm{(F)},
@@ -20,18 +20,20 @@ To keep the flagship results sharply focused, completely machine-verified, and c
    - **Theorem D (Pairwise Newton-vertex bounds):** $|c_\alpha c_\beta| \le 2^{-\|\alpha-\beta\|_1/2} H^d$ and $|c_\alpha|^2 + |c_\beta|^2 \le H^d$ for distinct Newton vertices $\alpha \ne \beta$.
    - Arbitrary-field descent of $\mathrm{(F)}$, base-field invariance of fullness and $DB$, direct-sum additivity, and bad-prime reduction over $\mathbb{Q}$.
 
-2. **Companion Paper I (Strictly-Full Minima & Newton-Polytope Refinements):** `paper/strictly-full-minima-and-newton-polytopes.tex` / `.pdf`
-   - **Exact $R = D + 1$ minimum & exact $D = 3$ minimum:** $g(D) := \log(D+1) - \frac{D}{2}\log(1 + 1/D)$ is exact for minimal rank sum $R = D + 1$ in all $D \ge 2$ (attained by $M_{\mathrm{simp}}^{(D)}$), and $g(3) = \frac{1}{2}\log(27/4)$ is the exact unconditional strictly-full minimum in $D = 3$ over every number field $K$.
-   - **Uniform two-filtration bound ($D \ge 3$):** $DB(M) \ge L_3 := \frac{1}{2}\log\frac{71 + 17\sqrt{17}}{32} \approx 0.741841 > \log 2$ via generalized Bruhat bases and Ky Fan minor bounds.
-   - **All-vertices Newton-polytope inequalities & $3 \times 3$ obstruction:** $|c_\alpha|^2 \le q_\alpha$ for $\le 2$ partial slices; unconditional $\sum_{\alpha \in \operatorname{Vert}} |c_\alpha|^2 \le H^d$ for $d \le 2$ (all $m$), $d = 3, m \le 3$, $d = 3$ squarefree (all $m$), and generic prescribed ranks; exact $3 \times 3$ obstruction $|c_{111}|^2 = 4 > 2 = q_{111}$ ($H^3 = 8$).
+2. **Companion Paper I (Strictly-Full Minima, Logarithmic Growth, & Newton-Polytope Refinements):** `paper/strictly-full-minima-and-newton-polytopes.tex` / `.pdf`
+   - **Exact nuclear minimum & unconditional logarithmic growth (Lean-verified):** $DB_*(M) \ge \log(D+1)$ (sharp at $M_{\mathrm{simp}}^{(D)}$) and $DB_K(M) \ge \max\{\frac{1}{2}\log(D+1),\; \frac{1}{2}\log(k+1),\; \log(D+1) - \frac{D}{2}\log(1 + k/D)\}$, establishing $\frac{1}{2}\log(D+1) \le \mu_{\mathrm{sf}}(D) \le g(D)$ and $\mu_{\mathrm{sf}}(D) = \Theta(\log D)$ unconditionally via nuclear Gale duality and a log-Tikhonov regularized entropy bridge directly over $K$.
+   - **Uniform-rank exact minimum ($r_i \equiv k$, $D = k(m_{\mathrm{nz}} - 1)$):** $DB_K(M) \ge k\,g(m_{\mathrm{nz}} - 1)$ (lower bound Lean-verified; sharp over $\mathbb{Q}$ for $m_{\mathrm{nz}} \ge 3$ and cyclotomic fields for $m_{\mathrm{nz}} = 2$, with a genuine odd-$k$ $\mathbb{Q}$-gap).
+   - **Exact $R = D + 1$, $R = D + 2$, & $D = 3, 4$ minima:** $g(D) := \log(D+1) - \frac{D}{2}\log(1 + 1/D)$ is exact for $R = D + 1$ in all $D \ge 2$ (Lean-verified); $DB_K(M) \ge g(D)$ holds for all mixed-rank tuples with $R = D + 2$ (paper + exact rational check), while the exact rank-$1$ $R = D + 2$ minimum is $W_{D-1} > g(D)$ ($D \ge 3$, attained by $M_{\mathrm{star}}^{(D)}$); and $\mu_{\mathrm{sf}}(3) = g(3) = \frac{1}{2}\log(27/4)$ (Lean-verified) and $\mu_{\mathrm{sf}}(4) = g(4) = \log(16/5)$ (paper + exact rational interval certificate `scripts/verify_dim4_bounds.py`).
+   - **Uniform two-filtration bound ($D \ge 3$, Lean-verified):** $DB(M) \ge L_3 := \frac{1}{2}\log\frac{71 + 17\sqrt{17}}{32} \approx 0.741841 > \log 2$ via generalized Bruhat bases and Ky Fan minor bounds.
+   - **All-vertices Newton-polytope inequalities & $3 \times 3$ obstruction (Lean-verified):** $|c_\alpha|^2 \le q_\alpha$ for $\le 2$ partial slices; unconditional $\sum_{\alpha \in \operatorname{Vert}} |c_\alpha|^2 \le H^d$ for $d \le 2$ (all $m$), $d = 3, m \le 3$, $d = 3$ squarefree (all $m$), and generic prescribed ranks; exact $3 \times 3$ obstruction $|c_{111}|^2 = 4 > 2 = q_{111}$ ($H^3 = 8$).
    - Exact balanced families (odd skew cycles, golden-ratio triple, loop-augmented odd skew cycles).
 
 3. **Companion Paper II (Free Probability — Balanced Singular Pencils):** `paper/free-lift-deficits-singular-pencils.tex` / `.pdf`
    - **Free-lift Fuglede–Kadison deficit $\Delta_{\mathrm{free}}(B) = (\operatorname{tr} \otimes \tau)(-\log(T^* T))$ in $L(\mathbb{F}_m)$:** Universal positive gap $\Delta_{\mathrm{free}}(B) \ge (1 - \log 2)\frac{D}{D - 1} > 1 - \log 2$ for doubly balanced identically singular pencils; sharp bound $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ for all odd-dimensional skew-symmetric tuples (via Bethe-tree regularized stationarity and rank-2 projection majorization) and all $3 \times 3$ balanced full singular tuples (via unitary skew-reduction); exact deficit $\delta_N = \log N - 2(N - 1)\log(1 - 1/N) \ge 3\log 2$ for an odd-dimensional ($D = N + 1$, $N$ even) balanced singular family via Ben Aribi (2023); and the $(N, 1)$ counterexample showing failure of an unconditional free-lift gap on general non-$\mathrm{(F)}$ balanced tuples.
 
-## Lean 4 Repository Layout
+## Lean 4 Repository Layout & Rational Certificate
 
-- `lean/SharpOperatorGap.lean` — Root Lean 4 library importing all 14 modules (`54,486` lines, `482` public theorems/lemmas, Lean 4 v4.36.0 + Mathlib v4.36.0):
+- `lean/SharpOperatorGap.lean` — Root Lean 4 library importing all 16 modules (`64,531` lines, `586` public theorems/lemmas, Lean 4 v4.36.0 + Mathlib v4.36.0):
   - `lean/SharpOperatorGap/RealInequalities.lean` (246 lines)
   - `lean/SharpOperatorGap/Algebraic.lean` (1,823 lines)
   - `lean/SharpOperatorGap/NonArchMetric.lean` (1,402 lines)
@@ -44,9 +46,12 @@ To keep the flagship results sharply focused, completely machine-verified, and c
   - `lean/SharpOperatorGap/ExactFamilies.lean` (7,002 lines)
   - `lean/SharpOperatorGap/TheoremD.lean` (7,052 lines)
   - `lean/SharpOperatorGap/TheoremC.lean` (9,420 lines)
-  - `lean/SharpOperatorGap/Dim3AndTwoFiltration.lean` (7,105 lines)
+  - `lean/SharpOperatorGap/Dim3AndTwoFiltration.lean` (8,481 lines)
   - `lean/SharpOperatorGap/Dim3ExactMin.lean` (6,437 lines)
-- `lean/VerifyAxioms.lean` — `#print axioms` verification harness for all 76 exported flagship theorems across all 14 modules.
+  - `lean/SharpOperatorGap/NuclearGaleDuality.lean` (4,777 lines)
+  - `lean/SharpOperatorGap/StrictlyFullAsymptotics.lean` (3,892 lines)
+- `lean/VerifyAxioms.lean` — `#print axioms` verification harness for all 86 exported flagship theorems across all 16 modules.
+- `scripts/verify_dim4_bounds.py` — Pure Python stdlib (`fractions.Fraction`) exact rational interval certificate for the small-star $R = D + 2$ bounds ($2 \le L \le 7$) and the four multidimensional scalar inequalities proving $\mu_{\mathrm{sf}}(4) = g(4) = \log(16/5)$ (3,309 2D boxes + 66,473 3D boxes).
 
 ## Reproduction Commands
 
@@ -58,7 +63,13 @@ taskset -c 0-3 lake build SharpOperatorGap
 taskset -c 0-3 lake env lean VerifyAxioms.lean
 ```
 
-All 482 public `theorem`/`lemma` declarations (and all 3,297 `thmInfo` entries in the compiled environment) compile with zero errors, zero `sorry`, zero `admit`, zero custom `axiom`, and zero `native_decide`, depending exclusively on subsets of `[propext, Classical.choice, Quot.sound]`.
+All 586 public `theorem`/`lemma` declarations (and all 3,713 `thmInfo` entries in `SharpOperatorGap` in the compiled environment) compile with zero errors, zero `sorry`, zero `admit`, zero custom `axiom`, and zero `native_decide`, depending exclusively on subsets of `[propext, Classical.choice, Quot.sound]`.
+
+### Exact rational interval certificate ($R = D + 2$ small stars & $\mu_{\mathrm{sf}}(4) = g(4)$)
+
+```bash
+python3 scripts/verify_dim4_bounds.py
+```
 
 ### LaTeX compilation
 
@@ -73,5 +84,8 @@ done
 ## Verification Scope Boundary
 
 - **Main Paper (`sharp-adelic-operator-capacity-gap.tex`):** Every numbered theorem, corollary, and proposition (Theorems A, B, C, D, Corollary 1.3, descent of $\mathrm{(F)}$, base-field invariance, bad-prime reduction over $\mathbb{Q}$ for integer input, and sharp witnesses) is kernel-verified in Lean 4; only two minor auxiliary remarks remain paper-only (explicit $D \ge 4$ padded-witness packaging from Lean-verified `skew3_DB_eq` + `DB_directSum_eq`, and the generic matrix-variable counterexample).
-- **Companion Paper I (`strictly-full-minima-and-newton-polytopes.tex`):** All main theorems ($R = D + 1$, two-filtration $L_3$, exact $D = 3$ minimum $g(3)$, all-vertices bounds for $\le 2$ partial slices, $d \le 2$, $d = 3$ squarefree, $d = m = 3$, the $3 \times 3$ obstruction, and exact balanced families) are kernel-verified in Lean 4; only the Zariski-genericity support step for generic prescribed ranks and the symbolic determinant formula for loop cycles remain paper-only.
+- **Companion Paper I (`strictly-full-minima-and-newton-polytopes.tex`):**
+  - *Kernel-verified in Lean 4:* exact nuclear minimum $DB_*(M) \ge \log(D+1)$, unified logarithmic growth $\max\{\frac{1}{2}\log(D+1), \frac{1}{2}\log(k+1), \log(D+1) - \frac{D}{2}\log(1 + k/D)\} \le DB_K(M)$ ($\mu_{\mathrm{sf}}(D) = \Theta(\log D)$), uniform-rank lower bound $k\,g(m_{\mathrm{nz}}-1)$, minimal rank sum $R = D + 1$, two-filtration $L_3$, exact $D = 3$ minimum $g(3)$, all-vertices bounds for $\le 2$ partial slices / $d \le 2$ / $d = 3$ squarefree / $d = m = 3$, the $3 \times 3$ obstruction, and exact balanced families.
+  - *Paper-proved with exact rational interval certificate (`scripts/verify_dim4_bounds.py`):* mixed-rank $R = D + 2$ bound $DB_K(M) \ge g(D)$ and exact $D = 4$ unconditional minimum $\mu_{\mathrm{sf}}(4) = g(4) = \log(16/5)$.
+  - *Paper-proved analytically:* uniform-rank sharp witnesses & odd-$k$ $\mathbb{Q}$-gap, exact rank-$1$ $R = D + 2$ minimum $W_{D-1}$, Zariski-genericity support step for generic prescribed ranks, and symbolic determinant formula for loop cycles.
 - **Companion Paper II (`free-lift-deficits-singular-pencils.tex`):** All seven finite-dimensional algebraic, moment, tangent-log, real-variable $\delta_N \ge 3\log 2$, even-multiplicity, rank-2 projection majorization entropy, and $3 \times 3$ unitary skew-reduction theorems are kernel-verified in Lean 4, while the infinite-dimensional free-group von Neumann algebra $L(\mathbb{F}_m)$ arguments (reduced-word tracial moments, Bethe-tree regularized stationarity and $t \downarrow 0$ limit, odd skew-cycle signed monomial Jensen integral, Schur-complement evaluation via Ben Aribi 2023, and unit-circle Jensen integral) are proved analytically in the paper.

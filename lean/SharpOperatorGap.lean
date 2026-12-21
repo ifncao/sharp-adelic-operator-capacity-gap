@@ -12,3 +12,5 @@ import SharpOperatorGap.TheoremD
 import SharpOperatorGap.TheoremC
 import SharpOperatorGap.Dim3AndTwoFiltration
 import SharpOperatorGap.Dim3ExactMin
+import SharpOperatorGap.NuclearGaleDuality
+import SharpOperatorGap.StrictlyFullAsymptotics

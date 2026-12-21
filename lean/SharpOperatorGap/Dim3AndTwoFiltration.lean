@@ -2871,6 +2871,1382 @@ lemma slice_hn_weighted_frob_bound (P : AdelicPair K D) (A : Matrix (Fin D) (Fin
     exact Finset.sum_congr rfl fun h _ => by ring
   linarith
 
+/-- Squared singular values of `B : Matrix (Fin D) (Fin D) ℂ`, sorted in nonincreasing order
+(`singValSq B 0 ≥ singValSq B 1 ≥ ... ≥ singValSq B (D - 1) ≥ 0`). -/
+noncomputable def singValSq {D : ℕ} (B : Matrix (Fin D) (Fin D) ℂ) (r : Fin D) : ℝ :=
+  let hpsd := Matrix.posSemidef_conjTranspose_mul_self B
+  hpsd.isHermitian.eigenvalues (Tuple.sort (fun i => -hpsd.isHermitian.eigenvalues i) r)
+
+lemma singValSq_nonneg {D : ℕ} (B : Matrix (Fin D) (Fin D) ℂ) (r : Fin D) :
+    0 ≤ singValSq B r :=
+  (Matrix.posSemidef_conjTranspose_mul_self B).eigenvalues_nonneg _
+
+lemma singValSq_antitone {D : ℕ} (B : Matrix (Fin D) (Fin D) ℂ) :
+    Antitone (singValSq B) := fun a b hab => by
+  let hpsd := Matrix.posSemidef_conjTranspose_mul_self B
+  have h := Tuple.monotone_sort (fun i => -hpsd.isHermitian.eigenvalues i) hab
+  change -hpsd.isHermitian.eigenvalues (Tuple.sort (fun i => -hpsd.isHermitian.eigenvalues i) a) ≤
+    -hpsd.isHermitian.eigenvalues (Tuple.sort (fun i => -hpsd.isHermitian.eigenvalues i) b) at h
+  unfold singValSq; linarith
+
+lemma sum_singValSq_eq_frobNormSq {D : ℕ} (B : Matrix (Fin D) (Fin D) ℂ) :
+    ∑ r : Fin D, singValSq B r = frobNormSq B := by
+  rw [frobNormSq_eq_trace_re]
+  let hpsd := Matrix.posSemidef_conjTranspose_mul_self B
+  have h1 := congrArg Complex.re hpsd.isHermitian.trace_eq_sum_eigenvalues
+  rw [Complex.re_sum] at h1
+  simpa [singValSq] using (Fintype.sum_equiv (Tuple.sort (fun i => -hpsd.isHermitian.eigenvalues i)) _ _
+    fun _ => rfl).trans h1.symm
+
+/-- Two antitone functions `f, g : Fin D → ℝ` with equal value multisets are equal. -/
+lemma antitone_eq_of_multiset_eq {D : ℕ} {f g : Fin D → ℝ}
+    (hf : Antitone f) (hg : Antitone g)
+    (hm : Multiset.map f Finset.univ.val = Multiset.map g Finset.univ.val) :
+    f = g := by
+  have hcard : ∀ x : ℝ, (Finset.univ.filter (fun i : Fin D => x ≤ f i)).card =
+      (Finset.univ.filter (fun i : Fin D => x ≤ g i)).card := fun x => by
+    have h1 : ∀ h : Fin D → ℝ, (Finset.univ.filter (fun i : Fin D => x ≤ h i)).card =
+        (Multiset.filter (fun y : ℝ => x ≤ y) (Multiset.map h Finset.univ.val)).card := fun h => by
+      rw [Multiset.filter_map, Multiset.card_map]; rfl
+    rw [h1 f, h1 g, hm]
+  have hle : ∀ (u v : Fin D → ℝ), Antitone u → Antitone v →
+      (∀ x : ℝ, (Finset.univ.filter (fun i : Fin D => x ≤ u i)).card =
+        (Finset.univ.filter (fun i : Fin D => x ≤ v i)).card) →
+      ∀ r : Fin D, u r ≤ v r := by
+    intro u v hu hv hc r
+    by_contra hlt; push Not at hlt
+    have hsub1 : Finset.univ.filter (fun i : Fin D => i.1 ≤ r.1) ⊆
+        Finset.univ.filter (fun i : Fin D => u r ≤ u i) := fun i hi =>
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu (Finset.mem_filter.mp hi).2⟩
+    have hsub2 : Finset.univ.filter (fun i : Fin D => u r ≤ v i) ⊆
+        Finset.univ.filter (fun i : Fin D => i.1 < r.1) := fun i hi => by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      by_contra hge; push Not at hge
+      have h1 : v i ≤ v r := hv hge
+      have h2 : u r ≤ v i := (Finset.mem_filter.mp hi).2
+      linarith
+    have hc1 : (Finset.univ.filter (fun i : Fin D => i.1 ≤ r.1)).card = r.1 + 1 := by
+      have heq : Finset.univ.filter (fun i : Fin D => i.1 ≤ r.1) =
+          Finset.image (Fin.castLEEmb r.2) Finset.univ := by
+        ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+        exact ⟨fun h => ⟨⟨i.1, by omega⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => by rw [← ha]; exact Nat.le_of_lt_succ a.2⟩
+      rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb r.2).injective, Finset.card_univ, Fintype.card_fin]
+    have hc2 : (Finset.univ.filter (fun i : Fin D => i.1 < r.1)).card = r.1 := by
+      have heq : Finset.univ.filter (fun i : Fin D => i.1 < r.1) =
+          Finset.image (Fin.castLEEmb r.2.le) Finset.univ := by
+        ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+        exact ⟨fun h => ⟨⟨i.1, h⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => ha ▸ a.2⟩
+      rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb r.2.le).injective, Finset.card_univ, Fintype.card_fin]
+    have hle1 := Finset.card_le_card hsub1
+    have hle2 := Finset.card_le_card hsub2
+    rw [hc1] at hle1; rw [hc2] at hle2; rw [hc (u r)] at hle1; omega
+  exact funext fun r => le_antisymm (hle f g hf hg hcard r)
+    (hle g f hg hf (fun x => (hcard x).symm) r)
+
+lemma charpoly_hermitian_eq_prod {D : ℕ} {H : Matrix (Fin D) (Fin D) ℂ} (hH : H.IsHermitian) :
+    H.charpoly = ∏ r : Fin D, (Polynomial.X - Polynomial.C (hH.eigenvalues r : ℂ)) := by
+  let U : Matrix (Fin D) (Fin D) ℂ := (hH.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ)
+  have hUl : Uᴴ * U = 1 := Unitary.coe_star_mul_self hH.eigenvectorUnitary
+  have hspec := spectral_theorem_eq hH
+  have hcp : H.charpoly = (Matrix.diagonal (fun r => (hH.eigenvalues r : ℂ))).charpoly := by
+    conv_lhs => rw [hspec]
+    rw [Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, hUl, Matrix.one_mul]
+  rw [hcp, Matrix.charpoly_diagonal]
+
+lemma singValSq_eq_of_gram_charpoly_eq {D : ℕ} {A B : Matrix (Fin D) (Fin D) ℂ}
+    (hcp : (Aᴴ * A).charpoly = (Bᴴ * B).charpoly) :
+    singValSq A = singValSq B := by
+  apply antitone_eq_of_multiset_eq (singValSq_antitone A) (singValSq_antitone B)
+  let h1 := (Matrix.posSemidef_conjTranspose_mul_self A).isHermitian
+  let h2 := (Matrix.posSemidef_conjTranspose_mul_self B).isHermitian
+  rw [charpoly_hermitian_eq_prod h1, charpoly_hermitian_eq_prod h2] at hcp
+  have hroots := congrArg Polynomial.roots hcp
+  have hprod_roots : ∀ (f : Fin D → ℝ),
+      (∏ r : Fin D, (Polynomial.X - Polynomial.C (f r : ℂ))).roots =
+        Multiset.map (fun r => (f r : ℂ)) Finset.univ.val := fun f => by
+    rw [Polynomial.roots_prod _ _ (Finset.prod_ne_zero_iff.mpr fun r _ => Polynomial.X_sub_C_ne_zero _)]
+    simp only [Polynomial.roots_X_sub_C]
+    exact Multiset.bind_singleton _ _
+  rw [hprod_roots, hprod_roots] at hroots
+  have hreal : Multiset.map h1.eigenvalues Finset.univ.val = Multiset.map h2.eigenvalues Finset.univ.val := by
+    have hre := congrArg (Multiset.map Complex.re) hroots
+    simpa [Multiset.map_map, Function.comp_def] using hre
+  have hperm : ∀ (f : Fin D → ℝ) (σ : Equiv.Perm (Fin D)),
+      Multiset.map (fun r => f (σ r)) Finset.univ.val = Multiset.map f Finset.univ.val := fun f σ => by
+    have h1' : Multiset.map (fun r => f (σ r)) Finset.univ.val =
+        Multiset.map f (Multiset.map σ Finset.univ.val) := by rw [Multiset.map_map]; rfl
+    rw [h1']
+    congr 1
+    have h2' : Finset.image σ Finset.univ = Finset.univ := by
+      ext x; simp only [Finset.mem_image, Finset.mem_univ, true_and, iff_true]
+      exact ⟨σ.symm x, σ.apply_symm_apply x⟩
+    have h3 : (Finset.image σ Finset.univ).val = Multiset.map σ Finset.univ.val :=
+      Finset.image_val_of_injOn (fun _ _ _ _ h => σ.injective h)
+    rw [← h3, h2']
+  unfold singValSq
+  rw [hperm h1.eigenvalues _, hperm h2.eigenvalues _]
+  exact hreal
+
+lemma singValSq_unitary_mul_left {D : ℕ} {U B : Matrix (Fin D) (Fin D) ℂ}
+    (hUl : Uᴴ * U = 1) :
+    singValSq (U * B) = singValSq B := by
+  apply singValSq_eq_of_gram_charpoly_eq
+  rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U B, hUl, Matrix.one_mul]
+
+lemma singValSq_unitary_mul_right {D : ℕ} {B V : Matrix (Fin D) (Fin D) ℂ}
+    (hVr : V * Vᴴ = 1) :
+    singValSq (B * V) = singValSq B := by
+  apply singValSq_eq_of_gram_charpoly_eq
+  calc ((B * V)ᴴ * (B * V)).charpoly
+      = ((Vᴴ * (Bᴴ * B)) * V).charpoly := by simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    _ = (V * (Vᴴ * (Bᴴ * B))).charpoly := Matrix.charpoly_mul_comm _ _
+    _ = (Bᴴ * B).charpoly := by rw [← Matrix.mul_assoc, hVr, Matrix.one_mul]
+
+set_option maxHeartbeats 1200000 in
+/-- **Generalized Bruhat Threshold Partial-Sum Bound for a Single Slice**:
+Under generalized Bruhat bases `(Q_src, Q_tgt)` for a finite-contractive slice `A`, the top `rk`
+squared singular values of `P.archOp v A` are strictly positive at every infinite place `v`, and
+for every upper threshold set `S_H ⊆ Fin rk` of `θ h = α_piv h - β_piv h`,
+`∑ h ∈ S_H, (c_deg h - d_deg h) ≤ ∑_{r < |S_H|} (1/2) ∑_{v|∞} n_v log (singValSq (P.archOp v A) r)`. -/
+theorem slice_bruhat_threshold_bound (P : AdelicPair K D) (A : Matrix (Fin D) (Fin D) K)
+    (hfin : P.IsFinContractiveMat A)
+    (Q_src Q_tgt : Matrix (Fin D) (Fin D) K)
+    (hQsrc : IsUnit Q_src.det) (hQtgt : IsUnit Q_tgt.det)
+    {rk : ℕ} (cEmb dEmb : Fin rk ↪ Fin D)
+    (hP : ∀ d c : Fin D, (Q_tgt⁻¹ * A * Q_src) d c = if ∃ h : Fin rk, dEmb h = d ∧ cEmb h = c then 1 else 0)
+    (α_piv β_piv : Fin rk → ℝ)
+    (hα_anti : ∀ h1 h2 : Fin rk, cEmb h1 ≤ cEmb h2 → α_piv h2 ≤ α_piv h1)
+    (hβ_anti : ∀ h1 h2 : Fin rk, dEmb h1 ≤ dEmb h2 → β_piv h2 ≤ β_piv h1) :
+    let hrk_le_D : rk ≤ D := by have := Fintype.card_le_of_injective cEmb cEmb.injective; simpa using this
+    let U_E : ∀ k : ℕ, k ≤ D → Submodule K (Fin D → K) := fun k hk =>
+      LinearMap.range (Matrix.toLin' (Q_src.submatrix id (Fin.castLEEmb hk)))
+    let U_F : ∀ k : ℕ, k ≤ D → Submodule K (Fin D → K) := fun k hk =>
+      LinearMap.range (Matrix.toLin' (Q_tgt.submatrix id (Fin.castLEEmb hk)))
+    let c_deg : Fin rk → ℝ := fun h =>
+      deg P.metricE (U_E ((cEmb h).1 + 1) (Nat.succ_le_of_lt (cEmb h).2)) -
+      deg P.metricE (U_E (cEmb h).1 (cEmb h).2.le)
+    let d_deg : Fin rk → ℝ := fun h =>
+      deg P.metricF (U_F ((dEmb h).1 + 1) (Nat.succ_le_of_lt (dEmb h).2)) -
+      deg P.metricF (U_F (dEmb h).1 (dEmb h).2.le)
+    let x : Fin rk → ℝ := fun r =>
+      (1 / 2 : ℝ) * ∑ v : InfinitePlace K,
+        infWeight v * Real.log (singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 hrk_le_D⟩)
+    (∀ (v : InfinitePlace K) (r : Fin rk), 0 < singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 hrk_le_D⟩) ∧
+    (∀ S_H : Finset (Fin rk),
+      (∀ h1 ∈ S_H, ∀ h2 ∉ S_H, α_piv h2 - β_piv h2 < α_piv h1 - β_piv h1) →
+      ∑ h ∈ S_H, (c_deg h - d_deg h) ≤
+        ∑ r : Fin S_H.card, x ⟨r.1, lt_of_lt_of_le r.2 (by simpa using Finset.card_le_univ S_H)⟩) := by
+  classical
+  intro hrk_le_D U_E U_F c_deg d_deg x
+  by_cases hrk0 : rk = 0
+  · subst hrk0
+    refine ⟨fun _ r => Fin.elim0 r, fun S_H _ => ?_⟩
+    have hS : S_H = ∅ := Finset.eq_empty_of_isEmpty S_H
+    subst hS
+    rw [Finset.sum_empty]
+    exact Finset.sum_nonneg fun r _ => Fin.elim0 (⟨r.1, by simpa using r.2⟩ : Fin 0)
+  let Pmat : Matrix (Fin D) (Fin D) K := Q_tgt⁻¹ * A * Q_src
+  have hqr_E : ∀ v : InfinitePlace K, ∃ U T : Matrix (Fin D) (Fin D) ℂ,
+      Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧ T.BlockTriangular id ∧ P.metricE.archMat v * Q_src.map v.embedding = U * T := fun v => by
+    refine exists_arch_qr _ ?_
+    rw [Matrix.det_mul, det_map_eq]
+    exact (P.metricE.archUnit v).mul (isUnit_iff_ne_zero.mpr ((map_ne_zero_iff v.embedding v.embedding.injective).mpr hQsrc.ne_zero))
+  have hqr_F : ∀ v : InfinitePlace K, ∃ U T : Matrix (Fin D) (Fin D) ℂ,
+      Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧ T.BlockTriangular id ∧ P.metricF.archMat v * Q_tgt.map v.embedding = U * T := fun v => by
+    refine exists_arch_qr _ ?_
+    rw [Matrix.det_mul, det_map_eq]
+    exact (P.metricF.archUnit v).mul (isUnit_iff_ne_zero.mpr ((map_ne_zero_iff v.embedding v.embedding.injective).mpr hQtgt.ne_zero))
+  choose UE_inf TE_inf hUEl hUEr hTE_inf_tri hTE_inf_eq using hqr_E
+  choose UF_inf TF_inf hUFl hUFr hTF_inf_tri hTF_inf_eq using hqr_F
+  have hTE_inf_unit : ∀ v, IsUnit (TE_inf v).det := fun v => by
+    have h1 := congrArg Matrix.det (hTE_inf_eq v)
+    rw [Matrix.det_mul, Matrix.det_mul, det_map_eq] at h1
+    have hne : (UE_inf v).det * (TE_inf v).det ≠ 0 := h1 ▸ mul_ne_zero (P.metricE.archUnit v).ne_zero
+      ((map_ne_zero_iff v.embedding v.embedding.injective).mpr hQsrc.ne_zero)
+    exact isUnit_iff_ne_zero.mpr (right_ne_zero_of_mul hne)
+  let B_inf : InfinitePlace K → Matrix (Fin D) (Fin D) ℂ := fun v =>
+    TF_inf v * Pmat.map v.embedding * (TE_inf v)⁻¹
+  have hB_inf_eq : ∀ v : InfinitePlace K, B_inf v = (UF_inf v)ᴴ * P.archOp v A * UE_inf v := fun v => by
+    have hTF_eq : TF_inf v = (UF_inf v)ᴴ * P.archH v * Q_tgt.map v.embedding := by
+      calc TF_inf v = (UF_inf v)ᴴ * (UF_inf v * TF_inf v) := by rw [← Matrix.mul_assoc, hUFl v, Matrix.one_mul]
+        _ = (UF_inf v)ᴴ * (P.archH v * Q_tgt.map v.embedding) := by rw [← hTF_inf_eq v]; rfl
+        _ = (UF_inf v)ᴴ * P.archH v * Q_tgt.map v.embedding := by rw [Matrix.mul_assoc]
+    have hQsrc_c : IsUnit (Q_src.map v.embedding).det := by
+      rw [det_map_eq]; exact isUnit_iff_ne_zero.mpr ((map_ne_zero_iff v.embedding v.embedding.injective).mpr hQsrc.ne_zero)
+    have hTE_inv : (TE_inf v)⁻¹ = (Q_src.map v.embedding)⁻¹ * P.archG v * UE_inf v := by
+      have h1 : TE_inf v * ((Q_src.map v.embedding)⁻¹ * P.archG v * UE_inf v) = 1 := by
+        have hTE_eq : TE_inf v = (UE_inf v)ᴴ * (P.archG v)⁻¹ * Q_src.map v.embedding := by
+          calc TE_inf v = (UE_inf v)ᴴ * (UE_inf v * TE_inf v) := by rw [← Matrix.mul_assoc, hUEl v, Matrix.one_mul]
+            _ = (UE_inf v)ᴴ * ((P.archG v)⁻¹ * Q_src.map v.embedding) := by rw [← hTE_inf_eq v]; rfl
+            _ = (UE_inf v)ᴴ * (P.archG v)⁻¹ * Q_src.map v.embedding := by rw [Matrix.mul_assoc]
+        rw [hTE_eq]
+        calc (UE_inf v)ᴴ * (P.archG v)⁻¹ * Q_src.map v.embedding * ((Q_src.map v.embedding)⁻¹ * P.archG v * UE_inf v)
+            = (UE_inf v)ᴴ * (P.archG v)⁻¹ * (Q_src.map v.embedding * (Q_src.map v.embedding)⁻¹) * P.archG v * UE_inf v := by
+              simp only [Matrix.mul_assoc]
+          _ = (UE_inf v)ᴴ * ((P.archG v)⁻¹ * P.archG v) * UE_inf v := by
+              rw [Matrix.mul_nonsing_inv _ hQsrc_c, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+          _ = 1 := by rw [Matrix.nonsing_inv_mul _ (P.archG_unit v), Matrix.mul_one, hUEl v]
+      calc (TE_inf v)⁻¹ = (TE_inf v)⁻¹ * (TE_inf v * ((Q_src.map v.embedding)⁻¹ * P.archG v * UE_inf v)) := by rw [h1, Matrix.mul_one]
+        _ = (Q_src.map v.embedding)⁻¹ * P.archG v * UE_inf v := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ (hTE_inf_unit v), Matrix.one_mul]
+    have hPmat_c : Q_tgt.map v.embedding * Pmat.map v.embedding * (Q_src.map v.embedding)⁻¹ = A.map v.embedding := by
+      have h1 : Q_tgt * Pmat = A * Q_src := by
+        dsimp only [Pmat]; simp only [← Matrix.mul_assoc, Matrix.mul_nonsing_inv Q_tgt hQtgt, Matrix.one_mul]
+      have h2 : Q_tgt.map v.embedding * Pmat.map v.embedding = A.map v.embedding * Q_src.map v.embedding := by
+        rw [← Matrix.map_mul, ← Matrix.map_mul, h1]
+      rw [h2, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hQsrc_c, Matrix.mul_one]
+    dsimp only [B_inf]
+    rw [hTF_eq, hTE_inv]
+    calc (UF_inf v)ᴴ * P.archH v * Q_tgt.map v.embedding * Pmat.map v.embedding * ((Q_src.map v.embedding)⁻¹ * P.archG v * UE_inf v)
+        = (UF_inf v)ᴴ * P.archH v * (Q_tgt.map v.embedding * Pmat.map v.embedding * (Q_src.map v.embedding)⁻¹) * P.archG v * UE_inf v := by
+          simp only [Matrix.mul_assoc]
+      _ = (UF_inf v)ᴴ * P.archOp v A * UE_inf v := by rw [hPmat_c]; unfold AdelicPair.archOp; simp only [Matrix.mul_assoc]
+  have hsing_eq : ∀ v : InfinitePlace K, singValSq (B_inf v) = singValSq (P.archOp v A) := fun v => by
+    rw [hB_inf_eq v, singValSq_unitary_mul_right (hUEr v),
+      singValSq_unitary_mul_left (by rw [Matrix.conjTranspose_conjTranspose]; exact hUFr v)]
+  have hfin_ut : ∀ w : FinitePlace K,
+      ∃ (tE tF : Fin D → ℝ),
+        (∀ c, 0 < tE c) ∧ (∀ d, 0 < tF d) ∧
+        (∀ (k : ℕ) (hk : k ≤ D), finLocalExtNorm P.metricE w (Q_src.submatrix id (Fin.castLEEmb hk)) =
+          ∏ j : Fin k, tE ⟨j.1, lt_of_lt_of_le j.2 hk⟩) ∧
+        (∀ (k : ℕ) (hk : k ≤ D), finLocalExtNorm P.metricF w (Q_tgt.submatrix id (Fin.castLEEmb hk)) =
+          ∏ j : Fin k, tF ⟨j.1, lt_of_lt_of_le j.2 hk⟩) ∧
+        (∀ S_H : Finset (Fin rk),
+          (∀ h1 ∈ S_H, ∀ h2 ∉ S_H, α_piv h2 - β_piv h2 < α_piv h1 - β_piv h1) →
+          ∏ h ∈ S_H, (tF (dEmb h) / tE (cEmb h)) ≤ 1) := by
+    intro w
+    have hfw := hfin w
+    have hcore : ∀ (L : Type) [Field L] (emb : K →+* L) (v : AbsoluteValue L ℝ)
+        (hv : IsNonarchimedean v) (G H : Matrix (Fin D) (Fin D) L)
+        (hG : IsUnit G.det) (hH : IsUnit H.det)
+        (hcontr : ∀ p q, v ((H * A.map emb * G) p q) ≤ 1),
+        ∃ (tE tF : Fin D → ℝ),
+          (∀ c, 0 < tE c) ∧ (∀ d, 0 < tF d) ∧
+          (∀ (k : ℕ) (hk : k ≤ D), extMaxNorm v (G⁻¹ * (Q_src.submatrix id (Fin.castLEEmb hk)).map emb) =
+            ∏ j : Fin k, tE ⟨j.1, lt_of_lt_of_le j.2 hk⟩) ∧
+          (∀ (k : ℕ) (hk : k ≤ D), extMaxNorm v (H * (Q_tgt.submatrix id (Fin.castLEEmb hk)).map emb) =
+            ∏ j : Fin k, tF ⟨j.1, lt_of_lt_of_le j.2 hk⟩) ∧
+          (∀ S_H : Finset (Fin rk),
+            (∀ h1 ∈ S_H, ∀ h2 ∉ S_H, α_piv h2 - β_piv h2 < α_piv h1 - β_piv h1) →
+            ∏ h ∈ S_H, (tF (dEmb h) / tE (cEmb h)) ≤ 1) := by
+      intro L _ emb v hv G H hG hH hcontr
+      have hQsrc_L : IsUnit (Q_src.map emb).det := by
+        rw [det_map_eq]; exact isUnit_iff_ne_zero.mpr ((map_ne_zero_iff emb emb.injective).mpr hQsrc.ne_zero)
+      have hQtgt_L : IsUnit (Q_tgt.map emb).det := by
+        rw [det_map_eq]; exact isUnit_iff_ne_zero.mpr ((map_ne_zero_iff emb emb.injective).mpr hQtgt.ne_zero)
+      have hGinv_u : IsUnit G⁻¹.det := by
+        rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact isUnit_iff_ne_zero.mpr (inv_ne_zero hG.ne_zero)
+      obtain ⟨VE, TE, hVE_u, hVE_le, hVE_det, hTE_tri, hTE_eq⟩ :=
+        exists_nonarch_ut_left hv (G⁻¹ * Q_src.map emb) (by rw [Matrix.det_mul]; exact hGinv_u.mul hQsrc_L)
+      obtain ⟨VF, TF, hVF_u, hVF_le, hVF_det, hTF_tri, hTF_eq⟩ :=
+        exists_nonarch_ut_left hv (H * Q_tgt.map emb) (by rw [Matrix.det_mul]; exact hH.mul hQtgt_L)
+      have hTE_u : IsUnit TE.det := by
+        have h1 := congrArg Matrix.det hTE_eq
+        rw [Matrix.det_mul, Matrix.det_mul] at h1
+        have hne : VE.det * (G⁻¹.det * (Q_src.map emb).det) ≠ 0 := mul_ne_zero hVE_u.ne_zero (mul_ne_zero hGinv_u.ne_zero hQsrc_L.ne_zero)
+        exact isUnit_iff_ne_zero.mpr (h1 ▸ hne)
+      have hTF_u : IsUnit TF.det := by
+        have h1 := congrArg Matrix.det hTF_eq
+        rw [Matrix.det_mul, Matrix.det_mul] at h1
+        have hne : VF.det * (H.det * (Q_tgt.map emb).det) ≠ 0 := mul_ne_zero hVF_u.ne_zero (mul_ne_zero hH.ne_zero hQtgt_L.ne_zero)
+        exact isUnit_iff_ne_zero.mpr (h1 ▸ hne)
+      refine ⟨fun c => v (TE c c), fun d => v (TF d d), ?_, ?_, ?_, ?_, ?_⟩
+      · intro c; refine v.pos fun h0 => hTE_u.ne_zero ((Matrix.det_of_upperTriangular hTE_tri).trans (Finset.prod_eq_zero (Finset.mem_univ c) h0))
+      · intro d; refine v.pos fun h0 => hTF_u.ne_zero ((Matrix.det_of_upperTriangular hTF_tri).trans (Finset.prod_eq_zero (Finset.mem_univ d) h0))
+      · intro k hk
+        have hsub : G⁻¹ * (Q_src.submatrix id (Fin.castLEEmb hk)).map emb =
+            (G⁻¹ * Q_src.map emb).submatrix id (Fin.castLEEmb hk) := by ext a b; simp [Matrix.mul_apply]
+        rw [hsub, ← extMaxNorm_mul_left_unimodular hv hVE_le hVE_det]
+        have hsub2 : VE * (G⁻¹ * Q_src.map emb).submatrix id (Fin.castLEEmb hk) =
+            TE.submatrix id (Fin.castLEEmb hk) := by
+          rw [← hTE_eq]; ext a b; simp [Matrix.mul_apply]
+        rw [hsub2, extMaxNorm_upperTriangular_prefix hk hTE_tri]
+      · intro k hk
+        have hsub : H * (Q_tgt.submatrix id (Fin.castLEEmb hk)).map emb =
+            (H * Q_tgt.map emb).submatrix id (Fin.castLEEmb hk) := by ext a b; simp [Matrix.mul_apply]
+        rw [hsub, ← extMaxNorm_mul_left_unimodular hv hVF_le hVF_det]
+        have hsub2 : VF * (H * Q_tgt.map emb).submatrix id (Fin.castLEEmb hk) =
+            TF.submatrix id (Fin.castLEEmb hk) := by
+          rw [← hTF_eq]; ext a b; simp [Matrix.mul_apply]
+        rw [hsub2, extMaxNorm_upperTriangular_prefix hk hTF_tri]
+      · intro S_H hthresh
+        have hP_L : ∀ d c : Fin D, (Pmat.map emb) d c = if ∃ h : Fin rk, dEmb h = d ∧ cEmb h = c then 1 else 0 := fun d c => by
+          dsimp only [Pmat]; rw [Matrix.map_apply, hP d c]; split_ifs <;> simp
+        obtain ⟨s, hs⟩ := threshold_minor_det_eq hTE_u hTF_tri hTE_tri cEmb dEmb hP_L α_piv β_piv hα_anti hβ_anti S_H hthresh
+        have hB_eq : TF * Pmat.map emb * TE⁻¹ = VF * (H * A.map emb * G) * VE⁻¹ := by
+          have hTE_inv : TE⁻¹ = (Q_src.map emb)⁻¹ * G * VE⁻¹ := by
+            have h1 : TE * ((Q_src.map emb)⁻¹ * G * VE⁻¹) = 1 := by
+              rw [← hTE_eq]
+              calc VE * (G⁻¹ * Q_src.map emb) * ((Q_src.map emb)⁻¹ * G * VE⁻¹)
+                  = VE * G⁻¹ * (Q_src.map emb * (Q_src.map emb)⁻¹) * G * VE⁻¹ := by simp only [Matrix.mul_assoc]
+                _ = VE * (G⁻¹ * G) * VE⁻¹ := by rw [Matrix.mul_nonsing_inv _ hQsrc_L, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+                _ = 1 := by rw [Matrix.nonsing_inv_mul G hG, Matrix.mul_one, Matrix.mul_nonsing_inv VE hVE_u]
+            calc TE⁻¹ = TE⁻¹ * (TE * ((Q_src.map emb)⁻¹ * G * VE⁻¹)) := by rw [h1, Matrix.mul_one]
+              _ = (Q_src.map emb)⁻¹ * G * VE⁻¹ := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul TE hTE_u, Matrix.one_mul]
+          have hPmat_L : Q_tgt.map emb * Pmat.map emb * (Q_src.map emb)⁻¹ = A.map emb := by
+            have h1 : Q_tgt * Pmat = A * Q_src := by
+              dsimp only [Pmat]; simp only [← Matrix.mul_assoc, Matrix.mul_nonsing_inv Q_tgt hQtgt, Matrix.one_mul]
+            have h2 : Q_tgt.map emb * Pmat.map emb = A.map emb * Q_src.map emb := by
+              rw [← Matrix.map_mul, ← Matrix.map_mul, h1]
+            rw [h2, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hQsrc_L, Matrix.mul_one]
+          rw [← hTF_eq, hTE_inv]
+          calc VF * (H * Q_tgt.map emb) * Pmat.map emb * ((Q_src.map emb)⁻¹ * G * VE⁻¹)
+              = VF * H * (Q_tgt.map emb * Pmat.map emb * (Q_src.map emb)⁻¹) * G * VE⁻¹ := by simp only [Matrix.mul_assoc]
+            _ = VF * (H * A.map emb * G) * VE⁻¹ := by rw [hPmat_L]; simp only [Matrix.mul_assoc]
+        have hB_le : ∀ p q, v ((TF * Pmat.map emb * TE⁻¹) p q) ≤ 1 := by
+          rw [hB_eq]
+          exact mul_entries_le_one hv (mul_entries_le_one hv hVF_le hcontr)
+            (inv_entries_le_one_of_unimodular hv hVE_le hVE_det)
+        let R := (S_H.image dEmb).orderEmbOfFin (Finset.card_image_of_injective S_H dEmb.injective)
+        let C := (S_H.image cEmb).orderEmbOfFin (Finset.card_image_of_injective S_H cEmb.injective)
+        have hdet_le1 := det_le_one_of_entries_le_one hv (A := (TF * Pmat.map emb * TE⁻¹).submatrix R C)
+          (fun a b => hB_le (R a) (C b))
+        rw [hs, map_mul, map_prod] at hdet_le1
+        have hs1 : v (s : L) = 1 := by rcases Int.units_eq_one_or s with h | h <;> simp [h]
+        rw [hs1, one_mul] at hdet_le1
+        have hrew : (∏ h ∈ S_H, v (TF (dEmb h) (dEmb h) * (TE (cEmb h) (cEmb h))⁻¹)) =
+            ∏ h ∈ S_H, (v (TF (dEmb h) (dEmb h)) / v (TE (cEmb h) (cEmb h))) :=
+          Finset.prod_congr rfl fun h _ => by rw [map_mul, map_inv₀, div_eq_mul_inv]
+        rwa [← hrew]
+    cases hfd : P.finData w with
+    | none =>
+      rw [hfd] at hfw
+      obtain ⟨tE, tF, hEpos, hFpos, hEext, hFext, hS⟩ :=
+        hcore K (RingHom.id K) w.val (fun x y => FinitePlace.add_le w x y) 1 1
+          (by simp) (by simp) (fun p q => by
+            simp only [Matrix.one_mul, Matrix.mul_one, Matrix.map_apply, RingHom.id_apply]
+            exact hfw p q)
+      refine ⟨tE, tF, hEpos, hFpos, ?_, ?_, hS⟩
+      · intro k hk
+        unfold finLocalExtNorm AdelicPair.metricE; simp only [hfd, Option.map_none]
+        have h := hEext k hk
+        have h1 : (1 : Matrix (Fin D) (Fin D) K)⁻¹ = 1 := by
+          rw [Matrix.inv_def, Matrix.adjugate_one, Matrix.det_one, Ring.inverse_one, one_smul]
+        simpa [h1] using h
+      · intro k hk
+        unfold finLocalExtNorm AdelicPair.metricF; simp only [hfd, Option.map_none]
+        simpa using hFext k hk
+    | some d =>
+      rcases d with ⟨e, G, H⟩
+      rw [hfd] at hfw
+      obtain ⟨tE, tF, hEpos, hFpos, hEext, hFext, hS⟩ :=
+        hcore e.L e.emb e.absVal e.nonarch G.1 H.1 G.2 H.2 hfw
+      refine ⟨tE, tF, hEpos, hFpos, ?_, ?_, hS⟩
+      · intro k hk
+        unfold finLocalExtNorm AdelicPair.metricE; simp only [hfd, Option.map_some]
+        exact hEext k hk
+      · intro k hk
+        unfold finLocalExtNorm AdelicPair.metricF; simp only [hfd, Option.map_some]
+        exact hFext k hk
+  choose tE_fin tF_fin htE_pos htF_pos htE_ext htF_ext hfin_minor_le1 using hfin_ut
+  have hc_deg_eq : ∀ h : Fin rk,
+      (Function.support fun w : FinitePlace K => finWeight K * Real.log (tE_fin w (cEmb h))).Finite ∧
+      c_deg h = -(∑ v : InfinitePlace K, infWeight v * Real.log ‖TE_inf v (cEmb h) (cEmb h)‖) -
+        ∑ᶠ w : FinitePlace K, finWeight K * Real.log (tE_fin w (cEmb h)) := fun h =>
+    prefix_deg_step_eq_ut_diag P.metricE Q_src hQsrc TE_inf UE_inf hUEl hTE_inf_tri hTE_inf_eq tE_fin htE_pos htE_ext (cEmb h)
+  have hd_deg_eq : ∀ h : Fin rk,
+      (Function.support fun w : FinitePlace K => finWeight K * Real.log (tF_fin w (dEmb h))).Finite ∧
+      d_deg h = -(∑ v : InfinitePlace K, infWeight v * Real.log ‖TF_inf v (dEmb h) (dEmb h)‖) -
+        ∑ᶠ w : FinitePlace K, finWeight K * Real.log (tF_fin w (dEmb h)) := fun h =>
+    prefix_deg_step_eq_ut_diag P.metricF Q_tgt hQtgt TF_inf UF_inf hUFl hTF_inf_tri hTF_inf_eq tF_fin htF_pos htF_ext (dEmb h)
+  have htop_pos : ∀ (v : InfinitePlace K) (r : Fin rk), 0 < singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 hrk_le_D⟩ := fun v r => by
+    rw [← hsing_eq v]
+    have hP_v : ∀ d c : Fin D, (Pmat.map v.embedding) d c = if ∃ h : Fin rk, dEmb h = d ∧ cEmb h = c then 1 else 0 := fun d c => by
+      dsimp only [Pmat]; rw [Matrix.map_apply, hP d c]; split_ifs <;> simp
+    obtain ⟨s, hs⟩ := threshold_minor_det_eq (hTE_inf_unit v) (hTF_inf_tri v) (hTE_inf_tri v)
+      cEmb dEmb hP_v α_piv β_piv hα_anti hβ_anti Finset.univ (fun _ _ _ h => absurd (Finset.mem_univ _) h)
+    have hcard_u : (Finset.univ : Finset (Fin rk)).card = rk := by rw [Finset.card_univ, Fintype.card_fin]
+    have hky := ky_fan_minor_sq_le_prod_top_eigs (hcard_u.le.trans hrk_le_D) (B_inf v)
+      ((Finset.univ.image dEmb).orderEmbOfFin (Finset.card_image_of_injective _ dEmb.injective)).toEmbedding
+      ((Finset.univ.image cEmb).orderEmbOfFin (Finset.card_image_of_injective _ cEmb.injective)).toEmbedding
+    have hTF_u : IsUnit (TF_inf v).det := by
+      have h1 := congrArg Matrix.det (hTF_inf_eq v)
+      rw [Matrix.det_mul, Matrix.det_mul, det_map_eq] at h1
+      have hne : (UF_inf v).det * (TF_inf v).det ≠ 0 := h1 ▸ mul_ne_zero (P.metricF.archUnit v).ne_zero
+        ((map_ne_zero_iff v.embedding v.embedding.injective).mpr hQtgt.ne_zero)
+      exact isUnit_iff_ne_zero.mpr (right_ne_zero_of_mul hne)
+    have hTF_ne : ∀ d, TF_inf v d d ≠ 0 := fun d h0 =>
+      hTF_u.ne_zero ((Matrix.det_of_upperTriangular (hTF_inf_tri v)).trans (Finset.prod_eq_zero (Finset.mem_univ d) h0))
+    have hTE_ne : ∀ c, TE_inf v c c ≠ 0 := fun c h0 =>
+      (hTE_inf_unit v).ne_zero ((Matrix.det_of_upperTriangular (hTE_inf_tri v)).trans (Finset.prod_eq_zero (Finset.mem_univ c) h0))
+    have hdet_pos : 0 < ‖((B_inf v).submatrix
+        ((Finset.univ.image dEmb).orderEmbOfFin (Finset.card_image_of_injective _ dEmb.injective)).toEmbedding
+        ((Finset.univ.image cEmb).orderEmbOfFin (Finset.card_image_of_injective _ cEmb.injective)).toEmbedding).det‖ ^ 2 := by
+      change 0 < ‖((TF_inf v * Pmat.map v.embedding * (TE_inf v)⁻¹).submatrix
+        ((Finset.univ.image dEmb).orderEmbOfFin (Finset.card_image_of_injective _ dEmb.injective))
+        ((Finset.univ.image cEmb).orderEmbOfFin (Finset.card_image_of_injective _ cEmb.injective))).det‖ ^ 2
+      rw [hs, norm_mul, norm_prod]
+      have hs1 : ‖(s : ℂ)‖ = 1 := by rcases Int.units_eq_one_or s with h | h <;> simp [h]
+      rw [hs1, one_mul]
+      exact pow_pos (Finset.prod_pos fun h _ => norm_pos_iff.mpr (mul_ne_zero (hTF_ne _) (inv_ne_zero (hTE_ne _)))) 2
+    have hprod_pos : 0 < ∏ j : Fin rk, singValSq (B_inf v) ⟨j.1, lt_of_lt_of_le j.2 hrk_le_D⟩ := by
+      have h1 : 0 < ∏ j : Fin (Finset.univ : Finset (Fin rk)).card, singValSq (B_inf v) ⟨j.1, lt_of_lt_of_le j.2 (hcard_u.le.trans hrk_le_D)⟩ :=
+        lt_of_lt_of_le hdet_pos hky
+      exact h1.trans_eq (Fintype.prod_equiv (finCongr hcard_u) _ _ fun _ => rfl)
+    by_contra hle; push Not at hle
+    have h0 : singValSq (B_inf v) ⟨r.1, lt_of_lt_of_le r.2 hrk_le_D⟩ = 0 := le_antisymm hle (singValSq_nonneg _ _)
+    rw [Finset.prod_eq_zero (Finset.mem_univ r) h0] at hprod_pos
+    exact lt_irrefl 0 hprod_pos
+  refine ⟨htop_pos, fun S_H hthresh => ?_⟩
+  have hcard_le : S_H.card ≤ rk := by simpa using Finset.card_le_univ S_H
+  have hcard_leD : S_H.card ≤ D := hcard_le.trans hrk_le_D
+  have harch_v : ∀ v : InfinitePlace K,
+      ∑ h ∈ S_H, (Real.log ‖TF_inf v (dEmb h) (dEmb h)‖ - Real.log ‖TE_inf v (cEmb h) (cEmb h)‖) ≤
+        (1 / 2 : ℝ) * ∑ r : Fin S_H.card, Real.log (singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 hcard_leD⟩) := fun v => by
+    rw [← hsing_eq v]
+    have hP_v : ∀ d c : Fin D, (Pmat.map v.embedding) d c = if ∃ h : Fin rk, dEmb h = d ∧ cEmb h = c then 1 else 0 := fun d c => by
+      dsimp only [Pmat]; rw [Matrix.map_apply, hP d c]; split_ifs <;> simp
+    obtain ⟨s, hs⟩ := threshold_minor_det_eq (hTE_inf_unit v) (hTF_inf_tri v) (hTE_inf_tri v)
+      cEmb dEmb hP_v α_piv β_piv hα_anti hβ_anti S_H hthresh
+    have hky := ky_fan_minor_sq_le_prod_top_eigs hcard_leD (B_inf v)
+      ((S_H.image dEmb).orderEmbOfFin (Finset.card_image_of_injective S_H dEmb.injective)).toEmbedding
+      ((S_H.image cEmb).orderEmbOfFin (Finset.card_image_of_injective S_H cEmb.injective)).toEmbedding
+    have hTF_u : IsUnit (TF_inf v).det := by
+      have h1 := congrArg Matrix.det (hTF_inf_eq v)
+      rw [Matrix.det_mul, Matrix.det_mul, det_map_eq] at h1
+      have hne : (UF_inf v).det * (TF_inf v).det ≠ 0 := h1 ▸ mul_ne_zero (P.metricF.archUnit v).ne_zero
+        ((map_ne_zero_iff v.embedding v.embedding.injective).mpr hQtgt.ne_zero)
+      exact isUnit_iff_ne_zero.mpr (right_ne_zero_of_mul hne)
+    have hTF_pos : ∀ h : Fin rk, 0 < ‖TF_inf v (dEmb h) (dEmb h)‖ := fun h => norm_pos_iff.mpr fun h0 =>
+      hTF_u.ne_zero ((Matrix.det_of_upperTriangular (hTF_inf_tri v)).trans (Finset.prod_eq_zero (Finset.mem_univ _) h0))
+    have hTE_pos : ∀ h : Fin rk, 0 < ‖TE_inf v (cEmb h) (cEmb h)‖ := fun h => norm_pos_iff.mpr fun h0 =>
+      (hTE_inf_unit v).ne_zero ((Matrix.det_of_upperTriangular (hTE_inf_tri v)).trans (Finset.prod_eq_zero (Finset.mem_univ _) h0))
+    have hdet_eq : ‖((B_inf v).submatrix
+        ((S_H.image dEmb).orderEmbOfFin (Finset.card_image_of_injective S_H dEmb.injective)).toEmbedding
+        ((S_H.image cEmb).orderEmbOfFin (Finset.card_image_of_injective S_H cEmb.injective)).toEmbedding).det‖ ^ 2 =
+        (∏ h ∈ S_H, (‖TF_inf v (dEmb h) (dEmb h)‖ / ‖TE_inf v (cEmb h) (cEmb h)‖)) ^ 2 := by
+      change ‖((TF_inf v * Pmat.map v.embedding * (TE_inf v)⁻¹).submatrix
+        ((S_H.image dEmb).orderEmbOfFin (Finset.card_image_of_injective S_H dEmb.injective))
+        ((S_H.image cEmb).orderEmbOfFin (Finset.card_image_of_injective S_H cEmb.injective))).det‖ ^ 2 = _
+      rw [hs, norm_mul, norm_prod]
+      have hs1 : ‖(s : ℂ)‖ = 1 := by rcases Int.units_eq_one_or s with h | h <;> simp [h]
+      rw [hs1, one_mul]; congr 1
+      exact Finset.prod_congr rfl fun h _ => by rw [norm_mul, norm_inv, div_eq_mul_inv]
+    rw [hdet_eq] at hky
+    have hky' : (∏ h ∈ S_H, (‖TF_inf v (dEmb h) (dEmb h)‖ / ‖TE_inf v (cEmb h) (cEmb h)‖)) ^ 2 ≤
+        ∏ r : Fin S_H.card, singValSq (B_inf v) ⟨r.1, lt_of_lt_of_le r.2 hcard_leD⟩ := hky
+    have hlhs_pos : 0 < (∏ h ∈ S_H, (‖TF_inf v (dEmb h) (dEmb h)‖ / ‖TE_inf v (cEmb h) (cEmb h)‖)) ^ 2 :=
+      pow_pos (Finset.prod_pos fun h _ => div_pos (hTF_pos h) (hTE_pos h)) 2
+    have hlog := Real.log_le_log hlhs_pos hky'
+    have hpos_r : ∀ r : Fin S_H.card, singValSq (B_inf v) ⟨r.1, lt_of_lt_of_le r.2 hcard_leD⟩ ≠ 0 := fun r => by
+      rw [hsing_eq v]; exact (htop_pos v ⟨r.1, lt_of_lt_of_le r.2 hcard_le⟩).ne'
+    rw [Real.log_pow, Real.log_prod (fun h _ => (div_pos (hTF_pos h) (hTE_pos h)).ne'),
+      Real.log_prod (fun r _ => hpos_r r)] at hlog
+    have hsub_log : ∑ h ∈ S_H, Real.log (‖TF_inf v (dEmb h) (dEmb h)‖ / ‖TE_inf v (cEmb h) (cEmb h)‖) =
+        ∑ h ∈ S_H, (Real.log ‖TF_inf v (dEmb h) (dEmb h)‖ - Real.log ‖TE_inf v (cEmb h) (cEmb h)‖) :=
+      Finset.sum_congr rfl fun h _ => Real.log_div (hTF_pos h).ne' (hTE_pos h).ne'
+    rw [hsub_log] at hlog; push_cast at hlog; linarith
+  have hfin_w : ∀ w : FinitePlace K,
+      ∑ h ∈ S_H, (Real.log (tF_fin w (dEmb h)) - Real.log (tE_fin w (cEmb h))) ≤ 0 := fun w => by
+    have hle := hfin_minor_le1 w S_H hthresh
+    have hpos : 0 < ∏ h ∈ S_H, (tF_fin w (dEmb h) / tE_fin w (cEmb h)) :=
+      Finset.prod_pos fun h _ => div_pos (htF_pos w _) (htE_pos w _)
+    have hlog := Real.log_le_log hpos hle
+    rw [Real.log_one, Real.log_prod (fun h _ => (div_pos (htF_pos w _) (htE_pos w _)).ne')] at hlog
+    have hsub : ∑ h ∈ S_H, Real.log (tF_fin w (dEmb h) / tE_fin w (cEmb h)) =
+        ∑ h ∈ S_H, (Real.log (tF_fin w (dEmb h)) - Real.log (tE_fin w (cEmb h))) :=
+      Finset.sum_congr rfl fun h _ => Real.log_div (htF_pos w _).ne' (htE_pos w _).ne'
+    linarith
+  have hcd_eq : ∑ h ∈ S_H, (c_deg h - d_deg h) =
+      (∑ v : InfinitePlace K, infWeight v *
+        ∑ h ∈ S_H, (Real.log ‖TF_inf v (dEmb h) (dEmb h)‖ - Real.log ‖TE_inf v (cEmb h) (cEmb h)‖)) +
+      ∑ h ∈ S_H, ((∑ᶠ w : FinitePlace K, finWeight K * Real.log (tF_fin w (dEmb h))) -
+        ∑ᶠ w : FinitePlace K, finWeight K * Real.log (tE_fin w (cEmb h))) := by
+    have hterm : ∀ h ∈ S_H, c_deg h - d_deg h =
+        (∑ v : InfinitePlace K, infWeight v * (Real.log ‖TF_inf v (dEmb h) (dEmb h)‖ - Real.log ‖TE_inf v (cEmb h) (cEmb h)‖)) +
+        ((∑ᶠ w : FinitePlace K, finWeight K * Real.log (tF_fin w (dEmb h))) -
+          ∑ᶠ w : FinitePlace K, finWeight K * Real.log (tE_fin w (cEmb h))) := fun h _ => by
+      rw [(hc_deg_eq h).2, (hd_deg_eq h).2]
+      have h1 : (∑ v : InfinitePlace K, infWeight v * (Real.log ‖TF_inf v (dEmb h) (dEmb h)‖ - Real.log ‖TE_inf v (cEmb h) (cEmb h)‖)) =
+          (∑ v : InfinitePlace K, infWeight v * Real.log ‖TF_inf v (dEmb h) (dEmb h)‖) -
+          ∑ v : InfinitePlace K, infWeight v * Real.log ‖TE_inf v (cEmb h) (cEmb h)‖ := by
+        simp_rw [mul_sub, Finset.sum_sub_distrib]
+      linarith
+    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+    congr 1
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun v _ => by rw [Finset.mul_sum]
+  have hfin_tot : ∑ h ∈ S_H, ((∑ᶠ w : FinitePlace K, finWeight K * Real.log (tF_fin w (dEmb h))) -
+      ∑ᶠ w : FinitePlace K, finWeight K * Real.log (tE_fin w (cEmb h))) ≤ 0 := by
+    let Sfin : Finset (FinitePlace K) := S_H.biUnion fun h =>
+      ((hd_deg_eq h).1.union (hc_deg_eq h).1).toFinset
+    have hrew : ∀ h ∈ S_H,
+        (∑ᶠ w : FinitePlace K, finWeight K * Real.log (tF_fin w (dEmb h))) -
+          (∑ᶠ w : FinitePlace K, finWeight K * Real.log (tE_fin w (cEmb h))) =
+        ∑ w ∈ Sfin, finWeight K * (Real.log (tF_fin w (dEmb h)) - Real.log (tE_fin w (cEmb h))) := fun h hh => by
+      have hsubF : Function.support (fun w => finWeight K * Real.log (tF_fin w (dEmb h))) ⊆ (Sfin : Set (FinitePlace K)) :=
+        fun w hw => Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨h, hh, Set.Finite.mem_toFinset _ |>.mpr (Or.inl hw)⟩)
+      have hsubE : Function.support (fun w => finWeight K * Real.log (tE_fin w (cEmb h))) ⊆ (Sfin : Set (FinitePlace K)) :=
+        fun w hw => Finset.mem_coe.mpr (Finset.mem_biUnion.mpr ⟨h, hh, Set.Finite.mem_toFinset _ |>.mpr (Or.inr hw)⟩)
+      rw [finsum_eq_sum_of_support_subset _ hsubF, finsum_eq_sum_of_support_subset _ hsubE,
+        ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun w _ => by ring
+    rw [Finset.sum_congr rfl hrew, Finset.sum_comm]
+    refine Finset.sum_nonpos fun w _ => ?_
+    rw [← Finset.mul_sum]
+    exact mul_nonpos_of_nonneg_of_nonpos (finWeight_nonneg K) (hfin_w w)
+  have harch_tot :
+      ∑ v : InfinitePlace K, infWeight v *
+        ∑ h ∈ S_H, (Real.log ‖TF_inf v (dEmb h) (dEmb h)‖ - Real.log ‖TE_inf v (cEmb h) (cEmb h)‖) ≤
+      ∑ r : Fin S_H.card, x ⟨r.1, lt_of_lt_of_le r.2 hcard_le⟩ := by
+    have hx_sum : ∑ r : Fin S_H.card, x ⟨r.1, lt_of_lt_of_le r.2 hcard_le⟩ =
+        ∑ v : InfinitePlace K, infWeight v *
+          ((1 / 2 : ℝ) * ∑ r : Fin S_H.card, Real.log (singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 hcard_leD⟩)) := by
+      dsimp only [x]; rw [← Finset.mul_sum, Finset.sum_comm]
+      simp_rw [← Finset.mul_sum]; rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun v _ => by ring
+    rw [hx_sum]
+    exact Finset.sum_le_sum fun v _ => mul_le_mul_of_nonneg_left (harch_v v) (infWeight_nonneg v)
+  linarith
+
+/-- **Summation by Parts for Any Nonnegative Monotone Weight `Φ(θ)` on Threshold Partial Sums**:
+Given `slice_bruhat_threshold_bound`, for any nonnegative monotone `Φ : ℝ → ℝ`,
+`∑ r, Φ (θ (σθ r)) * (c_deg (σθ r) - d_deg (σθ r)) ≤ ∑ r, Φ (θ (σθ r)) * x r`. -/
+theorem slice_bruhat_weighted_log_bound (P : AdelicPair K D) (A : Matrix (Fin D) (Fin D) K)
+    (hfin : P.IsFinContractiveMat A)
+    (Q_src Q_tgt : Matrix (Fin D) (Fin D) K)
+    (hQsrc : IsUnit Q_src.det) (hQtgt : IsUnit Q_tgt.det)
+    {rk : ℕ} (cEmb dEmb : Fin rk ↪ Fin D)
+    (hP : ∀ d c : Fin D, (Q_tgt⁻¹ * A * Q_src) d c = if ∃ h : Fin rk, dEmb h = d ∧ cEmb h = c then 1 else 0)
+    (α_piv β_piv : Fin rk → ℝ)
+    (hα_anti : ∀ h1 h2 : Fin rk, cEmb h1 ≤ cEmb h2 → α_piv h2 ≤ α_piv h1)
+    (hβ_anti : ∀ h1 h2 : Fin rk, dEmb h1 ≤ dEmb h2 → β_piv h2 ≤ β_piv h1)
+    (Φ : ℝ → ℝ) (hΦ_nn : ∀ t, 0 ≤ Φ t) (hΦ_mono : Monotone Φ) :
+    let hrk_le_D : rk ≤ D := by have := Fintype.card_le_of_injective cEmb cEmb.injective; simpa using this
+    let U_E : ∀ k : ℕ, k ≤ D → Submodule K (Fin D → K) := fun k hk =>
+      LinearMap.range (Matrix.toLin' (Q_src.submatrix id (Fin.castLEEmb hk)))
+    let U_F : ∀ k : ℕ, k ≤ D → Submodule K (Fin D → K) := fun k hk =>
+      LinearMap.range (Matrix.toLin' (Q_tgt.submatrix id (Fin.castLEEmb hk)))
+    let c_deg : Fin rk → ℝ := fun h =>
+      deg P.metricE (U_E ((cEmb h).1 + 1) (Nat.succ_le_of_lt (cEmb h).2)) -
+      deg P.metricE (U_E (cEmb h).1 (cEmb h).2.le)
+    let d_deg : Fin rk → ℝ := fun h =>
+      deg P.metricF (U_F ((dEmb h).1 + 1) (Nat.succ_le_of_lt (dEmb h).2)) -
+      deg P.metricF (U_F (dEmb h).1 (dEmb h).2.le)
+    let θ : Fin rk → ℝ := fun h => α_piv h - β_piv h
+    let σθ : Equiv.Perm (Fin rk) := Tuple.sort (fun h : Fin rk => -θ h)
+    let x : Fin rk → ℝ := fun r =>
+      (1 / 2 : ℝ) * ∑ v : InfinitePlace K,
+        infWeight v * Real.log (singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 hrk_le_D⟩)
+    ∑ r : Fin rk, Φ (θ (σθ r)) * (c_deg (σθ r) - d_deg (σθ r)) ≤
+      ∑ r : Fin rk, Φ (θ (σθ r)) * x r := by
+  classical
+  intro hrk_le_D U_E U_F c_deg d_deg θ σθ x
+  by_cases hrk0 : rk = 0
+  · subst hrk0; simp
+  obtain ⟨_, hthresh_cum⟩ := slice_bruhat_threshold_bound P A hfin Q_src Q_tgt hQsrc hQtgt cEmb dEmb hP α_piv β_piv hα_anti hβ_anti
+  have hθ_anti : Antitone (fun r : Fin rk => θ (σθ r)) := fun a b hab => by
+    have h := Tuple.monotone_sort (fun h : Fin rk => -θ h) hab
+    change -θ (σθ a) ≤ -θ (σθ b) at h; linarith
+  let w_wt : Fin rk → ℝ := fun r => Φ (θ (σθ r))
+  have hw_anti : Antitone w_wt := fun a b hab => hΦ_mono (hθ_anti hab)
+  let δ : Fin rk → ℝ := fun r => x r - (c_deg (σθ r) - d_deg (σθ r))
+  let partSum : ℕ → ℝ := fun m => ∑ r ∈ Finset.univ.filter (fun r : Fin rk => r.1 < m), δ r
+  have hid : ∀ m : ℕ, (hm : 1 ≤ m) → (hmrk : m ≤ rk) →
+      ∑ r ∈ Finset.univ.filter (fun r : Fin rk => r.1 < m), w_wt r * δ r =
+        w_wt ⟨m - 1, by omega⟩ * partSum m +
+          ∑ j : Fin (m - 1),
+            (w_wt ⟨j.1, by omega⟩ - w_wt ⟨j.1 + 1, by omega⟩) * partSum (j.1 + 1) := by
+    intro m hm hmrk
+    induction m with
+    | zero => omega
+    | succ m' ih =>
+      by_cases hm' : m' = 0
+      · subst hm'
+        have hfilt : Finset.univ.filter (fun r : Fin rk => r.1 < 1) = {⟨0, by omega⟩} := by
+          ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]; omega
+        rw [hfilt]; dsimp only [partSum]; rw [hfilt]; simp
+      · have hfilt : Finset.univ.filter (fun r : Fin rk => r.1 < m' + 1) =
+            insert ⟨m', by omega⟩ (Finset.univ.filter (fun r : Fin rk => r.1 < m')) := by
+          ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff]; omega
+        have hnot : (⟨m', by omega⟩ : Fin rk) ∉ Finset.univ.filter (fun r : Fin rk => r.1 < m') := by simp
+        rw [hfilt, Finset.sum_insert hnot, ih (by omega) (by omega)]
+        have hp_step : partSum (m' + 1) = δ ⟨m', by omega⟩ + partSum m' := by
+          dsimp only [partSum]; rw [hfilt, Finset.sum_insert hnot]
+        have hsplit_sum : (∑ j : Fin (m' + 1 - 1),
+            (w_wt ⟨j.1, by omega⟩ - w_wt ⟨j.1 + 1, by omega⟩) * partSum (j.1 + 1)) =
+            (∑ j : Fin (m' - 1), (w_wt ⟨j.1, by omega⟩ - w_wt ⟨j.1 + 1, by omega⟩) * partSum (j.1 + 1)) +
+            (w_wt ⟨m' - 1, by omega⟩ - w_wt ⟨m', by omega⟩) * partSum m' := by
+          have hcard : m' + 1 - 1 = (m' - 1) + 1 := by omega
+          have hsum_eq : (∑ j : Fin (m' + 1 - 1),
+              (w_wt ⟨j.1, by omega⟩ - w_wt ⟨j.1 + 1, by omega⟩) * partSum (j.1 + 1)) =
+              ∑ j : Fin ((m' - 1) + 1),
+              (w_wt ⟨j.1, by omega⟩ - w_wt ⟨j.1 + 1, by omega⟩) * partSum (j.1 + 1) :=
+            Fintype.sum_equiv (finCongr hcard) _ _ (fun _ => rfl)
+          rw [hsum_eq, Fin.sum_univ_castSucc]
+          congr 1
+          have hidx0 : (⟨(Fin.last (m' - 1)).1, by omega⟩ : Fin rk) = ⟨m' - 1, by omega⟩ := Fin.ext (by simp)
+          have hidx : (⟨(Fin.last (m' - 1)).1 + 1, by omega⟩ : Fin rk) = ⟨m', by omega⟩ := Fin.ext (by simp; omega)
+          have hp : partSum ((Fin.last (m' - 1)).1 + 1) = partSum m' := congrArg partSum (by simp; omega)
+          rw [hidx0, hidx, hp]
+        have hidx2 : (⟨m' + 1 - 1, by omega⟩ : Fin rk) = ⟨m', by omega⟩ := Fin.ext (Nat.add_sub_cancel m' 1)
+        rw [hsplit_sum, hp_step, hidx2]; ring
+  have hfull := hid rk (by omega) le_rfl
+  have hall : Finset.univ.filter (fun r : Fin rk => r.1 < rk) = Finset.univ := by ext r; simp [r.2]
+  rw [hall] at hfull
+  have hpart_ge0 : ∀ m : ℕ, (hm : 1 ≤ m) → (hmrk : m ≤ rk) →
+      (hm_jump : m = rk ∨ ∃ hlt : m < rk, θ (σθ ⟨m, hlt⟩) < θ (σθ ⟨m - 1, by omega⟩)) →
+      0 ≤ partSum m := fun m hm hmrk hjump => by
+    let S_H : Finset (Fin rk) := (Finset.univ.filter (fun r : Fin rk => r.1 < m)).image σθ
+    have hSH_card : S_H.card = m := by
+      rw [Finset.card_image_of_injective _ σθ.injective]
+      have heq : Finset.univ.filter (fun r : Fin rk => r.1 < m) =
+          Finset.image (Fin.castLEEmb hmrk) Finset.univ := by
+        ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+        exact ⟨fun h => ⟨⟨r.1, h⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => ha ▸ a.2⟩
+      rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hmrk).injective, Finset.card_univ, Fintype.card_fin]
+    have hthresh : ∀ h1 ∈ S_H, ∀ h2 ∉ S_H, α_piv h2 - β_piv h2 < α_piv h1 - β_piv h1 := by
+      intro h1 hh1 h2 hh2
+      obtain ⟨r1, hr1, rfl⟩ := Finset.mem_image.mp hh1
+      have hr1_lt : r1.1 < m := (Finset.mem_filter.mp hr1).2
+      let r2 := σθ.symm h2
+      have hr2_ge : m ≤ r2.1 := by
+        by_contra hlt; push Not at hlt
+        exact hh2 (Finset.mem_image.mpr ⟨r2, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩, σθ.apply_symm_apply h2⟩)
+      rcases hjump with rfl | ⟨hlt_m, hlt_jump⟩
+      · exact absurd hr2_ge (not_le.mpr r2.2)
+      · have hle1 : θ (σθ ⟨m - 1, by omega⟩) ≤ θ (σθ r1) := hθ_anti (show r1 ≤ ⟨m - 1, by omega⟩ from Nat.le_pred_of_lt hr1_lt)
+        have hle2 : θ (σθ r2) ≤ θ (σθ ⟨m, hlt_m⟩) := hθ_anti (show ⟨m, hlt_m⟩ ≤ r2 from hr2_ge)
+        have h2_eq : σθ r2 = h2 := σθ.apply_symm_apply h2
+        rw [h2_eq] at hle2
+        dsimp only [θ] at hle1 hle2 hlt_jump; linarith
+    have hcum := hthresh_cum S_H hthresh
+    have hLHS : ∑ h ∈ S_H, (c_deg h - d_deg h) =
+        ∑ r ∈ Finset.univ.filter (fun r : Fin rk => r.1 < m), (c_deg (σθ r) - d_deg (σθ r)) :=
+      Finset.sum_image (fun _ _ _ _ h => σθ.injective h)
+    have hRHS : ∑ r : Fin S_H.card, x ⟨r.1, lt_of_lt_of_le r.2 (by simpa using Finset.card_le_univ S_H)⟩ =
+        ∑ r ∈ Finset.univ.filter (fun r : Fin rk => r.1 < m), x r := by
+      let e : Fin S_H.card ≃ {r : Fin rk // r ∈ Finset.univ.filter (fun r : Fin rk => r.1 < m)} :=
+        { toFun := fun a => ⟨⟨a.1, by have := a.2; omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; have := a.2; omega⟩⟩
+          invFun := fun r => ⟨r.1.1, by have := (Finset.mem_filter.mp r.2).2; omega⟩
+          left_inv := fun _ => Fin.ext rfl
+          right_inv := fun _ => Subtype.ext (Fin.ext rfl) }
+      rw [← Finset.sum_coe_sort (Finset.univ.filter (fun r : Fin rk => r.1 < m))]
+      exact Fintype.sum_equiv e _ _ fun _ => rfl
+    rw [hLHS, hRHS] at hcum
+    dsimp only [partSum, δ]
+    rw [Finset.sum_sub_distrib]; linarith
+  have hnonneg : 0 ≤ ∑ r : Fin rk, w_wt r * δ r := by
+    rw [hfull]
+    refine add_nonneg (mul_nonneg (hΦ_nn _) (hpart_ge0 rk (by omega) le_rfl (Or.inl rfl))) ?_
+    refine Finset.sum_nonneg fun j _ => ?_
+    by_cases heq : θ (σθ ⟨j.1 + 1, by omega⟩) = θ (σθ ⟨j.1, by omega⟩)
+    · have hweq : w_wt ⟨j.1, by omega⟩ = w_wt ⟨j.1 + 1, by omega⟩ := by dsimp only [w_wt]; rw [heq]
+      rw [hweq, sub_self, zero_mul]
+    · have hlt_jump : θ (σθ ⟨j.1 + 1, by omega⟩) < θ (σθ ⟨j.1, by omega⟩) :=
+        lt_of_le_of_ne (hθ_anti (show (⟨j.1, by omega⟩ : Fin rk) ≤ ⟨j.1 + 1, by omega⟩ from Nat.le_succ j.1)) heq
+      have hw_ge : 0 ≤ w_wt ⟨j.1, by omega⟩ - w_wt ⟨j.1 + 1, by omega⟩ :=
+        sub_nonneg.mpr (hw_anti (show (⟨j.1, by omega⟩ : Fin rk) ≤ ⟨j.1 + 1, by omega⟩ from Nat.le_succ j.1))
+      exact mul_nonneg hw_ge (hpart_ge0 (j.1 + 1) (by omega) (by omega) (Or.inr ⟨by omega, hlt_jump⟩))
+  have hrew : ∑ r : Fin rk, w_wt r * δ r =
+      (∑ r : Fin rk, w_wt r * x r) - ∑ r : Fin rk, w_wt r * (c_deg (σθ r) - d_deg (σθ r)) := by
+    simp_rw [δ, mul_sub, Finset.sum_sub_distrib]
+  linarith
+
+set_option maxHeartbeats 1200000 in
+/-- **General Monotone-Weight HN Bruhat Log-Singular-Value Bound**:
+For a single finite-contractive slice `A` and HN filtrations `(hnE, hnF)`, yields a generalized
+Bruhat decomposition `(Q_src, Q_tgt, isrc, jtgt, rk, cEmb, dEmb)` together with:
+1. the cumulative pivot count formula for `f i j`,
+2. strict positivity of the top `rk` squared singular values `singValSq (P.archOp v A) r`, and
+3. for EVERY nonnegative monotone weight `Φ : ℝ → ℝ`,
+   `∑ r : Fin rk, Φ (θ (σθ r)) * θ (σθ r) ≤ ∑ r : Fin rk, Φ (θ (σθ r)) * x r`. -/
+theorem slice_hn_bruhat_weighted_log_bound (P : AdelicPair K D) (A : Matrix (Fin D) (Fin D) K)
+    (hfin : P.IsFinContractiveMat A)
+    (hnE : HNFiltration P.metricE) (hnF : HNFiltration P.metricF) :
+    ∃ (Q_src Q_tgt : Matrix (Fin D) (Fin D) K)
+      (isrc : Fin D → Fin hnE.p) (jtgt : Fin D → Fin hnF.p)
+      (rk : ℕ) (cEmb dEmb : Fin rk ↪ Fin D),
+      IsUnit Q_src.det ∧ IsUnit Q_tgt.det ∧
+      Monotone isrc ∧ Monotone jtgt ∧
+      (∀ r : Fin (hnE.p + 1), hnE.sub r = Submodule.span K {v | ∃ c : Fin D, (isrc c).1 < r.1 ∧ v = fun u => Q_src u c}) ∧
+      (∀ s : Fin (hnF.p + 1), hnF.sub s = Submodule.span K {v | ∃ d : Fin D, (jtgt d).1 < s.1 ∧ v = fun u => Q_tgt u d}) ∧
+      (∀ d c : Fin D, (Q_tgt⁻¹ * A * Q_src) d c = if ∃ h : Fin rk, dEmb h = d ∧ cEmb h = c then 1 else 0) ∧
+      (∀ (r : Fin (hnE.p + 1)) (s : Fin (hnF.p + 1)),
+        ∑ i ∈ Finset.univ.filter (fun i : Fin hnE.p => i.1 < r.1),
+          ∑ j ∈ Finset.univ.filter (fun j : Fin hnF.p => s.1 ≤ j.1),
+            (Finset.univ.filter fun h : Fin rk => isrc (cEmb h) = i ∧ jtgt (dEmb h) = j).card =
+        Module.finrank K (hnE.sub r) -
+          Module.finrank K ↥(hnE.sub r ⊓ Submodule.comap (Matrix.toLin' A) (hnF.sub s))) ∧
+      (∀ (v : InfinitePlace K) (r : Fin rk),
+        0 < singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 (by have := Fintype.card_le_of_injective cEmb cEmb.injective; simpa using this)⟩) ∧
+      (∀ (Φ : ℝ → ℝ), (∀ t, 0 ≤ Φ t) → Monotone Φ →
+        let θ : Fin rk → ℝ := fun h => hnE.slope_val (isrc (cEmb h)) - hnF.slope_val (jtgt (dEmb h))
+        let σθ : Equiv.Perm (Fin rk) := Tuple.sort (fun h : Fin rk => -θ h)
+        let hrk : rk ≤ D := by have := Fintype.card_le_of_injective cEmb cEmb.injective; simpa using this
+        let x : Fin rk → ℝ := fun r =>
+          (1 / 2 : ℝ) * ∑ v : InfinitePlace K, infWeight v * Real.log (singValSq (P.archOp v A) ⟨r.1, lt_of_lt_of_le r.2 hrk⟩)
+        ∑ r : Fin rk, Φ (θ (σθ r)) * θ (σθ r) ≤ ∑ r : Fin rk, Φ (θ (σθ r)) * x r) := by
+  classical
+  obtain ⟨Q_src, Q_tgt, isrc, jtgt0, jtgt, itgt, rk, cEmb, dEmb, hQsrc, hQtgt,
+    hisrc_mono, hjtgt_mono, hjtgt0_mono, hitgt_mono,
+    hE_src, hF_tgt, hrect_src, hpiv_match, hcEmb_iff, hdEmb_iff, hP⟩ :=
+    exists_generalized_bruhat_bases A hnE.sub hnE.bot_eq hnE.top_eq hnE.strictMono.monotone
+      hnF.sub hnF.bot_eq hnF.top_eq hnF.strictMono.monotone
+  let α_piv : Fin rk → ℝ := fun h => hnE.slope_val (isrc (cEmb h))
+  let β_piv : Fin rk → ℝ := fun h => hnF.slope_val (jtgt (dEmb h))
+  have hα_anti : ∀ h1 h2 : Fin rk, cEmb h1 ≤ cEmb h2 → α_piv h2 ≤ α_piv h1 := fun h1 h2 hle => by
+    have hle' := hisrc_mono hle
+    rcases eq_or_lt_of_le hle' with heq | hlt
+    · simp [α_piv, heq]
+    · exact (hnE.slope_antitone _ _ hlt).le
+  have hβ_anti : ∀ h1 h2 : Fin rk, dEmb h1 ≤ dEmb h2 → β_piv h2 ≤ β_piv h1 := fun h1 h2 hle => by
+    have hle' := hjtgt_mono hle
+    rcases eq_or_lt_of_le hle' with heq | hlt
+    · simp [β_piv, heq]
+    · exact (hnF.slope_antitone _ _ hlt).le
+  obtain ⟨htop_pos, _⟩ := slice_bruhat_threshold_bound P A hfin Q_src Q_tgt hQsrc hQtgt cEmb dEmb hP α_piv β_piv hα_anti hβ_anti
+  let U_E : ∀ k : ℕ, k ≤ D → Submodule K (Fin D → K) := fun k hk =>
+    LinearMap.range (Matrix.toLin' (Q_src.submatrix id (Fin.castLEEmb hk)))
+  let U_F : ∀ k : ℕ, k ≤ D → Submodule K (Fin D → K) := fun k hk =>
+    LinearMap.range (Matrix.toLin' (Q_tgt.submatrix id (Fin.castLEEmb hk)))
+  let c_deg : Fin rk → ℝ := fun h =>
+    deg P.metricE (U_E ((cEmb h).1 + 1) (Nat.succ_le_of_lt (cEmb h).2)) -
+    deg P.metricE (U_E (cEmb h).1 (cEmb h).2.le)
+  let d_deg : Fin rk → ℝ := fun h =>
+    deg P.metricF (U_F ((dEmb h).1 + 1) (Nat.succ_le_of_lt (dEmb h).2)) -
+    deg P.metricF (U_F (dEmb h).1 (dEmb h).2.le)
+  have hpref_props : ∀ (Q : Matrix (Fin D) (Fin D) K) (hQ : IsUnit Q.det) (k : ℕ) (hk : k ≤ D),
+      LinearMap.range (Matrix.toLin' (Q.submatrix id (Fin.castLEEmb hk))) =
+        Submodule.span K {v | ∃ c : Fin D, c.1 < k ∧ v = fun u => Q u c} ∧
+      Module.finrank K (LinearMap.range (Matrix.toLin' (Q.submatrix id (Fin.castLEEmb hk)))) = k := by
+    intro Q hQ k hk
+    have hspan : LinearMap.range (Matrix.toLin' (Q.submatrix id (Fin.castLEEmb hk))) =
+        Submodule.span K {v | ∃ c : Fin D, c.1 < k ∧ v = fun u => Q u c} := by
+      apply le_antisymm
+      · rintro _ ⟨x, rfl⟩
+        have hxeq : Q.submatrix id (Fin.castLEEmb hk) *ᵥ x =
+            ∑ j : Fin k, x j • (fun u => Q u ⟨j.1, lt_of_lt_of_le j.2 hk⟩) := by
+          ext u; simp only [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+            Matrix.submatrix_apply, id_eq, Fin.castLEEmb_apply]
+          exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+        rw [Matrix.toLin'_apply, hxeq]
+        exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨j.1, lt_of_lt_of_le j.2 hk⟩, j.2, rfl⟩)
+      · rw [Submodule.span_le]; rintro v ⟨c, hc, rfl⟩
+        exact ⟨Pi.single ⟨c.1, hc⟩ 1, by ext u; simp [Matrix.toLin'_apply, Matrix.mulVec_single_one]⟩
+    refine ⟨hspan, ?_⟩
+    have hinj : Function.Injective (Matrix.toLin' (Q.submatrix id (Fin.castLEEmb hk))) := by
+      intro x y hxy
+      let x' : Fin D → K := fun j => if hj : j.1 < k then x ⟨j.1, hj⟩ else 0
+      let y' : Fin D → K := fun j => if hj : j.1 < k then y ⟨j.1, hj⟩ else 0
+      have hEq : Q *ᵥ x' = Q *ᵥ y' := by
+        ext u; simp only [Matrix.mulVec, dotProduct]
+        have h1 : ∀ z : Fin k → K,
+            ∑ j : Fin D, Q u j * (if hj : j.1 < k then z ⟨j.1, hj⟩ else 0) =
+            ∑ j : Fin k, Q u ⟨j.1, lt_of_lt_of_le j.2 hk⟩ * z j := fun z => by
+          rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun j : Fin D => j.1 < k)]
+          have h0 : ∑ j ∈ Finset.univ.filter (fun j : Fin D => ¬ j.1 < k),
+              Q u j * (if hj : j.1 < k then z ⟨j.1, hj⟩ else 0) = 0 :=
+            Finset.sum_eq_zero fun j hj => by simp [(Finset.mem_filter.mp hj).2]
+          rw [h0, add_zero]
+          refine Finset.sum_bij (fun j hj => (⟨j.1, (Finset.mem_filter.mp hj).2⟩ : Fin k))
+            (fun _ _ => Finset.mem_univ _) (fun a _ b _ h => Fin.ext (by simpa using congrArg Fin.val h))
+            (fun b _ => ⟨⟨b.1, lt_of_lt_of_le b.2 hk⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, rfl⟩)
+            (fun j hj => by simp [(Finset.mem_filter.mp hj).2])
+        rw [h1 x, h1 y]; exact congrFun hxy u
+      have hxy' : x' = y' := by
+        have h2 := congrArg (Q⁻¹ *ᵥ ·) hEq
+        simpa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul Q hQ] using h2
+      ext j; have := congrFun hxy' ⟨j.1, lt_of_lt_of_le j.2 hk⟩; simpa [x', y', j.2] using this
+    rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_fin_fun]
+  let f : Fin hnE.p → Fin hnF.p → ℕ := fun i j =>
+    (Finset.univ.filter fun h : Fin rk => isrc (cEmb h) = i ∧ jtgt (dEmb h) = j).card
+  have hspan_card : ∀ (Q : Matrix (Fin D) (Fin D) K) (hQ : IsUnit Q.det) (S : Finset (Fin D)),
+      Module.finrank K (Submodule.span K {v | ∃ c ∈ S, v = fun u => Q u c}) = S.card := by
+    intro Q hQ S
+    have hlin : LinearIndependent K (fun c : S => fun u => Q u c.1) := by
+      rw [Fintype.linearIndependent_iff]; intro g hg c
+      let x : Fin D → K := fun j => if hj : j ∈ S then g ⟨j, hj⟩ else 0
+      have hQx : Q *ᵥ x = 0 := by
+        ext u; rw [Matrix.mulVec, dotProduct, Pi.zero_apply]
+        have h1 : ∑ j : Fin D, Q u j * x j = ∑ j ∈ S, Q u j * x j :=
+          (Finset.sum_subset (Finset.subset_univ S) fun j _ hj => by simp [x, hj]).symm
+        rw [h1, ← Finset.sum_coe_sort S]
+        have h2 := congrFun hg u
+        simpa [Finset.sum_apply, x, mul_comm] using h2
+      have hx0 : x = 0 := by
+        have h2 := congrArg (Q⁻¹ *ᵥ ·) hQx
+        simpa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul Q hQ] using h2
+      have := congrFun hx0 c.1; simpa [x, c.2] using this
+    have heq : Submodule.span K {v | ∃ c ∈ S, v = fun u => Q u c} =
+        Submodule.span K (Set.range (fun c : S => fun u => Q u c.1)) := by
+      congr 1; ext v; simp only [Set.mem_setOf_eq, Set.mem_range, Subtype.exists]
+      exact ⟨fun ⟨c, hc, h⟩ => ⟨c, hc, h.symm⟩, fun ⟨c, hc, h⟩ => ⟨c, hc, h.symm⟩⟩
+    rw [heq, finrank_span_eq_card hlin, Fintype.card_coe]
+  have hcum_f : ∀ (r : Fin (hnE.p + 1)) (s : Fin (hnF.p + 1)),
+      ∑ i ∈ Finset.univ.filter (fun i : Fin hnE.p => i.1 < r.1),
+        ∑ j ∈ Finset.univ.filter (fun j : Fin hnF.p => s.1 ≤ j.1), f i j =
+      Module.finrank K (hnE.sub r) -
+        Module.finrank K ↥(hnE.sub r ⊓ Submodule.comap (Matrix.toLin' A) (hnF.sub s)) := by
+    intro r s
+    have hdimE : Module.finrank K (hnE.sub r) =
+        (Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1)).card := by
+      have hsp : hnE.sub r = Submodule.span K {v | ∃ c ∈ Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1), v = fun u => Q_src u c} := by
+        rw [hE_src r]; congr 1; ext v; simp
+      rw [hsp, hspan_card Q_src hQsrc]
+    have hdimRect : Module.finrank K ↥(hnE.sub r ⊓ Submodule.comap (Matrix.toLin' A) (hnF.sub s)) =
+        (Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1 ∧ (jtgt0 c).1 < s.1 + 1)).card := by
+      have hsp : (hnE.sub r ⊓ Submodule.comap (Matrix.toLin' A) (hnF.sub s)) =
+          Submodule.span K {v | ∃ c ∈ Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1 ∧ (jtgt0 c).1 < s.1 + 1), v = fun u => Q_src u c} := by
+        rw [hrect_src r s]; congr 1; ext v; simp [and_assoc]
+      rw [hsp, hspan_card Q_src hQsrc]
+    rw [hdimE, hdimRect]
+    let Aset := Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1)
+    let Bset := Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1 ∧ (jtgt0 c).1 < s.1 + 1)
+    let Cset := Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1 ∧ s.1 + 1 ≤ (jtgt0 c).1)
+    have hBsub : Bset ⊆ Aset := fun c hc => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hc).2.1⟩
+    have hCeq : Aset \ Bset = Cset := by
+      ext c; simp only [Aset, Bset, Cset, Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and]; omega
+    rw [← Finset.card_sdiff_of_subset hBsub, hCeq]
+    let Hset := Finset.univ.filter (fun h : Fin rk => (isrc (cEmb h)).1 < r.1 ∧ s.1 ≤ (jtgt (dEmb h)).1)
+    have hbij : Hset.image cEmb = Cset := by
+      ext c; simp only [Hset, Cset, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨h, ⟨hi, hj⟩, rfl⟩
+        have hm := hpiv_match h; exact ⟨hi, by omega⟩
+      · rintro ⟨hi, hj0⟩
+        obtain ⟨h, rfl⟩ := (hcEmb_iff c).mpr (by omega)
+        have hm := hpiv_match h; exact ⟨h, ⟨hi, by omega⟩, rfl⟩
+    rw [← hbij, Finset.card_image_of_injective _ cEmb.injective]
+    simp_rw [f, Finset.card_eq_sum_ones, Finset.sum_filter]
+    have hswap2 : ∑ i : Fin hnE.p, (if i.1 < r.1 then ∑ j : Fin hnF.p, (if s.1 ≤ j.1 then
+        ∑ h : Fin rk, (if isrc (cEmb h) = i ∧ jtgt (dEmb h) = j then 1 else 0) else 0) else 0) =
+        ∑ h : Fin rk, ∑ i : Fin hnE.p, ∑ j : Fin hnF.p,
+          if i.1 < r.1 ∧ s.1 ≤ j.1 ∧ isrc (cEmb h) = i ∧ jtgt (dEmb h) = j then 1 else 0 := by
+      have h1 : ∀ i : Fin hnE.p,
+          (if i.1 < r.1 then ∑ j : Fin hnF.p, (if s.1 ≤ j.1 then
+            ∑ h : Fin rk, (if isrc (cEmb h) = i ∧ jtgt (dEmb h) = j then 1 else 0) else 0) else 0) =
+          ∑ h : Fin rk, ∑ j : Fin hnF.p,
+            if i.1 < r.1 ∧ s.1 ≤ j.1 ∧ isrc (cEmb h) = i ∧ jtgt (dEmb h) = j then 1 else 0 := fun i => by
+        by_cases hi : i.1 < r.1
+        · rw [if_pos hi]
+          have hpush : ∀ j : Fin hnF.p,
+              (if s.1 ≤ j.1 then ∑ h : Fin rk, (if isrc (cEmb h) = i ∧ jtgt (dEmb h) = j then 1 else 0) else 0) =
+              ∑ h : Fin rk, if i.1 < r.1 ∧ s.1 ≤ j.1 ∧ isrc (cEmb h) = i ∧ jtgt (dEmb h) = j then 1 else 0 := fun j => by
+            by_cases hj : s.1 ≤ j.1 <;> simp [hi, hj]
+          simp_rw [hpush]; exact Finset.sum_comm
+        · rw [if_neg hi]; symm
+          exact Finset.sum_eq_zero fun h _ => Finset.sum_eq_zero fun j _ => by simp [hi]
+      simp_rw [h1]; exact Finset.sum_comm
+    rw [hswap2]
+    dsimp only [Hset]; rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun h _ => ?_
+    rw [Finset.sum_eq_single (isrc (cEmb h))]
+    · rw [Finset.sum_eq_single (jtgt (dEmb h))]
+      · simp
+      · intro j _ hj; simp [Ne.symm hj]
+      · intro hm; exact absurd (Finset.mem_univ _) hm
+    · intro i _ hi; exact Finset.sum_eq_zero fun j _ => by simp [Ne.symm hi]
+    · intro hm; exact absurd (Finset.mem_univ _) hm
+  refine ⟨Q_src, Q_tgt, isrc, jtgt, rk, cEmb, dEmb, hQsrc, hQtgt, hisrc_mono, hjtgt_mono,
+    hE_src, hF_tgt, hP, hcum_f, htop_pos, ?_⟩
+  intro Φ hΦ_nn hΦ_mono θ σθ hrk x
+  have hwt := slice_bruhat_weighted_log_bound P A hfin Q_src Q_tgt hQsrc hQtgt cEmb dEmb hP α_piv β_piv hα_anti hβ_anti Φ hΦ_nn hΦ_mono
+  have hsrc_err : 0 ≤ ∑ h : Fin rk, Φ (α_piv h - β_piv h) * (c_deg h - α_piv h) := by
+    rw [← Finset.sum_fiberwise_of_maps_to (g := fun h : Fin rk => isrc (cEmb h)) (t := Finset.univ)
+      (fun _ _ => Finset.mem_univ _)]
+    refine Finset.sum_nonneg fun i _ => ?_
+    have hlayer_range : ∀ c : Fin D, isrc c = i ↔
+        Module.finrank K (hnE.sub i.castSucc) ≤ c.1 ∧ c.1 < Module.finrank K (hnE.sub i.succ) := by
+      have hcard_lt : ∀ r : Fin (hnE.p + 1), (Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1)).card =
+          Module.finrank K (hnE.sub r) := fun r => by
+        have hsp : hnE.sub r = Submodule.span K {v | ∃ c ∈ Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1), v = fun u => Q_src u c} := by
+          rw [hE_src r]; congr 1; ext v; simp
+        rw [hsp, hspan_card Q_src hQsrc]
+      have hiff_lt : ∀ (r : Fin (hnE.p + 1)) (c : Fin D), (isrc c).1 < r.1 ↔ c.1 < Module.finrank K (hnE.sub r) := fun r c => by
+        let S := Finset.univ.filter (fun x : Fin D => (isrc x).1 < r.1)
+        have hdown : ∀ x y : Fin D, y ∈ S → x ≤ y → x ∈ S := fun x y hy hxy =>
+          Finset.mem_filter.mpr ⟨Finset.mem_univ x, lt_of_le_of_lt (hisrc_mono hxy) (Finset.mem_filter.mp hy).2⟩
+        have hSeq : S = Finset.univ.filter (fun x : Fin D => x.1 < S.card) := by
+          by_contra hne
+          have hnot_sub : ¬ S ⊆ Finset.univ.filter (fun x : Fin D => x.1 < S.card) := fun hsub => by
+            have hle : (Finset.univ.filter (fun x : Fin D => x.1 < S.card)).card ≤ S.card := by
+              have hSc : S.card ≤ D := by simpa using Finset.card_le_univ S
+              have heq : Finset.univ.filter (fun x : Fin D => x.1 < S.card) =
+                  Finset.image (Fin.castLEEmb hSc) Finset.univ := by
+                ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+                exact ⟨fun h => ⟨⟨x.1, h⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => ha ▸ a.2⟩
+              rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hSc).injective, Finset.card_univ, Fintype.card_fin]
+            exact hne (Finset.eq_of_subset_of_card_le hsub hle)
+          rw [Finset.subset_iff] at hnot_sub; push Not at hnot_sub
+          obtain ⟨y, hyS, hy_ge⟩ := hnot_sub
+          have hy_ge' : S.card ≤ y.1 := by simpa using hy_ge
+          have hsub_le : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) ⊆ S := fun x hx =>
+            hdown x y hyS (Finset.mem_filter.mp hx).2
+          have hcard_le := Finset.card_le_card hsub_le
+          have hcard_y : (Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1)).card = y.1 + 1 := by
+            have hy1 : y.1 + 1 ≤ D := y.2
+            have heq : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) =
+                Finset.image (Fin.castLEEmb hy1) Finset.univ := by
+              ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+              exact ⟨fun h => ⟨⟨x.1, by omega⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => by rw [← ha]; exact Nat.le_of_lt_succ a.2⟩
+            rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hy1).injective, Finset.card_univ, Fintype.card_fin]
+          omega
+        rw [← hcard_lt r]
+        have hmem := Finset.ext_iff.mp hSeq c
+        simpa [S] using hmem
+      intro c
+      have h1 := hiff_lt i.castSucc c
+      have h2 := hiff_lt i.succ c
+      simp only [Fin.val_castSucc, Fin.val_succ] at h1 h2
+      constructor
+      · intro heq; rw [heq] at h1 h2; omega
+      · intro ⟨hlo, hhi⟩; exact Fin.ext (by omega)
+    have hE_eq_U : ∀ r : Fin (hnE.p + 1), hnE.sub r =
+        U_E (Module.finrank K (hnE.sub r)) (by simpa [Module.finrank_fin_fun] using Submodule.finrank_le (hnE.sub r)) := fun r => by
+      have hcard_lt : (Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1)).card = Module.finrank K (hnE.sub r) := by
+        have hsp : hnE.sub r = Submodule.span K {v | ∃ c ∈ Finset.univ.filter (fun c : Fin D => (isrc c).1 < r.1), v = fun u => Q_src u c} := by
+          rw [hE_src r]; congr 1; ext v; simp
+        rw [hsp, hspan_card Q_src hQsrc]
+      have hiff : ∀ c : Fin D, (isrc c).1 < r.1 ↔ c.1 < Module.finrank K (hnE.sub r) := fun c => by
+        have hdown : ∀ x y : Fin D, (isrc y).1 < r.1 → x ≤ y → (isrc x).1 < r.1 := fun x y hy hxy =>
+          lt_of_le_of_lt (hisrc_mono hxy) hy
+        by_contra hne
+        let S := Finset.univ.filter (fun x : Fin D => (isrc x).1 < r.1)
+        have hSeq : S = Finset.univ.filter (fun x : Fin D => x.1 < S.card) := by
+          by_contra hneS
+          have hnot_sub : ¬ S ⊆ Finset.univ.filter (fun x : Fin D => x.1 < S.card) := fun hsub => by
+            have hle : (Finset.univ.filter (fun x : Fin D => x.1 < S.card)).card ≤ S.card := by
+              have hSc : S.card ≤ D := by simpa using Finset.card_le_univ S
+              have heq : Finset.univ.filter (fun x : Fin D => x.1 < S.card) =
+                  Finset.image (Fin.castLEEmb hSc) Finset.univ := by
+                ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+                exact ⟨fun h => ⟨⟨x.1, h⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => ha ▸ a.2⟩
+              rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hSc).injective, Finset.card_univ, Fintype.card_fin]
+            exact hneS (Finset.eq_of_subset_of_card_le hsub hle)
+          rw [Finset.subset_iff] at hnot_sub; push Not at hnot_sub
+          obtain ⟨y, hyS, hy_ge⟩ := hnot_sub
+          have hy_ge' : S.card ≤ y.1 := by simpa using hy_ge
+          have hsub_le : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) ⊆ S := fun x hx =>
+            Finset.mem_filter.mpr ⟨Finset.mem_univ x, hdown x y (Finset.mem_filter.mp hyS).2 (Finset.mem_filter.mp hx).2⟩
+          have hcard_le := Finset.card_le_card hsub_le
+          have hcard_y : (Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1)).card = y.1 + 1 := by
+            have hy1 : y.1 + 1 ≤ D := y.2
+            have heq : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) =
+                Finset.image (Fin.castLEEmb hy1) Finset.univ := by
+              ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+              exact ⟨fun h => ⟨⟨x.1, by omega⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => by rw [← ha]; exact Nat.le_of_lt_succ a.2⟩
+            rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hy1).injective, Finset.card_univ, Fintype.card_fin]
+          omega
+        have hmem := Finset.ext_iff.mp hSeq c
+        rw [hcard_lt] at hmem; exact hne (by simpa [S] using hmem)
+      conv_lhs => rw [hE_src r]
+      conv_rhs => dsimp only [U_E]; rw [(hpref_props Q_src hQsrc _ _).1]
+      congr 1; ext v; simp [hiff]
+    let k_lo := Module.finrank K (hnE.sub i.castSucc)
+    let k_hi := Module.finrank K (hnE.sub i.succ)
+    have hk_hi_le : k_hi ≤ D := by simpa [Module.finrank_fin_fun] using Submodule.finrank_le (hnE.sub i.succ)
+    have hk_lo_lt : k_lo < k_hi := Submodule.finrank_lt_finrank_of_lt (hnE.strictMono (Fin.castSucc_lt_succ (i := i)))
+    let fibI := Finset.univ.filter (fun h : Fin rk => isrc (cEmb h) = i)
+    by_cases hfib_emp : fibI = ∅
+    · change 0 ≤ ∑ h ∈ fibI, _; rw [hfib_emp, Finset.sum_empty]
+    · have hfib_ne : fibI.Nonempty := Finset.nonempty_iff_ne_empty.mpr hfib_emp
+      obtain ⟨h0, hh0_mem, hh0_min⟩ := fibI.exists_min_image cEmb hfib_ne
+      let m0 : ℕ := (cEmb h0).1
+      have hm0_ge : k_lo ≤ m0 := ((hlayer_range (cEmb h0)).mp (Finset.mem_filter.mp hh0_mem).2).1
+      have hm0_lt : m0 < k_hi := ((hlayer_range (cEmb h0)).mp (Finset.mem_filter.mp hh0_mem).2).2
+      have hterm_img : fibI.image cEmb = Finset.univ.filter (fun c : Fin D => m0 ≤ c.1 ∧ c.1 < k_hi) := by
+        ext c; simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, fibI]
+        constructor
+        · rintro ⟨h, hi, rfl⟩
+          exact ⟨hh0_min h (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩), ((hlayer_range _).mp hi).2⟩
+        · rintro ⟨hge, hlt⟩
+          have hic : isrc c = i := (hlayer_range c).mpr ⟨le_trans hm0_ge hge, hlt⟩
+          have hpos : 0 < (jtgt0 c).1 := by
+            have h0pos := (hpiv_match h0).1
+            have hmono := hjtgt0_mono (cEmb h0) c ((Finset.mem_filter.mp hh0_mem).2.trans hic.symm) hge
+            exact lt_of_lt_of_le h0pos hmono
+          obtain ⟨h, rfl⟩ := (hcEmb_iff c).mpr hpos
+          exact ⟨h, hic, rfl⟩
+      let δE : Fin D → ℝ := fun c =>
+        (deg P.metricE (U_E (c.1 + 1) (Nat.succ_le_of_lt c.2)) - deg P.metricE (U_E c.1 c.2.le)) - hnE.slope_val i
+      have htail_ge0 : ∀ (m : ℕ) (hm_lo : k_lo ≤ m) (hm_hi : m ≤ k_hi),
+          0 ≤ ∑ c ∈ Finset.univ.filter (fun c : Fin D => m ≤ c.1 ∧ c.1 < k_hi), δE c := by
+        intro m hm_lo hm_hi
+        have htele : ∑ c ∈ Finset.univ.filter (fun c : Fin D => m ≤ c.1 ∧ c.1 < k_hi), δE c =
+            (deg P.metricE (U_E k_hi hk_hi_le) - deg P.metricE (U_E m (hm_hi.trans hk_hi_le))) -
+              hnE.slope_val i * ((k_hi : ℝ) - (m : ℝ)) := by
+          have hind : ∀ d : ℕ, ∀ (m' : ℕ) (hm' : m' + d = k_hi),
+              ∑ c ∈ Finset.univ.filter (fun c : Fin D => m' ≤ c.1 ∧ c.1 < k_hi), δE c =
+                (deg P.metricE (U_E k_hi hk_hi_le) - deg P.metricE (U_E m' (by omega))) -
+                  hnE.slope_val i * ((k_hi : ℝ) - (m' : ℝ)) := by
+            intro d; induction d with
+            | zero =>
+              intro m' hm'
+              have hm'eq : m' = k_hi := by omega
+              subst hm'eq
+              have hemp : Finset.univ.filter (fun c : Fin D => k_hi ≤ c.1 ∧ c.1 < k_hi) = ∅ := by
+                ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]; omega
+              rw [hemp, Finset.sum_empty]; ring
+            | succ d' ih =>
+              intro m' hm'
+              let c0 : Fin D := ⟨m', by omega⟩
+              have hfilt : Finset.univ.filter (fun c : Fin D => m' ≤ c.1 ∧ c.1 < k_hi) =
+                  insert c0 (Finset.univ.filter (fun c : Fin D => m' + 1 ≤ c.1 ∧ c.1 < k_hi)) := by
+                ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff, c0]; omega
+              have hnot : c0 ∉ Finset.univ.filter (fun c : Fin D => m' + 1 ≤ c.1 ∧ c.1 < k_hi) := by simp [c0]
+              rw [hfilt, Finset.sum_insert hnot, ih (m' + 1) (by omega)]
+              dsimp only [δE, c0]; push_cast; ring
+          exact hind (k_hi - m) m (by omega)
+        rw [htele, ← hE_eq_U i.succ]
+        have hlo_sub : hnE.sub i.castSucc ≤ U_E m (hm_hi.trans hk_hi_le) := by
+          rw [hE_eq_U i.castSucc]; dsimp only [U_E]
+          rw [(hpref_props Q_src hQsrc _ _).1, (hpref_props Q_src hQsrc _ _).1]
+          exact Submodule.span_mono fun v ⟨c, hc, hv⟩ => ⟨c, lt_of_lt_of_le hc hm_lo, hv⟩
+        have hhi_sub : U_E m (hm_hi.trans hk_hi_le) ≤ hnE.sub i.succ := by
+          rw [hE_eq_U i.succ]; dsimp only [U_E]
+          rw [(hpref_props Q_src hQsrc _ _).1, (hpref_props Q_src hQsrc _ _).1]
+          exact Submodule.span_mono fun v ⟨c, hc, hv⟩ => ⟨c, lt_of_lt_of_le hc hm_hi, hv⟩
+        have hsemi := hnE.layer_semistable i (U_E m (hm_hi.trans hk_hi_le)) hlo_sub hhi_sub
+        rw [(hpref_props Q_src hQsrc m (hm_hi.trans hk_hi_le)).2] at hsemi
+        dsimp only [k_hi] at hsemi ⊢
+        linarith
+      let W : ℕ → ℝ := fun idx =>
+        if h : idx < D then
+          let c : Fin D := ⟨idx, h⟩
+          if hpos : 0 < (jtgt0 c).1 then
+            Φ (hnE.slope_val i - hnF.slope_val ⟨(jtgt0 c).1 - 1, by have := (jtgt0 c).2; omega⟩)
+          else 0
+        else 0
+      have hW_nn : ∀ m : ℕ, m0 ≤ m → m < k_hi → 0 ≤ W m := fun m hm1 hm2 => by
+        have hmD : m < D := lt_of_lt_of_le hm2 hk_hi_le
+        have hmem : (⟨m, hmD⟩ : Fin D) ∈ fibI.image cEmb := by rw [hterm_img]; simp [hm1, hm2]
+        obtain ⟨h, _, hh⟩ := Finset.mem_image.mp hmem
+        have hpos : 0 < (jtgt0 ⟨m, hmD⟩).1 := hh ▸ (hpiv_match h).1
+        dsimp only [W]; rw [dif_pos hmD, dif_pos hpos]; exact hΦ_nn _
+      have hW_mono : ∀ m1 m2 : ℕ, m0 ≤ m1 → m1 ≤ m2 → m2 < k_hi → W m1 ≤ W m2 := fun m1 m2 hm0 h12 hm2 => by
+        have h1D : m1 < D := by omega
+        have h2D : m2 < D := by omega
+        have hc1 : isrc ⟨m1, h1D⟩ = i := (hlayer_range _).mpr ⟨by dsimp only; omega, by dsimp only; omega⟩
+        have hc2 : isrc ⟨m2, h2D⟩ = i := (hlayer_range _).mpr ⟨by dsimp only; omega, hm2⟩
+        have hpos1 : 0 < (jtgt0 ⟨m1, h1D⟩).1 := by
+          have hmem : (⟨m1, h1D⟩ : Fin D) ∈ fibI.image cEmb := by rw [hterm_img]; simp [hm0, show m1 < k_hi by omega]
+          obtain ⟨h, _, hh⟩ := Finset.mem_image.mp hmem; exact hh ▸ (hpiv_match h).1
+        have hpos2 : 0 < (jtgt0 ⟨m2, h2D⟩).1 := by
+          have hmem : (⟨m2, h2D⟩ : Fin D) ∈ fibI.image cEmb := by rw [hterm_img]; simp [show m0 ≤ m2 by omega, hm2]
+          obtain ⟨h, _, hh⟩ := Finset.mem_image.mp hmem; exact hh ▸ (hpiv_match h).1
+        have hj_le : jtgt0 ⟨m1, h1D⟩ ≤ jtgt0 ⟨m2, h2D⟩ := hjtgt0_mono _ _ (hc1.trans hc2.symm) h12
+        dsimp only [W]; rw [dif_pos h1D, dif_pos hpos1, dif_pos h2D, dif_pos hpos2]
+        refine hΦ_mono ?_
+        have hjj : (⟨(jtgt0 ⟨m1, h1D⟩).1 - 1, by have := (jtgt0 ⟨m1, h1D⟩).2; omega⟩ : Fin hnF.p) ≤
+            ⟨(jtgt0 ⟨m2, h2D⟩).1 - 1, by have := (jtgt0 ⟨m2, h2D⟩).2; omega⟩ := by
+          show (jtgt0 ⟨m1, h1D⟩).1 - 1 ≤ (jtgt0 ⟨m2, h2D⟩).1 - 1; omega
+        rcases eq_or_lt_of_le hjj with heq | hlt
+        · rw [heq]
+        · linarith [hnF.slope_antitone _ _ hlt]
+      have hfib_rew : ∑ h ∈ fibI, Φ (α_piv h - β_piv h) * (c_deg h - α_piv h) =
+          ∑ c ∈ Finset.univ.filter (fun c : Fin D => m0 ≤ c.1 ∧ c.1 < k_hi), W c.1 * δE c := by
+        rw [← hterm_img, Finset.sum_image (fun _ _ _ _ h => cEmb.injective h)]
+        refine Finset.sum_congr rfl fun h hh => ?_
+        have hi : isrc (cEmb h) = i := (Finset.mem_filter.mp hh).2
+        have hpm := hpiv_match h
+        have hjeq : (⟨(jtgt0 (cEmb h)).1 - 1, by have := (jtgt0 (cEmb h)).2; omega⟩ : Fin hnF.p) = jtgt (dEmb h) :=
+          Fin.ext (by dsimp; omega)
+        dsimp only [W, α_piv, β_piv, δE, c_deg]
+        rw [dif_pos (cEmb h).2]
+        simp only [Fin.eta]
+        rw [dif_pos hpm.1]
+        simp only [hi, ← hjeq]
+      rw [hfib_rew]
+      have hid : ∀ n : ℕ, ∀ m : ℕ, m + (n + 1) = k_hi →
+          ∑ c ∈ Finset.univ.filter (fun c : Fin D => m ≤ c.1 ∧ c.1 < k_hi), W c.1 * δE c =
+            W m * (∑ c ∈ Finset.univ.filter (fun c : Fin D => m ≤ c.1 ∧ c.1 < k_hi), δE c) +
+            ∑ t ∈ Finset.range n,
+              (W (m + t + 1) - W (m + t)) *
+                (∑ c ∈ Finset.univ.filter (fun c : Fin D => m + t + 1 ≤ c.1 ∧ c.1 < k_hi), δE c) := by
+        intro n
+        induction n with
+        | zero =>
+          intro m hm
+          have hfilt : Finset.univ.filter (fun c : Fin D => m ≤ c.1 ∧ c.1 < k_hi) = {⟨m, by omega⟩} := by
+            ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]; omega
+          simp [hfilt]
+        | succ n' ih =>
+          intro m hm
+          let c0 : Fin D := ⟨m, by omega⟩
+          have hfilt : Finset.univ.filter (fun c : Fin D => m ≤ c.1 ∧ c.1 < k_hi) =
+              insert c0 (Finset.univ.filter (fun c : Fin D => m + 1 ≤ c.1 ∧ c.1 < k_hi)) := by
+            ext c; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff, c0]; omega
+          have hnot : c0 ∉ Finset.univ.filter (fun c : Fin D => m + 1 ≤ c.1 ∧ c.1 < k_hi) := by simp [c0]
+          rw [hfilt, Finset.sum_insert hnot, Finset.sum_insert hnot, ih (m + 1) (by omega), Finset.sum_range_succ']
+          have hshift : ∑ t ∈ Finset.range n',
+              (W (m + (t + 1) + 1) - W (m + (t + 1))) *
+                (∑ c ∈ Finset.univ.filter (fun c : Fin D => m + (t + 1) + 1 ≤ c.1 ∧ c.1 < k_hi), δE c) =
+              ∑ t ∈ Finset.range n',
+                (W (m + 1 + t + 1) - W (m + 1 + t)) *
+                  (∑ c ∈ Finset.univ.filter (fun c : Fin D => m + 1 + t + 1 ≤ c.1 ∧ c.1 < k_hi), δE c) :=
+            Finset.sum_congr rfl fun t _ => by
+              have h1 : m + (t + 1) + 1 = m + 1 + t + 1 := by omega
+              have h2 : m + (t + 1) = m + 1 + t := by omega
+              rw [h1, h2]
+          rw [hshift]; simp only [add_zero, c0]; ring
+      rw [hid (k_hi - m0 - 1) m0 (by omega)]
+      refine add_nonneg (mul_nonneg (hW_nn m0 le_rfl hm0_lt) (htail_ge0 m0 hm0_ge hm0_lt.le)) ?_
+      refine Finset.sum_nonneg fun t ht => ?_
+      have ht_lt : t < k_hi - m0 - 1 := Finset.mem_range.mp ht
+      exact mul_nonneg (sub_nonneg.mpr (hW_mono (m0 + t) (m0 + t + 1) (by omega) (by omega) (by omega)))
+        (htail_ge0 (m0 + t + 1) (by omega) (by omega))
+  have htgt_err : 0 ≤ ∑ h : Fin rk, Φ (α_piv h - β_piv h) * (β_piv h - d_deg h) := by
+    rw [← Finset.sum_fiberwise_of_maps_to (g := fun h : Fin rk => jtgt (dEmb h)) (t := Finset.univ)
+      (fun _ _ => Finset.mem_univ _)]
+    refine Finset.sum_nonneg fun j _ => ?_
+    have hlayer_range : ∀ d : Fin D, jtgt d = j ↔
+        Module.finrank K (hnF.sub j.castSucc) ≤ d.1 ∧ d.1 < Module.finrank K (hnF.sub j.succ) := by
+      have hcard_lt : ∀ s : Fin (hnF.p + 1), (Finset.univ.filter (fun d : Fin D => (jtgt d).1 < s.1)).card =
+          Module.finrank K (hnF.sub s) := fun s => by
+        have hsp : hnF.sub s = Submodule.span K {v | ∃ d ∈ Finset.univ.filter (fun d : Fin D => (jtgt d).1 < s.1), v = fun u => Q_tgt u d} := by
+          rw [hF_tgt s]; congr 1; ext v; simp
+        rw [hsp, hspan_card Q_tgt hQtgt]
+      have hiff_lt : ∀ (s : Fin (hnF.p + 1)) (d : Fin D), (jtgt d).1 < s.1 ↔ d.1 < Module.finrank K (hnF.sub s) := fun s d => by
+        let S := Finset.univ.filter (fun x : Fin D => (jtgt x).1 < s.1)
+        have hdown : ∀ x y : Fin D, y ∈ S → x ≤ y → x ∈ S := fun x y hy hxy =>
+          Finset.mem_filter.mpr ⟨Finset.mem_univ x, lt_of_le_of_lt (hjtgt_mono hxy) (Finset.mem_filter.mp hy).2⟩
+        have hSeq : S = Finset.univ.filter (fun x : Fin D => x.1 < S.card) := by
+          by_contra hne
+          have hnot_sub : ¬ S ⊆ Finset.univ.filter (fun x : Fin D => x.1 < S.card) := fun hsub => by
+            have hle : (Finset.univ.filter (fun x : Fin D => x.1 < S.card)).card ≤ S.card := by
+              have hSc : S.card ≤ D := by simpa using Finset.card_le_univ S
+              have heq : Finset.univ.filter (fun x : Fin D => x.1 < S.card) =
+                  Finset.image (Fin.castLEEmb hSc) Finset.univ := by
+                ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+                exact ⟨fun h => ⟨⟨x.1, h⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => ha ▸ a.2⟩
+              rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hSc).injective, Finset.card_univ, Fintype.card_fin]
+            exact hne (Finset.eq_of_subset_of_card_le hsub hle)
+          rw [Finset.subset_iff] at hnot_sub; push Not at hnot_sub
+          obtain ⟨y, hyS, hy_ge⟩ := hnot_sub
+          have hy_ge' : S.card ≤ y.1 := by simpa using hy_ge
+          have hsub_le : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) ⊆ S := fun x hx =>
+            hdown x y hyS (Finset.mem_filter.mp hx).2
+          have hcard_le := Finset.card_le_card hsub_le
+          have hcard_y : (Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1)).card = y.1 + 1 := by
+            have hy1 : y.1 + 1 ≤ D := y.2
+            have heq : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) =
+                Finset.image (Fin.castLEEmb hy1) Finset.univ := by
+              ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+              exact ⟨fun h => ⟨⟨x.1, by omega⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => by rw [← ha]; exact Nat.le_of_lt_succ a.2⟩
+            rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hy1).injective, Finset.card_univ, Fintype.card_fin]
+          omega
+        rw [← hcard_lt s]
+        have hmem := Finset.ext_iff.mp hSeq d
+        simpa [S] using hmem
+      intro d
+      have h1 := hiff_lt j.castSucc d
+      have h2 := hiff_lt j.succ d
+      simp only [Fin.val_castSucc, Fin.val_succ] at h1 h2
+      constructor
+      · intro heq; rw [heq] at h1 h2; omega
+      · intro ⟨hlo, hhi⟩; exact Fin.ext (by omega)
+    have hF_eq_U : ∀ s : Fin (hnF.p + 1), hnF.sub s =
+        U_F (Module.finrank K (hnF.sub s)) (by simpa [Module.finrank_fin_fun] using Submodule.finrank_le (hnF.sub s)) := fun s => by
+      have hcard_lt : (Finset.univ.filter (fun d : Fin D => (jtgt d).1 < s.1)).card = Module.finrank K (hnF.sub s) := by
+        have hsp : hnF.sub s = Submodule.span K {v | ∃ d ∈ Finset.univ.filter (fun d : Fin D => (jtgt d).1 < s.1), v = fun u => Q_tgt u d} := by
+          rw [hF_tgt s]; congr 1; ext v; simp
+        rw [hsp, hspan_card Q_tgt hQtgt]
+      have hiff : ∀ d : Fin D, (jtgt d).1 < s.1 ↔ d.1 < Module.finrank K (hnF.sub s) := fun d => by
+        let S := Finset.univ.filter (fun x : Fin D => (jtgt x).1 < s.1)
+        have hdown : ∀ x y : Fin D, y ∈ S → x ≤ y → x ∈ S := fun x y hy hxy =>
+          Finset.mem_filter.mpr ⟨Finset.mem_univ x, lt_of_le_of_lt (hjtgt_mono hxy) (Finset.mem_filter.mp hy).2⟩
+        have hSeq : S = Finset.univ.filter (fun x : Fin D => x.1 < S.card) := by
+          by_contra hne
+          have hnot_sub : ¬ S ⊆ Finset.univ.filter (fun x : Fin D => x.1 < S.card) := fun hsub => by
+            have hle : (Finset.univ.filter (fun x : Fin D => x.1 < S.card)).card ≤ S.card := by
+              have hSc : S.card ≤ D := by simpa using Finset.card_le_univ S
+              have heq : Finset.univ.filter (fun x : Fin D => x.1 < S.card) =
+                  Finset.image (Fin.castLEEmb hSc) Finset.univ := by
+                ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+                exact ⟨fun h => ⟨⟨x.1, h⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => ha ▸ a.2⟩
+              rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hSc).injective, Finset.card_univ, Fintype.card_fin]
+            exact hne (Finset.eq_of_subset_of_card_le hsub hle)
+          rw [Finset.subset_iff] at hnot_sub; push Not at hnot_sub
+          obtain ⟨y, hyS, hy_ge⟩ := hnot_sub
+          have hy_ge' : S.card ≤ y.1 := by simpa using hy_ge
+          have hsub_le : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) ⊆ S := fun x hx =>
+            hdown x y hyS (Finset.mem_filter.mp hx).2
+          have hcard_le := Finset.card_le_card hsub_le
+          have hcard_y : (Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1)).card = y.1 + 1 := by
+            have hy1 : y.1 + 1 ≤ D := y.2
+            have heq : Finset.univ.filter (fun x : Fin D => x.1 ≤ y.1) =
+                Finset.image (Fin.castLEEmb hy1) Finset.univ := by
+              ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+              exact ⟨fun h => ⟨⟨x.1, by omega⟩, Fin.ext rfl⟩, fun ⟨a, ha⟩ => by rw [← ha]; exact Nat.le_of_lt_succ a.2⟩
+            rw [heq, Finset.card_image_of_injective _ (Fin.castLEEmb hy1).injective, Finset.card_univ, Fintype.card_fin]
+          omega
+        rw [← hcard_lt]
+        have hmem := Finset.ext_iff.mp hSeq d
+        simpa [S] using hmem
+      conv_lhs => rw [hF_tgt s]
+      conv_rhs => dsimp only [U_F]; rw [(hpref_props Q_tgt hQtgt _ _).1]
+      congr 1; ext v; simp [hiff]
+    let k_lo := Module.finrank K (hnF.sub j.castSucc)
+    let k_hi := Module.finrank K (hnF.sub j.succ)
+    have hk_hi_le : k_hi ≤ D := by simpa [Module.finrank_fin_fun] using Submodule.finrank_le (hnF.sub j.succ)
+    have hk_lo_lt : k_lo < k_hi := Submodule.finrank_lt_finrank_of_lt (hnF.strictMono (Fin.castSucc_lt_succ (i := j)))
+    let fibJ := Finset.univ.filter (fun h : Fin rk => jtgt (dEmb h) = j)
+    by_cases hfib_emp : fibJ = ∅
+    · change 0 ≤ ∑ h ∈ fibJ, _; rw [hfib_emp, Finset.sum_empty]
+    · have hfib_ne : fibJ.Nonempty := Finset.nonempty_iff_ne_empty.mpr hfib_emp
+      obtain ⟨h1, hh1_mem, hh1_max⟩ := fibJ.exists_max_image dEmb hfib_ne
+      let m1 : ℕ := (dEmb h1).1 + 1
+      have hm1_gt : k_lo < m1 := by
+        have := ((hlayer_range (dEmb h1)).mp (Finset.mem_filter.mp hh1_mem).2).1; omega
+      have hm1_le : m1 ≤ k_hi := by
+        have := ((hlayer_range (dEmb h1)).mp (Finset.mem_filter.mp hh1_mem).2).2; omega
+      have hinit_img : fibJ.image dEmb = Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < m1) := by
+        ext d; simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, fibJ]
+        constructor
+        · rintro ⟨h, hj, rfl⟩
+          exact ⟨((hlayer_range _).mp hj).1, Nat.lt_succ_of_le (hh1_max h (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩))⟩
+        · rintro ⟨hlo, hlt⟩
+          have hjd : jtgt d = j := (hlayer_range d).mpr ⟨hlo, lt_of_lt_of_le hlt hm1_le⟩
+          have hit_lt : (itgt d).1 < hnE.p := by
+            have h1lt : (itgt (dEmb h1)).1 < hnE.p := (hdEmb_iff (dEmb h1)).mp ⟨h1, rfl⟩
+            have hle : d ≤ dEmb h1 := Nat.le_of_lt_succ hlt
+            have hmono := hitgt_mono d (dEmb h1) (hjd.trans (Finset.mem_filter.mp hh1_mem).2.symm) hle
+            exact lt_of_le_of_lt hmono h1lt
+          obtain ⟨h, rfl⟩ := (hdEmb_iff d).mpr hit_lt
+          exact ⟨h, hjd, rfl⟩
+      let δF : Fin D → ℝ := fun d =>
+        hnF.slope_val j - (deg P.metricF (U_F (d.1 + 1) (Nat.succ_le_of_lt d.2)) - deg P.metricF (U_F d.1 d.2.le))
+      have hinit_ge0 : ∀ (m : ℕ) (hm_lo : k_lo ≤ m) (hm_hi : m ≤ k_hi),
+          0 ≤ ∑ d ∈ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < m), δF d := by
+        intro m hm_lo hm_hi
+        have htele : ∑ d ∈ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < m), δF d =
+            hnF.slope_val j * ((m : ℝ) - (k_lo : ℝ)) -
+              (deg P.metricF (U_F m (hm_hi.trans hk_hi_le)) - deg P.metricF (U_F k_lo (hk_lo_lt.le.trans hk_hi_le))) := by
+          have hind : ∀ t : ℕ, ∀ (m' : ℕ) (hm' : k_lo + t = m') (hm'_hi : m' ≤ k_hi),
+              ∑ d ∈ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < m'), δF d =
+                hnF.slope_val j * ((m' : ℝ) - (k_lo : ℝ)) -
+                  (deg P.metricF (U_F m' (hm'_hi.trans hk_hi_le)) - deg P.metricF (U_F k_lo (hk_lo_lt.le.trans hk_hi_le))) := by
+            intro t; induction t with
+            | zero =>
+              intro m' hm' hm'_hi
+              have heq : m' = k_lo := by omega
+              subst heq
+              have hemp : Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo) = ∅ := by
+                ext d; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]; omega
+              rw [hemp, Finset.sum_empty]; ring
+            | succ t' ih =>
+              intro m' hm' hm'_hi
+              let d0 : Fin D := ⟨k_lo + t', by omega⟩
+              have hfilt : Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < m') =
+                  insert d0 (Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + t')) := by
+                ext d; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff, d0]; omega
+              have hnot : d0 ∉ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + t') := by simp [d0]
+              rw [hfilt, Finset.sum_insert hnot, ih (k_lo + t') rfl (by omega)]
+              have hm'eq : d0.1 + 1 = m' := by dsimp only [d0]; omega
+              have hU_eq : U_F (d0.1 + 1) (Nat.succ_le_of_lt d0.2) = U_F m' (hm'_hi.trans hk_hi_le) := by
+                congr 1
+              dsimp only [δF]; rw [hU_eq]
+              have hcast : (m' : ℝ) = (k_lo : ℝ) + (t' : ℝ) + 1 := by exact_mod_cast hm'.symm
+              have hcast2 : ((k_lo + t' : ℕ) : ℝ) = (k_lo : ℝ) + (t' : ℝ) := by push_cast; ring
+              rw [hcast, hcast2]; ring
+          exact hind (m - k_lo) m (by omega) hm_hi
+        rw [htele, ← hF_eq_U j.castSucc]
+        have hlo_sub : hnF.sub j.castSucc ≤ U_F m (hm_hi.trans hk_hi_le) := by
+          rw [hF_eq_U j.castSucc]; dsimp only [U_F]
+          rw [(hpref_props Q_tgt hQtgt _ _).1, (hpref_props Q_tgt hQtgt _ _).1]
+          exact Submodule.span_mono fun v ⟨d, hd, hv⟩ => ⟨d, lt_of_lt_of_le hd hm_lo, hv⟩
+        have hhi_sub : U_F m (hm_hi.trans hk_hi_le) ≤ hnF.sub j.succ := by
+          rw [hF_eq_U j.succ]; dsimp only [U_F]
+          rw [(hpref_props Q_tgt hQtgt _ _).1, (hpref_props Q_tgt hQtgt _ _).1]
+          exact Submodule.span_mono fun v ⟨d, hd, hv⟩ => ⟨d, lt_of_lt_of_le hd hm_hi, hv⟩
+        have hsemi := hnF.layer_semistable j (U_F m (hm_hi.trans hk_hi_le)) hlo_sub hhi_sub
+        rw [(hpref_props Q_tgt hQtgt m (hm_hi.trans hk_hi_le)).2] at hsemi
+        have htot_eq : deg P.metricF (hnF.sub j.succ) - deg P.metricF (hnF.sub j.castSucc) =
+            hnF.slope_val j * ((k_hi : ℝ) - (k_lo : ℝ)) := by
+          have hs := hnF.slope_eq j; unfold quotSlope at hs
+          dsimp only [k_hi, k_lo]
+          have hpos : (0 : ℝ) < (Module.finrank K (hnF.sub j.succ) : ℝ) - (Module.finrank K (hnF.sub j.castSucc) : ℝ) := by
+            have : (Module.finrank K (hnF.sub j.castSucc) : ℝ) < (Module.finrank K (hnF.sub j.succ) : ℝ) := by exact_mod_cast hk_lo_lt
+            linarith
+          rw [hs]; field_simp [hpos.ne']
+        dsimp only [k_hi, k_lo] at hsemi htot_eq ⊢
+        linarith
+      let W : ℕ → ℝ := fun idx =>
+        if h : idx < D then
+          let d : Fin D := ⟨idx, h⟩
+          if hit : (itgt d).1 < hnE.p then
+            Φ (hnE.slope_val ⟨(itgt d).1, hit⟩ - hnF.slope_val j)
+          else 0
+        else 0
+      have hW_nn : ∀ m : ℕ, k_lo ≤ m → m < m1 → 0 ≤ W m := fun m hm1 hm2 => by
+        have hmD : m < D := by omega
+        have hmem : (⟨m, hmD⟩ : Fin D) ∈ fibJ.image dEmb := by rw [hinit_img]; simp [hm1, hm2]
+        obtain ⟨h, _, hh⟩ := Finset.mem_image.mp hmem
+        have hit : (itgt ⟨m, hmD⟩).1 < hnE.p := (hdEmb_iff _).mp ⟨h, hh⟩
+        dsimp only [W]; rw [dif_pos hmD, dif_pos hit]; exact hΦ_nn _
+      have hW_anti : ∀ m1' m2' : ℕ, k_lo ≤ m1' → m1' ≤ m2' → m2' < m1 → W m2' ≤ W m1' := fun m1' m2' hlo h12 hhi => by
+        have h1D : m1' < D := by omega
+        have h2D : m2' < D := by omega
+        have hd1 : jtgt ⟨m1', h1D⟩ = j := (hlayer_range _).mpr ⟨hlo, by dsimp only; omega⟩
+        have hd2 : jtgt ⟨m2', h2D⟩ = j := (hlayer_range _).mpr ⟨by dsimp only; omega, by dsimp only; omega⟩
+        have hit1 : (itgt ⟨m1', h1D⟩).1 < hnE.p := by
+          have hmem : (⟨m1', h1D⟩ : Fin D) ∈ fibJ.image dEmb := by rw [hinit_img]; simp [hlo, show m1' < m1 by omega]
+          obtain ⟨h, _, hh⟩ := Finset.mem_image.mp hmem; exact (hdEmb_iff _).mp ⟨h, hh⟩
+        have hit2 : (itgt ⟨m2', h2D⟩).1 < hnE.p := by
+          have hmem : (⟨m2', h2D⟩ : Fin D) ∈ fibJ.image dEmb := by rw [hinit_img]; simp [show k_lo ≤ m2' by omega, hhi]
+          obtain ⟨h, _, hh⟩ := Finset.mem_image.mp hmem; exact (hdEmb_iff _).mp ⟨h, hh⟩
+        have hi_le : itgt ⟨m1', h1D⟩ ≤ itgt ⟨m2', h2D⟩ := hitgt_mono _ _ (hd1.trans hd2.symm) h12
+        dsimp only [W]; rw [dif_pos h1D, dif_pos hit1, dif_pos h2D, dif_pos hit2]
+        refine hΦ_mono ?_
+        have hii : (⟨(itgt ⟨m1', h1D⟩).1, hit1⟩ : Fin hnE.p) ≤ ⟨(itgt ⟨m2', h2D⟩).1, hit2⟩ := hi_le
+        rcases eq_or_lt_of_le hii with heq | hlt
+        · rw [heq]
+        · linarith [hnE.slope_antitone _ _ hlt]
+      have hfib_rew : ∑ h ∈ fibJ, Φ (α_piv h - β_piv h) * (β_piv h - d_deg h) =
+          ∑ d ∈ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < m1), W d.1 * δF d := by
+        rw [← hinit_img, Finset.sum_image (fun _ _ _ _ h => dEmb.injective h)]
+        refine Finset.sum_congr rfl fun h hh => ?_
+        have hj : jtgt (dEmb h) = j := (Finset.mem_filter.mp hh).2
+        have hit : (itgt (dEmb h)).1 < hnE.p := (hdEmb_iff _).mp ⟨h, rfl⟩
+        have hieq : (⟨(itgt (dEmb h)).1, hit⟩ : Fin hnE.p) = isrc (cEmb h) := Fin.ext (hpiv_match h).2.2
+        dsimp only [W, α_piv, β_piv, δF, d_deg]
+        rw [dif_pos (dEmb h).2]
+        simp only [Fin.eta]
+        rw [dif_pos hit, hj, hieq]
+      rw [hfib_rew]
+      have hid : ∀ n : ℕ, k_lo + n + 1 ≤ D →
+          ∑ d ∈ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + n + 1), W d.1 * δF d =
+            W (k_lo + n) * (∑ d ∈ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + n + 1), δF d) +
+            ∑ t ∈ Finset.range n,
+              (W (k_lo + t) - W (k_lo + t + 1)) *
+                (∑ d ∈ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + t + 1), δF d) := by
+        intro n
+        induction n with
+        | zero =>
+          intro hn
+          have hfilt : Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + 0 + 1) = {⟨k_lo, by omega⟩} := by
+            ext d; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]; omega
+          rw [hfilt]; simp
+        | succ n' ih =>
+          intro hn
+          let d0 : Fin D := ⟨k_lo + n' + 1, by omega⟩
+          have hfilt : Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + (n' + 1) + 1) =
+              insert d0 (Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + n' + 1)) := by
+            ext d; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff, d0]; omega
+          have hnot : d0 ∉ Finset.univ.filter (fun d : Fin D => k_lo ≤ d.1 ∧ d.1 < k_lo + n' + 1) := by simp [d0]
+          rw [hfilt, Finset.sum_insert hnot, Finset.sum_insert hnot, ih (by omega), Finset.sum_range_succ]
+          have hidx : k_lo + (n' + 1) = k_lo + n' + 1 := by omega
+          rw [hidx]; simp only [d0]; ring
+      have hm1_eq : m1 = k_lo + (m1 - k_lo - 1) + 1 := by omega
+      rw [hm1_eq, hid (m1 - k_lo - 1) (by omega)]
+      refine add_nonneg (mul_nonneg (hW_nn (k_lo + (m1 - k_lo - 1)) (by omega) (by omega))
+        (hinit_ge0 (k_lo + (m1 - k_lo - 1) + 1) (by omega) (by omega))) ?_
+      refine Finset.sum_nonneg fun t ht => ?_
+      have ht_lt : t < m1 - k_lo - 1 := Finset.mem_range.mp ht
+      exact mul_nonneg (sub_nonneg.mpr (hW_anti (k_lo + t) (k_lo + t + 1) (by omega) (by omega) (by omega)))
+        (hinit_ge0 (k_lo + t + 1) (by omega) (by omega))
+  have hreidx : ∑ r : Fin rk, Φ (θ (σθ r)) * ((c_deg (σθ r) - d_deg (σθ r)) - θ (σθ r)) =
+      (∑ h : Fin rk, Φ (α_piv h - β_piv h) * (c_deg h - α_piv h)) +
+      (∑ h : Fin rk, Φ (α_piv h - β_piv h) * (β_piv h - d_deg h)) := by
+    rw [← Finset.sum_add_distrib]
+    refine Fintype.sum_equiv σθ _ _ fun r => ?_
+    dsimp only [θ, α_piv, β_piv]; ring
+  have hdiff : ∑ r : Fin rk, Φ (θ (σθ r)) * (c_deg (σθ r) - d_deg (σθ r)) -
+      ∑ r : Fin rk, Φ (θ (σθ r)) * θ (σθ r) =
+      ∑ r : Fin rk, Φ (θ (σθ r)) * ((c_deg (σθ r) - d_deg (σθ r)) - θ (σθ r)) := by
+    rw [← Finset.sum_sub_distrib]; refine Finset.sum_congr rfl fun r _ => by ring
+  linarith
+
 end GeneralizedBruhat
 
 /-! ## Section 2: Cumulative Strict-Fullness Bounds, 2D Summation by Parts, and `L_3 ≤ DB M` -/

@@ -219,11 +219,11 @@ Each main theorem is proved via a single self-contained route matching the Lean~
   \item \textbf{Determinantal pencils and Sidon-graded circulations (Sections~\ref{sec:proof2}--\ref{sec:thmC}):} Pairwise Newton-vertex inequalities (Theorem~\ref{thm:D}), integral weighted filtrations (in the spirit of Hirai--Ikeda \cite{HiraiIkeda22}), elementary combinatorial almost-full permutation lifts over number fields via good-prime reduction and finite-field counting, Sidon weights $w_i = 3^i$, finite label refinements terminating in a bipartite forest contradiction (compare Weist \cite{Weist13}), and a $3 \times 3$ block-partition circulation inequality yielding the exact singular minimum $\frac{3}{2}\log 2$ (Theorem~\ref{thm:C}).
 \end{itemize}
 
-Section~\ref{sec:examples} establishes Proposition~\ref{prop:badprime}, exhibits the sharp witnesses for Theorems~\ref{thm:A} and~\ref{thm:C}, and records why unnormalized vertex bounds fail for generic matrix variables. Section~\ref{sec:lean} documents the complete Lean~4 formalization of all theorems in this paper (zero \texttt{sorry}, standard axioms only), and Section~\ref{sec:further} highlights the central open problem on the exact strictly-full minimum in dimension $D \ge 4$.
+Section~\ref{sec:examples} establishes Proposition~\ref{prop:badprime}, exhibits the sharp witnesses for Theorems~\ref{thm:A} and~\ref{thm:C}, and records why unnormalized vertex bounds fail for generic matrix variables. Section~\ref{sec:lean} documents the complete Lean~4 formalization of all theorems in this paper (zero \texttt{sorry}, standard axioms only), and Section~\ref{sec:further} highlights the remaining open problem on the exact strictly-full constant and simplex conjecture in dimension $D \ge 5$.
 
 To keep the main results sharply focused and completely machine-verified, two sets of refinements are developed in dedicated self-contained companion papers:
 \begin{itemize}
-  \item \cite{CompanionMinima} refines Theorem~\ref{thm:B} (establishing the exact minimal-rank-sum minimum $g(D)$ for all $D \ge 2$, the uniform two-filtration bound $DB(M) \ge L_3 > \log 2$ for $D \ge 3$, and the exact unconditional $D = 3$ minimum $g(3) = \frac{1}{2}\log\frac{27}{4}$), extends Theorem~\ref{thm:D} to all-vertices sum-of-squares bounds and an exact $3 \times 3$ obstruction, and computes further exact balanced families (also formalized in Lean~4).
+  \item \cite{CompanionMinima} refines Theorem~\ref{thm:B}---proving the exact nuclear minimum $DB_*(M) \ge \log(D+1)$ and unconditional logarithmic growth $\frac{1}{2}\log(D+1) \le \mu_{\mathrm{sf}}(D) \le g(D)$ (so $\mu_{\mathrm{sf}}(D) = \Theta(\log D)$), exact minima for minimal rank sum $R = D + 1$, uniform rank $r_i \equiv k$, excess rank two $R = D + 2$, and dimensions $D = 3, 4$ ($\mu_{\mathrm{sf}}(3) = g(3)$, $\mu_{\mathrm{sf}}(4) = g(4)$), and the uniform two-filtration bound $L_3 > \log 2$---extends Theorem~\ref{thm:D} to all-vertices sum-of-squares bounds and an exact $3 \times 3$ obstruction, and computes further exact balanced families (with the asymptotic growth, nuclear minimum, uniform-rank lower bound, $R = D + 1$, $L_3$, $D = 3$, all-vertices bounds, and balanced families formalized in Lean~4).
   \item \cite{CompanionFreeLift} studies the archimedean free-lift Fuglede--Kadison deficit $\Delta_{\mathrm{free}}(B)$ in $L(\FF_m)$ for balanced identically singular pencils, establishing a universal gap $(1 - \log 2)\frac{D}{D - 1}$ and the sharp $3\log 2$ bound for odd-dimensional skew-symmetric tuples and all $3 \times 3$ balanced full singular tuples.
 \end{itemize}
 
@@ -1258,7 +1258,7 @@ Then $B_1^* B_1 + B_2^* B_2 = B_1 B_1^* + B_2 B_2^* = I_D$, $q_\infty = 1$, $q_{
 Every main theorem, arithmetic invariance statement, and sharp witness in this paper is formally verified in Lean~4 (v4.36.0) with Mathlib (v4.36.0) as part of the \texttt{SharpOperatorGap} library.
 
 \subsection{Architecture and verification status}
-The core modules covering this paper comprise 11 files in \texttt{lean/SharpOperatorGap/} (Modules~1--9, \texttt{TheoremD.lean}, and \texttt{TheoremC.lean}; the shared repository totals 14 modules, 54{,}486 lines, and 482 public \texttt{theorem}/\texttt{lemma} declarations including the companion paper \cite{CompanionMinima} and finite-dimensional cores of \cite{CompanionFreeLift}). Building \texttt{lake build SharpOperatorGap} succeeds with zero errors and zero \texttt{sorry}. Running \texttt{lake env lean VerifyAxioms.lean} checks all 76 exported flagship theorems, and a kernel-exhaustive axiom audit via \texttt{Lean.collectAxioms} across the entire compiled environment confirms zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, and zero \texttt{native\_decide} (no \texttt{Lean.ofReduceBool}), with every theorem depending \emph{exclusively} on subsets of Lean's three standard foundational axioms:
+The core modules covering this paper comprise 11 files in \texttt{lean/SharpOperatorGap/} (Modules~1--9, \texttt{TheoremD.lean}, and \texttt{TheoremC.lean}; the shared repository totals 16 modules, 64{,}531 lines, and 586 public \texttt{theorem}/\texttt{lemma} declarations including the companion paper \cite{CompanionMinima} and finite-dimensional cores of \cite{CompanionFreeLift}). Building \texttt{lake build SharpOperatorGap} succeeds with zero errors and zero \texttt{sorry}. Running \texttt{lake env lean VerifyAxioms.lean} checks all 86 exported flagship theorems, and a kernel-exhaustive axiom audit via \texttt{Lean.collectAxioms} across all 3{,}713 compiled \texttt{thmInfo} entries in \texttt{SharpOperatorGap} confirms zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, and zero \texttt{native\_decide} (no \texttt{Lean.ofReduceBool}), with every theorem depending \emph{exclusively} on subsets of Lean's three standard foundational axioms:
 \[
   \texttt{[propext, Classical.choice, Quot.sound]}.
 \]
@@ -1302,24 +1302,29 @@ Theorem~\ref{thm:hn-master} \& HN trichotomy & \texttt{SlopeProof.lean} (1{,}545
 Every numbered theorem, corollary, and proposition in this paper---Theorems~\ref{thm:A}, \ref{thm:B}, \ref{thm:C}, \ref{thm:D}, and~\ref{thm:pos-summable}, Corollary~\ref{cor:mai-speicher}, and Propositions~\ref{prop:descent}, \ref{prop:base-change}, \ref{prop:badprime} (for integer input after clearing denominators), \ref{prop:sharp-witness-A}, and~\ref{prop:skew3}---is kernel-verified in Lean~4. Only two minor auxiliary remarks remain paper-only: the explicit packaging of the padded $D \ge 4$ sharpness witness in Theorem~\ref{thm:C} (an immediate direct-sum combination of the Lean-verified \texttt{skew3\_DB\_eq} and \texttt{DB\_directSum\_eq}) and the $2 \times 2$ generic matrix-variable example in Section~\ref{sec:examples}.
 
 % ==============================================================================
-\section{Open Problem: Strictly-Full Minima in Arbitrary Dimension}\label{sec:further}
+\section{Open Problem: Strictly-Full Minima in High Dimension}\label{sec:further}
 
-While Theorem~\ref{thm:A} settles the sharp unconditional gap for all full tuples ($DB(M) \ge \frac{1}{2}\log 2$) and Theorem~\ref{thm:C} settles the sharp minimum for identically singular pencils ($DB(M) \ge \frac{3}{2}\log 2$), the exact behavior of the strictly-full minimum
+While Theorem~\ref{thm:A} settles the sharp unconditional gap for all full tuples ($DB(M) \ge \frac{1}{2}\log 2$) and Theorem~\ref{thm:C} settles the sharp minimum for identically singular pencils ($DB(M) \ge \frac{3}{2}\log 2$), the exact value of the strictly-full minimum
 \[
   \mu_{\mathrm{sf}}(D) \;:=\; \inf\bigl\{ DB_K(M) \;:\; K \text{ a number field},\; M \in \Mat_D(K)^m \text{ strictly full} \bigr\}
 \]
-remains open for $D \ge 4$. Theorem~\ref{thm:B} proves $\mu_{\mathrm{sf}}(2) = \log 2$ and $\mu_{\mathrm{sf}}(D) \ge \frac{D}{2}\log(1 + 1/D)$; in the companion paper \cite{CompanionMinima} we determine $\mu_{\mathrm{sf}}(3) = g(3) = \frac{1}{2}\log\frac{27}{4}$, prove that the simplex witness $M_{\mathrm{simp}}^{(D)} = (E_{11}, \dots, E_{DD}, J_D)$ achieves the exact minimum $g(D) = \log(D+1) - \frac{D}{2}\log(1 + 1/D) \sim \log D$ among all strictly full tuples of minimal rank sum $R = D + 1$, and establish the uniform two-filtration bound $\mu_{\mathrm{sf}}(D) \ge L_3 = \frac{1}{2}\log\frac{71 + 17\sqrt{17}}{32} > \log 2$ for all $D \ge 3$.
+is now determined asymptotically across all $D \ge 2$ and exactly through $D = 4$. Theorem~\ref{thm:B} proves $\mu_{\mathrm{sf}}(2) = \log 2$ and $\mu_{\mathrm{sf}}(D) \ge \frac{D}{2}\log(1 + 1/D)$; in the companion paper \cite{CompanionMinima}, we establish unconditionally (in Lean~4) that
+\[
+  \frac{1}{2}\log(D + 1) \;\le\; \mu_{\mathrm{sf}}(D) \;\le\; g(D) \;:=\; \log(D + 1) - \frac{D}{2}\log\!\left(1 + \frac{1}{D}\right),
+  \qquad \mu_{\mathrm{sf}}(D) \;=\; \Theta(\log D),
+\]
+prove that $DB_K(M) \ge g(D)$ for all strictly full tuples of rank sum $R \in \{D + 1, D + 2\}$ in every $D \ge 2$ (attained at $R = D + 1$ by the simplex witness $M_{\mathrm{simp}}^{(D)} = (E_{11}, \dots, E_{DD}, J_D)$), and determine the exact low-dimensional minima $\mu_{\mathrm{sf}}(3) = g(3) = \frac{1}{2}\log\frac{27}{4}$ (Lean-verified) and $\mu_{\mathrm{sf}}(4) = g(4) = \log\frac{16}{5}$ (paper-proved with an exact rational interval certificate).
 
-Two fundamental questions remain for $D \ge 4$:
+Two refined questions remain open for $D \ge 5$:
 \begin{enumerate}[label=\textup{(\arabic*)}]
-  \item Does $\mu_{\mathrm{sf}}(D)$ diverge as $D \to \infty$ (for instance, at rate $\Theta(\log D)$), or does there exist a sequence of higher-rank-sum strictly full tuples with uniformly bounded $DB(M) = O(1)$?
-  \item In each fixed dimension $D \ge 4$, is $\mu_{\mathrm{sf}}(D)$ attained at $R = D + 1$ (so $\mu_{\mathrm{sf}}(D) = g(D)$), or can tuples of rank sum $R \ge D + 2$ beat $g(D)$?
+  \item What is the exact leading logarithmic constant $\lim_{D \to \infty} \mu_{\mathrm{sf}}(D) / \log D \in [\frac{1}{2}, 1]$?
+  \item In each fixed dimension $D \ge 5$, does $\mu_{\mathrm{sf}}(D) = g(D)$ hold unconditionally, or can strictly full tuples of excess rank $k = R - D \ge 3$ beat the simplex witness $M_{\mathrm{simp}}^{(D)}$?
 \end{enumerate}
 
 \begin{thebibliography}{99}
 
 \bibitem{CompanionMinima}
-ATG Research Notes, \emph{Exact strictly-full adelic operator-capacity minima and all-vertices Newton-polytope inequalities}, companion manuscript (\texttt{strictly-full-minima-and-newton-polytopes.tex}), 2026.
+ATG Research Notes, \emph{Exact strictly-full adelic operator-capacity minima, logarithmic growth, and all-vertices Newton-polytope inequalities}, companion manuscript (\texttt{strictly-full-minima-and-newton-polytopes.tex}), 2026.
 
 \bibitem{CompanionFreeLift}
 ATG Research Notes, \emph{Free-lift Fuglede--Kadison deficits for balanced singular pencils}, companion manuscript (\texttt{free-lift-deficits-singular-pencils.tex}), 2026.

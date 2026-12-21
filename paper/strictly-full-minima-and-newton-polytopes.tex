@@ -39,7 +39,7 @@
 \newcommand{\Gal}{\operatorname{Gal}}
 \newcommand{\condF}{\mathrm{(F)}}
 
-\title[Strictly-Full Minima and All-Vertices Newton-Polytope Inequalities]{Exact Strictly-Full Adelic Operator-Capacity Minima and All-Vertices Newton-Polytope Inequalities}
+\title[Strictly-Full Minima, Logarithmic Growth, and Newton Polytopes]{Exact Strictly-Full Adelic Operator-Capacity Minima, Logarithmic Growth, and All-Vertices Newton-Polytope Inequalities}
 
 \author{ATG Research Notes}
 \date{\today}
@@ -47,13 +47,19 @@
 \begin{document}
 
 \begin{abstract}
-Building on the global adelic operator-capacity framework and sharp gap $DB(M) \ge \frac{1}{2}\log 2$ established in \cite{Paper1}, this companion paper proves three structural refinements:
+Building on the global adelic operator-capacity framework and sharp gap $DB(M) \ge \frac{1}{2}\log 2$ established in \cite{Paper1}, this companion paper investigates the strictly-full minimum $\mu_{\mathrm{sf}}(D) := \inf\{DB_K(M) : K \text{ a number field},\; M \in \Mat_D(K)^m \text{ strictly full over } K\}$ and all-vertices determinantal Newton-polytope inequalities, establishing five main results:
 \begin{enumerate}[label=\textup{(\roman*)}]
-  \item \emph{Exact strictly-full minima:} For every dimension $D \ge 2$ and every number field $K$, the simplex witness $M_{\mathrm{simp}}^{(D)} = (E_{11}, \dots, E_{DD}, J_D)$ achieves the exact strictly-full minimum $g(D) := \log(D+1) - \frac{D}{2}\log(1 + 1/D)$ among all strictly full tuples of minimal rank sum $\sum_i \rk M_i = D + 1$. In dimension $D = 3$, $g(3) = \frac{1}{2}\log\frac{27}{4}$ is the exact unconditional minimum over \emph{all} strictly full tuples over every number field $K$.
-  \item \emph{Uniform two-filtration lower bound:} Using generalized Bruhat bases, Ky Fan singular-value minor inequalities, and simultaneous Harder--Narasimhan filtrations on source and target metrics, every strictly full tuple in dimension $D \ge 3$ satisfies $DB(M) \ge L_3 := \frac{1}{2}\log\frac{71 + 17\sqrt{17}}{32} > \log 2$, uniformly separating all $D \ge 3$ strictly full tuples above the exact $D = 2$ minimum $\log 2$.
+  \item \emph{Exact nuclear minimum and unconditional logarithmic growth:} For every number field $K$, dimension $D \ge 2$, and strictly full tuple $M \in \Mat_D(K)^m$ with rank sum $R = D + k$, the adelic nuclear capacity height satisfies the exact bound $DB_*(M) \ge \log(D+1)$ (attained by the simplex witness $M_{\mathrm{simp}}^{(D)} = (E_{11}, \dots, E_{DD}, J_D)$), and the global Frobenius height satisfies
+  \[
+    DB_K(M) \;\ge\; \max\!\left\{\frac{1}{2}\log(D+1),\; \frac{1}{2}\log(k+1),\; \log(D+1) - \frac{D}{2}\log\!\left(1 + \frac{k}{D}\right)\right\}.
+  \]
+  Consequently $\frac{1}{2}\log(D+1) \le \mu_{\mathrm{sf}}(D) \le g(D) := \log(D+1) - \frac{D}{2}\log(1 + 1/D)$, so $\mu_{\mathrm{sf}}(D) = \Theta(\log D)$ unconditionally. When every nonzero slice has rank $k$ (so $D = k(m_{\mathrm{nz}} - 1)$), $DB_K(M) \ge k\,g(m_{\mathrm{nz}} - 1)$, sharp over $\QQ$ for $m_{\mathrm{nz}} \ge 3$ and over cyclotomic fields for $m_{\mathrm{nz}} = 2$.
+  \item \emph{Minimal rank sum and excess rank two:} $M_{\mathrm{simp}}^{(D)}$ achieves the exact minimum $g(D)$ for $R = D + 1$ in all $D \ge 2$. For excess rank two ($R = D + 2$), every strictly full tuple of arbitrary slice ranks satisfies $DB_K(M) \ge g(D)$, while among strictly full rank-one tuples the exact minimum is $W_{D-1} > g(D)$ ($D \ge 3$), attained over $\QQ$ by the star tuple $M_{\mathrm{star}}^{(D)}$ with asymptotic gap $W_{D-1} - g(D) = \frac{3}{2}D^{-2/3} - 2D^{-1} + O(D^{-4/3})$.
+  \item \emph{Exact unconditional minima in dimensions $D = 2, 3, 4$:} Over every number field $K$, $\mu_{\mathrm{sf}}(2) = g(2) = \log 2$, $\mu_{\mathrm{sf}}(3) = g(3) = \frac{1}{2}\log\frac{27}{4}$, and $\mu_{\mathrm{sf}}(4) = g(4) = \log\frac{16}{5}$, attained by $M_{\mathrm{simp}}^{(D)}$.
+  \item \emph{Uniform two-filtration lower bound:} Using generalized Bruhat bases, Ky Fan singular-value minor inequalities, and simultaneous Harder--Narasimhan filtrations on source and target metrics, every strictly full tuple in dimension $D \ge 3$ satisfies $DB(M) \ge L_3 := \frac{1}{2}\log\frac{71 + 17\sqrt{17}}{32} > \log 2$.
   \item \emph{All-vertices Newton-polytope inequalities and obstruction:} For any complex tuple $B \in \Mat_d(\CC)^m$ with $P(z) = \det(\sum_i z_i B_i) = \sum_\alpha c_\alpha z^\alpha$, $Q_B(z) = \det(\sum_i z_i B_i^* B_i) = \sum_\alpha q_\alpha z^\alpha$, and $H = \frac{1}{d}\sum_i \|B_i\|_F^2$, every vertex $\alpha \in \Verts(\Newt(P))$ using at most two slices partially satisfies $|c_\alpha|^2 \le q_\alpha$. The aggregated bound $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ holds unconditionally for $d \le 2$ (all $m$), $d = 3$ with $m \le 3$, $d = 3$ squarefree pencils (all $m$), and generic prescribed ranks, while an explicit $3 \times 3$ example has $|c_{111}|^2 = 4 > 2 = q_{111}$ ($H^3 = 8$).
 \end{enumerate}
-We also establish exact global heights for three infinite balanced families (odd skew cycles, the golden-ratio single-monomial triple, and loop-augmented odd skew cycles). All main theorems in this paper are machine-verified in Lean~4 within the \texttt{SharpOperatorGap} library without \texttt{sorry} or custom axioms.
+We also establish exact global heights for three infinite balanced families (odd skew cycles, the golden-ratio single-monomial triple, and loop-augmented odd skew cycles). The nuclear minimum, logarithmic growth $\frac{1}{2}\log(D+1)$, uniform-rank lower bound, $R = D + 1$ minimum, $L_3$ bound, exact $D = 3$ minimum, all-vertices bounds, and balanced families are kernel-verified in Lean~4 within \texttt{SharpOperatorGap} without \texttt{sorry} or custom axioms; the mixed-rank $R = D + 2$ bound and the exact $D = 4$ minimum $\mu_{\mathrm{sf}}(4) = g(4)$ are proved analytically together with an exact rational interval certificate (\texttt{scripts/verify\_dim4\_bounds.py}).
 \end{abstract}
 
 \maketitle
@@ -66,27 +72,83 @@ Let $K$ be a number field with places $M_K = M_K^\infty \sqcup M_K^{\mathrm{fin}
 \end{equation}
 For a full matrix tuple $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$, recall from \cite{Paper1} the local operator capacities $q_v(M)$ ($v \mid \infty$) and $q_w(M)$ ($w < \infty$) and the global adelic operator-capacity height
 \[
-  DB(M) \;=\; D\left(\sum_{v \in M_K^\infty} n_v \log q_v(M) + \sum_{w \in M_K^{\mathrm{fin}}} n_w \log q_w(M)\right).
+  DB(M) \;=\; DB_K(M) \;=\; D\left(\sum_{v \in M_K^\infty} n_v \log q_v(M) + \sum_{w \in M_K^{\mathrm{fin}}} n_w \log q_w(M)\right).
 \]
-A tuple $M \in \Mat_D(K)^m$ is \emph{strictly full} if $\dim_K \sum_{i=1}^m M_i(U) > \dim_K U$ for every proper nonzero subspace $0 \subsetneq U \subsetneq K^D$. In \cite{Paper1}, the one-filtration Harder--Narasimhan slope method yields the universal strictly-full gap $DB(M) \ge \frac{D}{2}\log(1 + 1/D)$ for all $D \ge 2$ and the exact $D = 2$ minimum $\log 2$.
+A tuple $M \in \Mat_D(K)^m$ is \emph{strictly full} if $\dim_K \sum_{i=1}^m M_i(U) > \dim_K U$ for every proper nonzero subspace $0 \subsetneq U \subsetneq K^D$. Define the unconditional \emph{strictly-full minimum} in dimension $D \ge 2$ by
+\[
+  \mu_{\mathrm{sf}}(D) \;:=\; \inf\bigl\{ DB_K(M) \;:\; K \text{ a number field},\; M \in \Mat_D(K)^m \text{ strictly full over } K \bigr\}.
+\]
+In \cite{Paper1}, the one-filtration Harder--Narasimhan slope method yields $\mu_{\mathrm{sf}}(D) \ge \frac{D}{2}\log(1 + 1/D)$ for all $D \ge 2$ and $\mu_{\mathrm{sf}}(2) = \log 2$.
 
 For every $D \ge 2$, define the \emph{simplex constant}
 \begin{equation}\label{eq:gD-def}
-  g(D) \;:=\; \log(D + 1) - \frac{D}{2}\log\!\left(1 + \frac{1}{D}\right),
+  g(D) \;:=\; \log(D + 1) - \frac{D}{2}\log\!\left(1 + \frac{1}{D}\right) \;=\; \log(D + 1) - \frac{1}{2} + O\!\left(\frac{1}{D}\right),
 \end{equation}
-so that $g(2) = \log 2 \approx 0.693147$ and $g(3) = \frac{1}{2}\log\frac{27}{4} \approx 0.954771$, and define the \emph{simplex witness} $M_{\mathrm{simp}}^{(D)} := (E_{11}, \dots, E_{DD}, J_D) \in \Mat_D(\ZZ)^{D+1}$, where $J_D = \mathbf{1}\mathbf{1}^T$.
+so that $g(2) = \log 2 \approx 0.693147$, $g(3) = \frac{1}{2}\log\frac{27}{4} \approx 0.954771$, and $g(4) = \log\frac{16}{5} \approx 1.163151$, and define the \emph{simplex witness} $M_{\mathrm{simp}}^{(D)} := (E_{11}, \dots, E_{DD}, J_D) \in \Mat_D(\ZZ)^{D+1}$, where $J_D = \mathbf{1}\mathbf{1}^T$.
 
-\begin{theorem}[Minimal rank sum $R = D+1$ and exact strictly-full minima in $D = 2, 3$]\label{thm:strict-exact}
-Let $K$ be a number field.
+Our first main theorem settles the asymptotic growth rate of $\mu_{\mathrm{sf}}(D)$ unconditionally across all dimensions and number fields via nuclear Gale duality and a log-Tikhonov regularized entropy bridge, and determines the exact minimum for uniform-rank tuples.
+
+\begin{theorem}[Exact nuclear minimum, sharp logarithmic growth, and uniform-rank exact minimum]\label{thm:asymptotics}
+Let $K$ be a number field, $D \ge 2$, and $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ a strictly full tuple with rank sum $R := \sum_{i=1}^m \rk(M_i)$ and excess rank $k := R - D \ge 1$.
 \begin{enumerate}[label=\textup{(\arabic*)}]
-  \item \textup{(Minimal rank sum $R = D + 1$)} For every $D \ge 2$, the simplex witness $M_{\mathrm{simp}}^{(D)}$ is strictly full over $K$, has rank sum $D + 1$, and satisfies $DB(M_{\mathrm{simp}}^{(D)}) = g(D)$. Conversely, every strictly full tuple $M \in \Mat_D(K)^m$ with $\sum_{i=1}^m \rk(M_i) = D + 1$ satisfies $DB(M) \ge g(D)$.
-  \item \textup{(Exact unconditional minima in $D = 2$ and $D = 3$)} Every strictly full tuple $M \in \Mat_2(K)^m$ satisfies $DB(M) \ge g(2) = \log 2$ \textup{(}\cite{Paper1}\textup{)}, and every strictly full tuple $M \in \Mat_3(K)^m$ satisfies
+  \item \textup{(Exact nuclear minimum)} For every finitely contractive adelic pair $P$ on $K^D$ normalized at every infinite place $v \in M_K^\infty$ by the nuclear-norm bound $\sum_{i=1}^m \|A_{i,v}\|_* \le D$, we have
   \[
-    DB(M) \;\ge\; g(3) \;=\; \frac{1}{2}\log\!\left(\frac{27}{4}\right).
+    \deg_F(K^D) - \deg_E(K^D) \;\ge\; \log(D + 1),
   \]
-  Both bounds are attained over every number field $K$ by $M_{\mathrm{simp}}^{(2)}$ and $M_{\mathrm{simp}}^{(3)}$, respectively.
+  and equality is attained by $M_{\mathrm{simp}}^{(D)}$ over every number field $K$.
+  \item \textup{(Unified asymptotic Frobenius bounds)} Unconditionally,
+  \begin{equation}\label{eq:unified-asymp}
+    DB_K(M) \;\ge\; \max\!\left\{\frac{1}{2}\log(D + 1),\; \frac{1}{2}\log(k + 1),\; \log(D + 1) - \frac{D}{2}\log\!\left(1 + \frac{k}{D}\right)\right\}.
+  \end{equation}
+  In particular, for every $D \ge 2$,
+  \[
+    \frac{1}{2}\log(D + 1) \;\le\; \mu_{\mathrm{sf}}(D) \;\le\; g(D),
+    \qquad\text{so}\qquad
+    \mu_{\mathrm{sf}}(D) \;=\; \Theta(\log D).
+  \]
+  \item \textup{(Uniform-rank exact minimum)} Suppose every nonzero slice of $M$ has rank equal to the excess $k$ \textup{(}so $D = k(m_{\mathrm{nz}} - 1)$ where $m_{\mathrm{nz}} \ge 2$ is the number of nonzero slices\textup{)}. Then
+  \[
+    DB_K(M) \;\ge\; k\, g(m_{\mathrm{nz}} - 1)
+    \;=\; k\!\left(\log m_{\mathrm{nz}} - \frac{m_{\mathrm{nz}} - 1}{2}\log\!\left(1 + \frac{1}{m_{\mathrm{nz}} - 1}\right)\right).
+  \]
+  This lower bound is sharp over $\QQ$ for every $m_{\mathrm{nz}} \ge 3$ and $k \ge 1$, and sharp over a cyclotomic number field $K = \QQ(\zeta_{k^2}^k)$ for $m_{\mathrm{nz}} = 2$ and every $k \ge 1$. By contrast, for $m_{\mathrm{nz}} = 2$ and odd $k > 1$, no strictly full tuple over $\QQ$ attains equality.
 \end{enumerate}
 \end{theorem}
+
+Our second main theorem determines exact minima for minimal rank sum $R = D + 1$, excess rank two $R = D + 2$ (both mixed rank and rank one), and all strictly full tuples in dimensions $D = 2, 3, 4$.
+
+\begin{theorem}[Exact minima for $R = D + 1$, $R = D + 2$, and dimensions $D = 2, 3, 4$]\label{thm:strict-exact}
+Let $K$ be a number field and $D \ge 2$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Minimal rank sum $R = D + 1$)} The simplex witness $M_{\mathrm{simp}}^{(D)}$ is strictly full over $K$, has rank sum $D + 1$, and satisfies $DB(M_{\mathrm{simp}}^{(D)}) = g(D)$. Conversely, every strictly full tuple $M \in \Mat_D(K)^m$ with $\sum_{i=1}^m \rk(M_i) = D + 1$ satisfies $DB(M) \ge g(D)$.
+  \item \textup{(Excess rank two $R = D + 2$)}
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item \textup{(Mixed-rank simplex bound)} Every strictly full tuple $M \in \Mat_D(K)^m$ with $\sum_{i=1}^m \rk(M_i) = D + 2$ \textup{(}and arbitrary slice ranks $\rk M_i \in \{1, 2\}$\textup{)} satisfies $DB_K(M) \ge g(D)$.
+    \item \textup{(Exact rank-one minimum)} Put $n := D - 1$ and $F(z) := -z\log z + \frac{1}{2}(1 - z)\log(1 - z)$. Every strictly full rank-one tuple $M \in \Mat_D(K)^m$ with $D + 2$ nonzero slices satisfies
+    \[
+      DB_K(M) \;\ge\; W_n \;:=\; \max_{0 < x < 1}\!\left[n F\!\left(\frac{x}{n}\right) - \frac{3}{2}(1 - x)\log(1 - x)\right],
+    \]
+    where the unique maximizer $x \in (0, 1)$ satisfies $n^2(1 - x)^3 = x^2(1 - x/n)$. Equality is attained over $\QQ$ by the star tuple
+    \[
+      M_{\mathrm{star}}^{(D)} \;:=\; \bigl(E_{11}, \dots, E_{DD},\; e_1 u^T,\; u e_1^T\bigr),
+      \qquad
+      u := (0, 1, \dots, 1)^T \in \QQ^D
+    \]
+    \textup{(}and also by merged rank-$2$ variants\textup{)}. Moreover, $W_1 = \log 2 = g(2)$, $W_{D-1} > g(D)$ strictly for all $D \ge 3$, and $W_{D-1} - g(D) = \frac{3}{2} D^{-2/3} - 2 D^{-1} + O(D^{-4/3})$ as $D \to \infty$.
+  \end{enumerate}
+  \item \textup{(Exact unconditional minima in $D = 2, 3, 4$)} Over every number field $K$,
+  \[
+    \mu_{\mathrm{sf}}(2) \;=\; g(2) \;=\; \log 2,
+    \qquad
+    \mu_{\mathrm{sf}}(3) \;=\; g(3) \;=\; \frac{1}{2}\log\!\left(\frac{27}{4}\right),
+    \qquad
+    \mu_{\mathrm{sf}}(4) \;=\; g(4) \;=\; \log\!\left(\frac{16}{5}\right),
+  \]
+  each attained over every number field $K$ by the simplex witness $M_{\mathrm{simp}}^{(D)}$.
+\end{enumerate}
+\end{theorem}
+
+At $D = 3$, the uniform lower bound $\frac{1}{2}\log(D+1) = \log 2$ from Theorem~\ref{thm:asymptotics}(2) coincides with $\mu_{\mathrm{sf}}(2)$. Our two-filtration Bruhat machinery uniformly separates all $D \ge 3$ strictly full tuples strictly above $\log 2$ and forms the foundation for the exact $D = 3$ and $D = 4$ proofs:
 
 \begin{theorem}[Uniform two-filtration bound for $D \ge 3$]\label{thm:two-filt}
 Let $K$ be a number field, $D \ge 3$, and $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ a strictly full tuple. Then
@@ -119,9 +181,9 @@ Let $d \ge 1$, $B = (B_1, \dots, B_m) \in \Mat_d(\CC)^m$, $P(z) = \det(\sum_{i=1
 \end{enumerate}
 \end{theorem}
 
-\section{Exact Strictly-Full Minima and the Two-Filtration Bound}\label{sec:strictly-full}
+\section{Minimal Rank Sum, Two-Filtration Bound, and Exact \texorpdfstring{$D = 3$}{D = 3} Minimum}\label{sec:strictly-full}
 
-In this section we prove Theorem~\ref{thm:strict-exact} (minimal rank sum $R = D + 1$ in all dimensions $D \ge 2$, and the exact unconditional minimum $g(3) = \frac{1}{2}\log\frac{27}{4}$ in dimension $D = 3$) and Theorem~\ref{thm:two-filt} (the uniform bound $DB(M) \ge L_3 > \log 2$ for all $D \ge 3$).
+In this section we prove Theorem~\ref{thm:strict-exact}(1) (minimal rank sum $R = D + 1$ in all dimensions $D \ge 2$), Theorem~\ref{thm:two-filt} (the uniform bound $DB(M) \ge L_3 > \log 2$ for all $D \ge 3$), and the $D = 3$ part of Theorem~\ref{thm:strict-exact}(3) (the exact unconditional minimum $g(3) = \frac{1}{2}\log\frac{27}{4}$).
 
 \subsection{Minimal rank sum \texorpdfstring{$R = D + 1$}{R = D + 1} and the simplex witness}
 
@@ -174,7 +236,7 @@ Finally, for $M = M_{\mathrm{simp}}^{(D)}$, integrality gives $q_w(M) \le 1$ at 
 so $DB(M_{\mathrm{simp}}^{(D)}) \le g(D)$ and hence $DB(M_{\mathrm{simp}}^{(D)}) = g(D)$.
 \end{proof}
 
-\subsection{Generalized Bruhat bases and the uniform \texorpdfstring{$D \ge 3$}{D >= 3} bound \texorpdfstring{$L_3$}{L3}}
+\subsection{Generalized Bruhat bases and the uniform \texorpdfstring{$D \ge 3$}{D >= 3} bound \texorpdfstring{$L_3$}{L3}}\label{subsec:two-filt}
 To move strictly past $\log 2$ uniformly for all $D \ge 3$, we compare the Harder--Narasimhan filtrations of \emph{both} the source metric $E$ and target metric $F$ simultaneously. Given a single slice $A \in \Mat_D(K)$ and two complete/partial flags $E_\bullet, F_\bullet$ on $K^D$, we align $A$ simultaneously with both flags using generalized Bruhat bases.
 
 \begin{lemma}[Ky Fan minor bound and generalized Bruhat decomposition]\label{lem:bruhat-kyfan}
@@ -307,7 +369,7 @@ Hence every strictly full $3 \times 3$ tuple with $R \ge 6$ satisfies $DB(M) \ge
 Let $M = (M_1, \dots, M_m) \in \Mat_3(K)^m$ be strictly full over a number field $K$, with rank sum $R = \sum_{i=1}^m \rk(M_i)$. By \cite[Lemma~2.2(3)]{Paper1}, $R \ge 3 + \max_i \rk(M_i) \ge 4$.
 \begin{itemize}
   \item If $R = 4$, Theorem~\ref{thm:strict-exact}(1) gives $DB(M) \ge g(3) = \frac{1}{2}\log\frac{27}{4}$ (sharp at $M_{\mathrm{simp}}^{(3)}$).
-  \item If $R \ge 6$, the refinement of Section~4.2 gives $DB(M) \ge g(3)$.
+  \item If $R \ge 6$, the refinement of Section~\ref{subsec:two-filt} gives $DB(M) \ge g(3)$.
 \end{itemize}
 It remains to treat $R = 5$. Since $\max_i \rk(M_i) \le R - 3 = 2$, after dropping zero slices and reordering, there are exactly three possible rank patterns: $(2, 2, 1)$, $(2, 1, 1, 1)$, and $(1, 1, 1, 1, 1)$. Remarkably, all three patterns strictly exceed $g(3) = \frac{1}{2}\log\frac{27}{4}$ ($6.75 < 7 < 3\sqrt{6} \approx 7.34847$)! We prove each pattern via the following product-formula template: if there exist $C > 0$, nonzero scalars $c_1, \dots, c_r \in K^\times$, and real exponents $w_1, \dots, w_r$ such that $q_v(M)^6 \ge C \prod_{t=1}^r |c_t|_v^{w_t}$ for all $v \mid \infty$ and $q_w(M)^6 \ge \prod_{t=1}^r |c_t|_w^{w_t}$ for all $w < \infty$, then multiplying logarithms by $n_v$ and summing via \eqref{eq:product-formula} gives $2 DB(M) = \sum_v n_v \log(q_v(M)^6) \ge \log C$, i.e., $DB(M) \ge \frac{1}{2}\log C$.
 
@@ -478,8 +540,447 @@ Thus in all cases there exist separating $2$-subsets $A$ for $g^U$ and $B$ for $
 Substituting into \eqref{eq:rank1-entropy} gives $DB(M) \ge \frac{1}{2}\log(3\sqrt{6})$.
 \end{proof}
 
-\begin{proof}[Completion of Theorem~\ref{thm:strict-exact}(2) for $D = 3$]
-Combining Theorem~\ref{thm:strict-exact}(1) ($R = 4$), the $R \ge 6$ refinement of Section~4.2, and Propositions~\ref{prop:dim3-221}--\ref{prop:dim3-11111} ($R = 5$, patterns $(2,2,1)$, $(2,1,1,1)$, and $(1,1,1,1,1)$, all giving $DB(M) \ge \frac{1}{2}\log 7 > \frac{1}{2}\log\frac{27}{4} = g(3)$) establishes $DB(M) \ge g(3)$ for every strictly full $3 \times 3$ tuple over every number field $K$, with equality attained by $M_{\mathrm{simp}}^{(3)}$.
+\begin{proof}[Completion of Theorem~\ref{thm:strict-exact}(3) for $D = 3$]
+Combining Theorem~\ref{thm:strict-exact}(1) ($R = 4$), the $R \ge 6$ refinement of Section~\ref{subsec:two-filt}, and Propositions~\ref{prop:dim3-221}--\ref{prop:dim3-11111} ($R = 5$, patterns $(2,2,1)$, $(2,1,1,1)$, and $(1,1,1,1,1)$, all giving $DB(M) \ge \frac{1}{2}\log 7 > \frac{1}{2}\log\frac{27}{4} = g(3)$) establishes $DB(M) \ge g(3)$ for every strictly full $3 \times 3$ tuple over every number field $K$, with equality attained by $M_{\mathrm{simp}}^{(3)}$.
+\end{proof}
+
+% ==============================================================================
+\section{Nuclear Gale Duality, Logarithmic Growth, and Uniform-Rank Exact Minima}\label{sec:nuclear-asymp}
+
+In this section we prove Theorem~\ref{thm:asymptotics} in full: the exact adelic nuclear minimum $\log(D+1)$, the unified Frobenius lower bounds \eqref{eq:unified-asymp} establishing $\mu_{\mathrm{sf}}(D) = \Theta(\log D)$, and the exact uniform-rank minimum $k\,g(m_{\mathrm{nz}} - 1)$. All lower bounds in this section are proved directly over the base number field $K$---without geometric base-change descent or closed-orbit theorems---and are machine-verified in Lean~4 (\texttt{NuclearGaleDuality.lean} and \texttt{StrictlyFullAsymptotics.lean}).
+
+\subsection{Excess-rank bound, nuclear two-filtration comparison, and Gale duality}\label{subsec:gale-duality}
+
+First, note an immediate strengthening of Proposition~\ref{prop:two-filt-comp} for arbitrary excess $k := R - D \ge 1$. Under the degree-zero normalization of Proposition~\ref{prop:two-filt-comp}, let $X := b_1 - a_D \ge 0$, so $\sum_{r=1}^{D-1}(a_r - b_{r+1}) = X$. Retaining both diagonal endpoint terms $e^{2(a_1 - b_1)} \ge e^{-2X}$ and $e^{2(a_D - b_D)} \ge e^{-2X}$ alongside the $(k - 1) e^{-2X}$ corner terms gives
+\[
+  T \;\ge\; (D - 1) e^{2 X / (D - 1)} + (k + 1) e^{-2 X}
+  \;\ge\; D \bigl(e^{2 X} \cdot (k + 1) e^{-2 X}\bigr)^{1/D}
+  \;=\; D (k + 1)^{1/D}
+\]
+by $D$-term AM--GM (including $k = 1$, where the two endpoints contribute $2 e^{-2X}$). Taking the infimum over normalized pairs yields (\texttt{strictlyFull\_DB\_ge\_half\_log\_excess\_add\_one})
+\begin{equation}\label{eq:excess-bound}
+  DB_K(M) \;\ge\; \frac{1}{2}\log(k + 1).
+\end{equation}
+
+Replacing the Frobenius energy $\sum_{v \mid \infty} n_v \sum_i \|A_{i,v}\|_F^2$ by the \emph{nuclear-norm} energy (summing $\|A_{i,v}\|_* := \sum_{r=1}^D \sigma_r(A_{i,v})$ in place of $\|A_{i,v}\|_F^2$) sharpens the Bruhat two-filtration comparison by removing the factor of $2$ in the exponent:
+
+\begin{lemma}[Nuclear two-filtration comparison]\label{lem:nuclear-two-filt}
+Let $K$ be a number field, $D \ge 1$, and $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ with rank sum $R := \sum_{i=1}^m \rk(M_i)$. Assume either $D = 1$ with $R \ge 1$, or $D \ge 2$ with $M$ strictly full. Then every finitely contractive adelic pair $P$ on $K^D$ satisfying $\sum_{i=1}^m \|A_{i,v}\|_* \le D$ at every infinite place $v \in M_K^\infty$ satisfies
+\[
+  \deg_F(K^D) - \deg_E(K^D) \;\ge\; \log(R - D + 1).
+\]
+\end{lemma}
+
+\begin{proof}
+When $D = 1$, there are $R$ nonzero scalar slices $m_i \in K^\times$. At each $v \mid \infty$, $R$-term AM--GM gives $1 \ge \sum_{m_i \ne 0} |h_v \sigma_v(m_i) g_v| \ge R \bigl(\prod_{m_i \ne 0} |h_v \sigma_v(m_i) g_v|\bigr)^{1/R}$, while at each $w < \infty$, $|h_w \iota(m_i) g_w|_L \le 1$. Taking logs, weighting by $n_v$, and summing via the product formula \eqref{eq:product-formula} cancels $\prod |m_i|_v$ and gives $\deg_F(K) - \deg_E(K) \ge \log R$.
+
+When $D \ge 2$ and $M$ is strictly full, let $a_1 \ge \dots \ge a_D$ and $b_1 \ge \dots \ge b_D$ be the HN slopes of $E$ and $F$, so $\sum_r a_r - \sum_s b_s = -x_P$, where $x_P := \deg_F(K^D) - \deg_E(K^D)$. Applying the exact same Bruhat threshold-minor inequality $\sum_{r=1}^{|H_\tau|} \bar{y}_{i,r} \ge \sum_{h \in H_\tau} (c_{\deg}(h) - d_{\deg}(h))$ (with $\bar{y}_{i,r} = \sum_{v \mid \infty} n_v \log \sigma_{r}(A_{i,v})$) together with Jensen's inequality $\sum_{v \mid \infty} n_v \sigma_r(A_{i,v}) \ge e^{\bar{y}_{i,r}}$ and the tangent bound $e^{\bar{y}_{i,r}} \ge e^{\theta_h}(1 + \bar{y}_{i,r} - \theta_h)$ (using $e^x$ in place of $e^{2x}$) yields
+\[
+  D \;\ge\; \sum_{v \mid \infty} n_v \sum_{i=1}^m \|A_{i,v}\|_*
+  \;\ge\; \sum_{r=1}^{D-1} e^{a_r - b_{r+1}} + (R - D + 1) e^{a_D - b_1}
+\]
+by two-dimensional summation by parts (retaining both diagonal endpoints $\ge e^{a_D - b_1}$). Since $\sum_{r=1}^{D-1}(a_r - b_{r+1}) + (a_D - b_1) = -x_P$, $D$-term AM--GM gives $D \ge D (R - D + 1)^{1/D} e^{-x_P / D}$, hence $x_P \ge \log(R - D + 1)$ (\texttt{nuclear\_pair\_deg\_diff\_ge\_log\_excess\_add\_one}).
+\end{proof}
+
+To turn Lemma~\ref{lem:nuclear-two-filt}'s $\log(k + 1)$ bound into $\log(D + 1)$, we pass to the \emph{Gale dual tuple} $N \in \Mat_k(K)^m$, which swaps dimension $D$ and excess rank $k = R - D$:
+
+\begin{proposition}[Adelic Gale duality for nuclear capacity]\label{prop:gale-duality}
+Let $K$ be a number field, $D \ge 2$, and $M = (M_1, \dots, M_m) \in \Mat_D(K)^m$ strictly full with rank sum $R = D + k$ \textup{(}$k \ge 1$\textup{)}. There exists a dual tuple $N = (N_1, \dots, N_m) \in \Mat_k(K)^m$ such that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $\rk(N_i) = \rk(M_i)$ for every $1 \le i \le m$, so $\sum_{i=1}^m \rk(N_i) = R = k + D$;
+  \item if $k \ge 2$, then $N$ is strictly full over $K$;
+  \item for every finitely contractive adelic pair $P$ on $K^D$ satisfying $\sum_{i=1}^m \|P.\mathrm{archOp}_v(M_i)\|_* \le D$ at every $v \in M_K^\infty$, there exists a finitely contractive adelic pair $P_{\mathrm{dual}}$ on $K^k$ satisfying $\sum_{i=1}^m \|P_{\mathrm{dual}}.\mathrm{archOp}_v(N_i)\|_* \le k$ at every $v \in M_K^\infty$ and
+  \[
+    \deg_{F_{\mathrm{dual}}}(K^k) - \deg_{E_{\mathrm{dual}}}(K^k) \;\le\; \deg_F(K^D) - \deg_E(K^D).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Factor each slice as $M_i = B_i A_i$ through $W_i := K^{r_i}$ ($r_i := \rk M_i$), with $B_i : W_i \hookrightarrow K^D$ injective and $A_i : K^D \twoheadrightarrow W_i$ surjective. Set $W := \bigoplus_{i=1}^m W_i \cong K^R$, let $A : K^D \hookrightarrow W$ be the vertical stack of the $A_i$ (injective by $\bigcap_i \ker M_i = \{0\}$), and let $B : W \twoheadrightarrow K^D$ be the horizontal concatenation of the $B_i$ (surjective by $\sum_i \im M_i = K^D$). Choose a surjection $C : W \twoheadrightarrow K^k$ with $\ker C = \im A$ and an injection $L : K^k \hookrightarrow W$ with $\im L = \ker B$. Splitting $C = [C_1 \;\cdots\; C_m]$ and $L = [L_1^T \;\cdots\; L_m^T]^T$ along $W = \bigoplus_i W_i$, define $N_i := C_i L_i \in \Mat_k(K)$.
+
+\emph{(1) Preservation of ranks:} By strict fullness of $M$ (\cite[Lemma~2.2(3)]{Paper1}), deleting any single slice $i_0$ still leaves the remaining slices with trivial joint kernel and full joint span; equivalently, $\im A \cap W_{i_0} = \{0\}$ (so $C_{i_0} : W_{i_0} \to K^k$ is injective) and $\ker B + \bigoplus_{j \ne i_0} W_j = W$ (so $L_{i_0} : K^k \to W_{i_0}$ is surjective). Hence $\rk(N_i) = \rk(C_i L_i) = r_i$.
+
+\emph{(2) Strict fullness of $N$ ($k \ge 2$):} Let $0 \subsetneq U \subsetneq K^k$ be any proper nonzero subspace, and form the graded subspace $S := \bigoplus_{i=1}^m L_i(U) \subseteq W$. Then $N(U) = C(S)$, $L(U) \subseteq S \cap \im L$, and $\dim C(S) = \dim S - \dim(S \cap \im A)$. On the other hand, $\dim B(S) = \dim S - \dim(S \cap \ker B) = \dim S - \dim(S \cap \im L)$, giving the exact identity
+\[
+  \dim N(U) - \dim(S \cap \im L) \;=\; \dim B(S) - \dim(S \cap \im A).
+\]
+Set $t := \dim(S \cap \im A) = \dim A^{-1}(S)$. If $0 < t < D$, strict fullness of $M$ on $A^{-1}(S)$ gives $\dim B(S) \ge \dim M(A^{-1}(S)) > t$, whence $\dim N(U) > \dim(S \cap \im L) \ge \dim U$. If $t = 0$, then $\dim N(U) = \dim S \ge \dim(S \cap \im L) \ge \dim U$, and equality would force $S = S \cap \im L \subseteq \ker B$, so $B_i(L_i(U)) = \{0\}$ for every $i$, impossible since each $B_i$ is injective and $S \ne \{0\}$. If $t = D$, then $\im A \subseteq S$, so for every $i$ surjectivity of $A_i$ forces $W_i \subseteq S$, whence $S = W$ and $N(U) = C(W) = K^k$, so $\dim N(U) = k > \dim U$.
+
+\emph{(3) Adelic metric transfer:} Because $\operatorname{im} A = \ker C$ and $\im L = \ker B$, the $R \times R$ block matrices $[A \mid \star]$ and $[B^T \mid \star]$ satisfy Jacobi's complementary-minor identity (\texttt{jacobi\_complementary\_minor\_det}): there exists a fixed scalar $c_{\mathrm{rat}} \in K^\times$ depending only on $(A, B, C, L)$ such that over any field extension $E / K$, for every block-diagonal change of basis $R_{\mathrm{blk}} = \operatorname{diag}(R_1, \dots, R_m) \in \prod_i \GL_{r_i}(E)$ and any $H, G \in \GL_D(E)$, $H', G' \in \GL_k(E)$, setting $A' := R_{\mathrm{blk}} A G$, $B' := H B R_{\mathrm{blk}}^{-1}$, $C' := H' C R_{\mathrm{blk}}^{-1}$, and $L' := R_{\mathrm{blk}} L G'$, every pair of complementary $D$- and $k$-subsets $I \sqcup I^c = \{1, \dots, R\}$ satisfies
+\begin{equation}\label{eq:jacobi-plucker}
+  \det(A'_{I, \bullet}) \det(B'_{\bullet, I})
+  \;=\; c_{\mathrm{rat}}\, \frac{\det(HG)}{\det(H'G')}\, \det(C'_{\bullet, I^c}) \det(L'_{I^c, \bullet})
+\end{equation}
+(up to sign independent of $I$ after pairing both sides).
+\begin{itemize}
+  \item \emph{At each infinite place $v \mid \infty$:} Write the SVD of each transformed slice $P.\mathrm{archOp}_v(M_i) = H_v \sigma_v(M_i) G_v = U_i \Sigma_i V_i^*$ (retaining the $r_i$ positive singular values in $\Sigma_i \in \Mat_{r_i}(\CC)$) and define the square-root factors $\widetilde{B}_i := U_i \Sigma_i^{1/2}$ and $\widetilde{A}_i := \Sigma_i^{1/2} V_i^*$, which determine the unique block matrix $R_{\mathrm{blk}, v} \in \prod_i \GL_{r_i}(\CC)$ satisfying $\widetilde{A}_i = R_i \sigma_v(A_i) G_v$ and $\widetilde{B}_i = H_v \sigma_v(B_i) R_i^{-1}$. Notice that $\tr(\widetilde{A}^* \widetilde{A}) = \tr(\widetilde{B} \widetilde{B}^*) = \sum_i \|P.\mathrm{archOp}_v(M_i)\|_* \le D$, so AM--GM gives $\det(\widetilde{A}^* \widetilde{A}) \le 1$ and $\det(\widetilde{B} \widetilde{B}^*) \le 1$. Choose $H'_v, G'_v \in \GL_k(\CC)$ normalizing $C'_v := H'_v \sigma_v(C) R_{\mathrm{blk},v}^{-1}$ to a row isometry ($C'_v (C'_v)^* = I_k$) and $L'_v := R_{\mathrm{blk},v} \sigma_v(L) G'_v$ to a column isometry ($(L'_v)^* L'_v = I_k$). Then by Cauchy--Schwarz,
+  \[
+    \sum_{i=1}^m \|H'_v \sigma_v(N_i) G'_v\|_*
+    \;=\; \sum_{i=1}^m \|C'_{v,i} L'_{v,i}\|_*
+    \;\le\; \frac{1}{2}\Bigl(\|C'_v\|_F^2 + \|L'_v\|_F^2\Bigr)
+    \;=\; k,
+  \]
+  while Cauchy--Binet on \eqref{eq:jacobi-plucker} gives $|\sigma_v(c_{\mathrm{rat}})| \frac{|\det(H_v G_v)|}{|\det(H'_v G'_v)|} = \sqrt{\det(\widetilde{A}^* \widetilde{A})\det(\widetilde{B} \widetilde{B}^*)} \le 1$.
+  \item \emph{At each finite place $w < \infty$:} Working in the valued extension $(L_w, \iota, |\cdot|_L)$ of $P$ (or $K_w$ outside $\operatorname{supp}_{\mathrm{fin}}(P)$), finite contractivity $\|H_w \iota(M_i) G_w\|_\infty \le 1$ allows us to pick a maximal-norm $r_i \times r_i$ minor of each slice $H_w \iota(M_i) G_w$, yielding a block matrix $R_{\mathrm{blk}, w} \in \prod_i \GL_{r_i}(L_w)$ for which both $A'_w$ and $B'_w$ have all entries of norm $\le 1$. Choosing $H'_w, G'_w \in \GL_k(L_w)$ via maximal-norm $k \times k$ minors of $\iota(C) R_{\mathrm{blk},w}^{-1}$ and $R_{\mathrm{blk},w} \iota(L)$ makes $C'_w$ and $L'_w$ integral with $\max_J |\det(C'_{w,\bullet,J})|_L = \max_J |\det(L'_{w,J,\bullet})|_L = 1$. Hence $H'_w \iota(N_i) G'_w = C'_{w,i} L'_{w,i}$ is finitely contractive, and maximizing \eqref{eq:jacobi-plucker} over $I$ yields $|c_{\mathrm{rat}}|_w |\det(H_w G_w)|_L / |\det(H'_w G'_w)|_L \le 1$.
+\end{itemize}
+Taking logarithms of the determinant inequalities at all places, weighting by $n_v$, and summing via the product formula \eqref{eq:product-formula} for $c_{\mathrm{rat}} \in K^\times$ cancels $c_{\mathrm{rat}}$ identically and yields $\deg F_{\mathrm{dual}} - \deg E_{\mathrm{dual}} \le \deg F - \deg E$ (\texttt{galeDual\_nuclear\_transfer}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotics}(1) and the third term of \eqref{eq:unified-asymp}]
+Given any finitely contractive pair $P$ on $K^D$ with $\sum_i \|P.\mathrm{archOp}_v(M_i)\|_* \le D$, Proposition~\ref{prop:gale-duality} produces $(N, P_{\mathrm{dual}})$ on $K^k$ with rank sum $R = k + D$, strictly full when $k \ge 2$. Applying Lemma~\ref{lem:nuclear-two-filt} to $(N, P_{\mathrm{dual}})$ gives
+\[
+  \deg_F(K^D) - \deg_E(K^D)
+  \;\ge\; \deg_{F_{\mathrm{dual}}}(K^k) - \deg_{E_{\mathrm{dual}}}(K^k)
+  \;\ge\; \log(R - k + 1)
+  \;=\; \log(D + 1)
+\]
+(\texttt{strictlyFull\_nuclear\_deg\_diff\_ge\_log\_D\_add\_one}). Equality is attained by $M_{\mathrm{simp}}^{(D)}$ using the same frames $H_0 = G_0^T = I_D - c J_D$ from Section~\ref{sec:strictly-full}, since every slice of $M_{\mathrm{simp}}^{(D)}$ has rank $1$ (so nuclear and Frobenius norms coincide on each slice: $\|H_0 M_i G_0\|_* = \|H_0 M_i G_0\|_F = \frac{D}{D+1}$, summing to $D$, with $-\log|\det(H_0 G_0)| = \log(D+1)$).
+
+For the Frobenius bound $\log(D+1) - \frac{D}{2}\log(1 + k/D) \le DB_K(M)$, let $P$ be any finitely contractive, vertically contractive adelic pair for $M$. At each infinite place $v \mid \infty$, $\sum_i \|A_{i,v}\|_F^2 \le D$, so Cauchy--Schwarz on the $R$ nonzero singular values gives $\sum_i \|A_{i,v}\|_* \le \sum_i \sqrt{r_i}\, \|A_{i,v}\|_F \le \sqrt{R D}$. Rescaling both archimedean frames by $(R / D)^{-1/4}$ scales every $A_{i,v}$ by $(R / D)^{-1/2}$ (so $\sum_i \|\widetilde{A}_{i,v}\|_* \le D$) and increases $\deg F - \deg E$ by $\frac{D}{2}\log(R / D) = \frac{D}{2}\log(1 + k/D)$. Applying Theorem~\ref{thm:asymptotics}(1) and taking the infimum over balanced pairs proves $DB_K(M) \ge \log(D+1) - \frac{D}{2}\log(1 + k/D)$ (\texttt{strictlyFull\_DB\_ge\_log\_D\_sub}).
+\end{proof}
+
+\subsection{Log-Tikhonov nuclear regularization and the entropy bridge}\label{subsec:log-tikhonov}
+
+To upgrade Theorem~\ref{thm:asymptotics}(1) to the unconditional Frobenius lower bound $DB_K(M) \ge \frac{1}{2}\log(D+1)$ for \emph{all} excess ranks $k \ge 1$ directly over $K$ (without requiring an exact nuclear minimizer on a non-geometrically-strict tuple), we introduce a smooth log-Tikhonov regularization at every infinite place.
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotics}(2)]
+By \eqref{eq:excess-bound} and Section~\ref{subsec:gale-duality}, it suffices to prove $DB_K(M) \ge \frac{1}{2}\log(D+1)$. By the balanced-pair reduction of \cite{Paper1}, let $P$ be any finitely contractive, vertically and horizontally contractive adelic pair for $M$ on $K^D$, with $x_F := \deg_F(K^D) - \deg_E(K^D)$ and $A_{i,v} := P.\mathrm{archOp}_v(M_i)$ ($\sum_i \|A_{i,v}\|_F^2 \le D$ for every $v \mid \infty$). We prove $x_F \ge \frac{1}{2}\log(D+1) - C_{\mathrm{err}} \eta$ for every $\eta \in (0, 1]$, with a constant $C_{\mathrm{err}} \ge 0$ independent of $\eta$, and send $\eta \downarrow 0$ (\texttt{strictlyFull\_\allowbreak balanced\_\allowbreak pair\_\allowbreak ge\_\allowbreak half\_\allowbreak log\_\allowbreak D\_\allowbreak add\_\allowbreak one}).
+
+\emph{Step 1: Coercive log-Tikhonov minimizer at each infinite place.} Fix $\eta \in (0, 1]$ and $v \in M_K^\infty$. On the closed locus $\mathcal{S} := \{(H, G) \in \GL_D(\CC)^2 : |\det H| = |\det G| = 1\}$, define
+\[
+  \Phi_{\eta,v}(H, G) \;:=\; \sum_{i=1}^m \|H A_{i,v} G\|_*
+    + \eta\log\bigl(1 + \|H\|_F^2 + \|\operatorname{adj}(H)\|_F^2\bigr)
+    + \eta\log\bigl(1 + \|G\|_F^2 + \|\operatorname{adj}(G)\|_F^2\bigr).
+\]
+On $\mathcal{S}$, $\|\operatorname{adj}(H)\|_F^2 = \|H^{-1}\|_F^2$, so $\Phi_{\eta,v}$ is continuous and coercive on $\mathcal{S}$, hence attains a global minimum at some $(H_v, G_v) \in \mathcal{S}$ (\texttt{exists\_reg\_minimizer}). Set $\widetilde{A}_{i,v} := H_v A_{i,v} G_v$ with SVD $\widetilde{A}_{i,v} = U_{i,v} \Sigma_{i,v} V_{i,v}^*$, total nuclear norm $S_v := \sum_{i=1}^m \|\widetilde{A}_{i,v}\|_* > 0$, normalized slices $\widehat{A}_{i,v} := (D / S_v)\widetilde{A}_{i,v}$, and normalized singular values $p_{i,r,v} := \sigma_r(\widehat{A}_{i,v}) = (D / S_v)\sigma_r(\widetilde{A}_{i,v})$ ($1 \le r \le D$), so $\sum_{i,r} p_{i,r,v} = D$. Define the singular-value entropy $H(p_v) := -\sum_{i,r} p_{i,r,v} \log p_{i,r,v}$ (with $0\log 0 := 0$). Rescaling $P$'s archimedean frames to $\widehat{H}_v := \sqrt{D / S_v}\, H_v P.\mathrm{archH}_v$ and $\widehat{G}_v := \sqrt{D / S_v}\, P.\mathrm{archG}_v G_v$ yields a finitely contractive, nuclear-normalized pair $\widehat{P}$ with
+\[
+  x_*(\eta) \;:=\; \deg_{\widehat{F}}(K^D) - \deg_{\widehat{E}}(K^D)
+  \;=\; x_F + D \sum_{v \mid \infty} n_v \log\!\left(\frac{S_v}{D}\right)
+  \;\ge\; \log(D + 1)
+\]
+by Theorem~\ref{thm:asymptotics}(1). Notice that $S_v \ge c_{\min} > 0$ uniformly in $\eta \in (0, 1]$ (since $\Phi_{\eta,v}(H_v, G_v) \le \Phi_{1,v}(I_D, I_D)$ bounds $S_v$ above, while $x_*(\eta) \ge \log(D+1)$ bounds $S_v$ below).
+
+\emph{Step 2: Variation 1 (polar Frobenius bridge, zero $\eta$-error).} Write the polar decompositions $H_v = e^{-X_v} Q_{1,v}$ and $G_v = Q_{2,v} e^{-Y_v}$ with $Q_{1,v}, Q_{2,v}$ unitary and $X_v, Y_v$ traceless Hermitian (since $|\det H_v| = |\det G_v| = 1$). Consider the smooth path $t \mapsto (e^{t X_v} H_v, G_v e^{t Y_v}) \in \mathcal{S}$. Using the SVD square-root upper envelope
+\[
+  \|e^{t X_v} \widetilde{A}_{i,v} e^{t Y_v}\|_*
+  \;\le\; \frac{1}{2}\tr\bigl(e^{2t X_v} U_{i,v} \Sigma_{i,v} U_{i,v}^*\bigr)
+        + \frac{1}{2}\tr\bigl(e^{2t Y_v} V_{i,v} \Sigma_{i,v} V_{i,v}^*\bigr)
+\]
+(exact at $t = 0$) and observing that $\|e^{t X_v} H_v\|_F^2 + \|(e^{t X_v} H_v)^{-1}\|_F^2 = \sum_r \bigl(e^{2(t-1) d_{X,r}} + e^{-2(t-1) d_{X,r}}\bigr)$ has \emph{nonpositive} derivative at $t = 0$ (moving $H_v$ toward unitary reduces the log-Tikhonov penalty!), stationarity at $t = 0$ gives, with \emph{zero} $\eta$-error (\texttt{reg\_minimizer\_polar\_var}),
+\[
+  \sum_{i=1}^m \sum_{r=1}^D p_{i,r,v} \operatorname{Re}\!\bigl((U_{i,v}^* X_v U_{i,v})_{rr} + (V_{i,v}^* Y_v V_{i,v})_{rr}\bigr) \;\ge\; 0.
+\]
+On the other hand, applying the compound-matrix secant inequality (\texttt{compound\_slope\_le\_secant}, proved in Step~3 below) to each slice $\widetilde{A}_{i,v}$ with $(B, A, T) = (-X_v, Y_v, 1)$---where $e^{X_v} \widetilde{A}_{i,v} e^{Y_v} = Q_{1,v} A_{i,v} Q_{2,v}$ has the exact same singular values $\sigma_r(A_{i,v})$ as $A_{i,v}$---and applying Abel summation with the nonincreasing weights $\sigma_r(\widetilde{A}_{i,v}) = (S_v / D) p_{i,r,v}$ yields
+\[
+  0 \;\le\; \sum_{i,r} p_{i,r,v} \operatorname{Re}\!\bigl((U_{i,v}^* X_v U_{i,v})_{rr} + (V_{i,v}^* Y_v V_{i,v})_{rr}\bigr)
+  \;\le\; \sum_{i,r} p_{i,r,v} \Bigl(\log \sigma_r(A_{i,v}) - \log p_{i,r,v} - \log\!\frac{S_v}{D}\Bigr).
+\]
+Applying weighted AM--GM with weights $p_{i,r,v} / D$ (summing to $1$) to the bound $\frac{1}{D}\sum_{i,r} \sigma_r(A_{i,v})^2 \le 1$ (since $\sum_i \|A_{i,v}\|_F^2 \le D$) gives
+\[
+  \sum_{i,r} p_{i,r,v} \log\!\left(\frac{\sigma_r(A_{i,v})}{\sqrt{p_{i,r,v}}}\right) \;\le\; 0,
+  \qquad\text{whence}\qquad
+  D\log\!\left(\frac{S_v}{D}\right) + \frac{1}{2}\sum_{i,r} p_{i,r,v} \log p_{i,r,v} \;\le\; 0.
+\]
+Averaging over $v \mid \infty$ with weights $n_v$ yields the exact Frobenius-to-nuclear-entropy bridge:
+\begin{equation}\label{eq:var1-bridge}
+  x_F \;\ge\; x_*(\eta) - \frac{1}{2}\sum_{v \mid \infty} n_v H(p_v).
+\end{equation}
+
+\emph{Step 3: Variation 2 (compound-matrix convexity and HN entropy bound).} Testing $(e^{t X} H_v, G_v)$ and $(H_v, G_v e^{t Y})$ for arbitrary traceless Hermitian $X, Y$ shows that the log-Tikhonov penalty derivative is bounded \emph{uniformly} by $2\eta \|X\|_{\mathrm{op}}$ (independent of $\|H_v\|_F$!), giving the approximate nuclear-balance inequalities
+\begin{equation}\label{eq:reg-balance}
+  \left|\tr\!\left(X \Bigl(\sum_i U_{i,v} \widehat{\Sigma}_{i,v} U_{i,v}^* - I_D\Bigr)\right)\right| \;\le\; \frac{2 D \eta}{S_v} \|X\|_{\mathrm{op}}
+\end{equation}
+and identically on the right for $V_{i,v} \widehat{\Sigma}_{i,v} V_{i,v}^*$. Let $\widehat{E}_\bullet, \widehat{F}_\bullet$ be the HN filtrations of the nuclear-normalized pair $\widehat{P}$, with nonincreasing slopes $a_1 \ge \dots \ge a_D$ and $b_1 \ge \dots \ge b_D$ ($\sum a_r - \sum b_s = -x_*(\eta)$). Note that the HN slopes are bounded uniformly in $\eta$ by $|a_r|, |b_s| \le M_{\mathrm{HN}}$ (proved directly from the nuclear normalization via \texttt{hn\_slopes\_abs\_le\_of\_nuclear}). At each $v \mid \infty$, define the canonical Hermitian HN slope operators $A_{\mathrm{HN},v}, B_{\mathrm{HN},v}$ diagonalized in orthonormal bases adapted to $\widehat{E}_\bullet, \widehat{F}_\bullet$ with eigenvalues $a_1, \dots, a_D$ and $b_1, \dots, b_D$.
+
+For every slice $i$, place $v \mid \infty$, and $1 \le h \le r_i$, define $f(t) := \frac{1}{2}\log \|\wedge^h (e^{-t B_{\mathrm{HN},v}} \widehat{A}_{i,v} e^{t A_{\mathrm{HN},v}})\|_{\mathrm{op}}^2$. Writing $M_{(s+t)/2} = e^{-\delta B} M_m e^{\delta A}$ and applying Cauchy--Schwarz to the $h$-th compound matrix proves midpoint convexity $f(\frac{s+t}{2}) \le \frac{1}{2}(f(s) + f(t))$. Comparing $f(t)$ from below against the smooth top-$h$ singular-subspace minor envelope $g(t) := \sum_{r=1}^h \log p_{i,r,v} + \frac{1}{2}\log |\det \psi(t)|^2$ (matching $f(0)$ with $g'(0) = \sum_{r=1}^h \operatorname{Re}((V_{i,v}^* A_{\mathrm{HN},v} V_{i,v})_{rr} - (U_{i,v}^* B_{\mathrm{HN},v} U_{i,v})_{rr})$, completely bypassing non-differentiability at repeated singular values) and passing along dyadic secants $T / 2^n \downarrow 0$ yields (\texttt{compound\_slope\_le\_secant})
+\[
+  \sum_{r=1}^h \operatorname{Re}\!\bigl((V_{i,v}^* A_{\mathrm{HN},v} V_{i,v})_{rr} - (U_{i,v}^* B_{\mathrm{HN},v} U_{i,v})_{rr}\bigr)
+  \;\le\; \frac{f(T) - f(0)}{T} \qquad (\forall T > 0).
+\]
+In the generalized Bruhat decomposition $\widehat{A}_{i,v} = V_{\mathrm{br}} P_{\mathrm{piv}} U_{\mathrm{br}}^{-1}$, upper-triangularity and nonincreasing slopes ensure that $e^{-T B_{\mathrm{HN},v}} V_{\mathrm{br}} e^{T B_{\mathrm{HN},v}}$ and $e^{-T A_{\mathrm{HN},v}} U_{\mathrm{br}}^{-1} e^{T A_{\mathrm{HN},v}}$ stay uniformly bounded as $T \to +\infty$, so $\limsup_{T \to +\infty} (f(T) - f(0))/T \le \sum_{r=1}^h \theta_{i,r}$, where $\theta_{i,1} \ge \dots \ge \theta_{i,r_i}$ are the sorted Bruhat pivot weights of slice $i$.
+
+Now average over $v \mid \infty$ with weights $n_v$ and put $\bar{p}_{i,r} := \sum_v n_v p_{i,r,v}$ and $\bar{y}_{i,r} := \sum_v n_v \log p_{i,r,v}$. Both are nonincreasing in $r$, and we have:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Jensen:} $\sum_{v \mid \infty} n_v H(p_v) \le -\sum_{i,r} \bar{p}_{i,r} \log \bar{p}_{i,r} \le -\sum_{i,r} \bar{p}_{i,r} \bar{y}_{i,r}$ (concavity of $-t\log t$ and Jensen on $\log$).
+  \item \emph{Threshold majorization + Chebyshev on flat $\theta$-blocks:} At every distinct threshold level $\tau$, the Bruhat threshold-minor bound plus nonnegative HN layer degree errors gives $\sum_{r=1}^{|H_\tau|} \bar{y}_{i,r} \ge \sum_{r=1}^{|H_\tau|} \theta_{i,r}$. On each tied $\theta$-block $B$ of average weight $\bar{p}_B$, Chebyshev's sum inequality for the two nonincreasing sequences $\bar{p}_{i,r}$ and $\bar{y}_{i,r}$ gives $\sum_{r \in B} \bar{p}_{i,r} \bar{y}_{i,r} \ge \bar{p}_B \sum_{r \in B} \bar{y}_{i,r}$, hence $-\sum_{r \in B} \bar{p}_{i,r} \bar{y}_{i,r} \le -\bar{p}_B \sum_{r \in B} \bar{y}_{i,r}$. Abel summation across distinct threshold boundaries then yields
+  \[
+    -\sum_{r=1}^{r_i} \bar{p}_{i,r} \bar{y}_{i,r} \;\le\; -\sum_{r=1}^{r_i} \bar{p}_{i,r} \theta_{i,r}.
+  \]
+  \item \emph{Reverse Abel summation + approximate nuclear balance:} Applying Abel summation with the nonincreasing weights $p_{i,r,v}$ to the compound-slope partial-sum upper bound established above, summing over $i$ and $v \mid \infty$, and substituting \eqref{eq:reg-balance} yields
+  \[
+    \sum_{i,r} \bar{p}_{i,r}(-\theta_{i,r})
+    \;\le\; -\sum_{v \mid \infty} n_v \bigl(\tr(A_{\mathrm{HN},v}) - \tr(B_{\mathrm{HN},v})\bigr) + C_{\mathrm{err}} \eta
+    \;=\; x_*(\eta) + C_{\mathrm{err}} \eta,
+  \]
+  where $C_{\mathrm{err}} = \frac{4 D M_{\mathrm{HN}}}{c_{\min}}$ is independent of $\eta$.
+\end{enumerate}
+Combining Step~2 \eqref{eq:var1-bridge} and Step~3 gives
+\[
+  x_F \;\ge\; x_*(\eta) - \frac{1}{2}\bigl(x_*(\eta) + C_{\mathrm{err}} \eta\bigr)
+  \;=\; \frac{1}{2} x_*(\eta) - \frac{1}{2} C_{\mathrm{err}} \eta
+  \;\ge\; \frac{1}{2}\log(D + 1) - \frac{1}{2} C_{\mathrm{err}} \eta.
+\]
+Sending $\eta \downarrow 0$ gives $x_F \ge \frac{1}{2}\log(D + 1)$, and taking the infimum over balanced pairs proves $DB_K(M) \ge \frac{1}{2}\log(D + 1)$ (\texttt{strictlyFull\_\allowbreak DB\_\allowbreak ge\_\allowbreak half\_\allowbreak log\_\allowbreak D\_\allowbreak add\_\allowbreak one}, \texttt{strictlyFull\_\allowbreak asymptotic\_\allowbreak sharp\_\allowbreak bounds}).
+\end{proof}
+
+\subsection{Uniform-rank exact minimum \texorpdfstring{$r_i \equiv k$}{r\_i = k}}\label{subsec:uniform-rank}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotics}(3)]
+\emph{Lower bound (Lean-verified: \texttt{strictlyFull\_uniform\_rank\_k\_DB\_ge}).} Let $S_{\mathrm{nz}} = \{i : M_i \ne 0\}$ have cardinality $m_{\mathrm{nz}}$. Since $R = m_{\mathrm{nz}} k$ and $k = R - D \ge 1$, we have $m_{\mathrm{nz}} \ge 2$ and $D = k(m_{\mathrm{nz}} - 1)$. Let $N \in \Mat_k(K)^m$ be the Gale dual tuple of Proposition~\ref{prop:gale-duality}. Every $i \in S_{\mathrm{nz}}$ has $\rk(N_i) = \rk(M_i) = k$, so $\det(N_i) \in K^\times$. For any finitely contractive, nuclear-normalized pair $P_{\mathrm{nuc}}$ on $M$, the dual pair $P_{\mathrm{dual}}$ satisfies $\sum_{i \in S_{\mathrm{nz}}} \|P_{\mathrm{dual}}.\mathrm{archOp}_v(N_i)\|_* \le k$ at every $v \mid \infty$. By $k$-term AM--GM on the singular values of each $N_i$ followed by $m_{\mathrm{nz}}$-term AM--GM over $i \in S_{\mathrm{nz}}$,
+\[
+  k \;\ge\; \sum_{i \in S_{\mathrm{nz}}} k \bigl|\det(H'_v \sigma_v(N_i) G'_v)\bigr|^{1/k}
+  \;\ge\; k m_{\mathrm{nz}} \left(\prod_{i \in S_{\mathrm{nz}}} \bigl|\det(H'_v \sigma_v(N_i) G'_v)\bigr|\right)^{\!\frac{1}{k m_{\mathrm{nz}}}},
+\]
+while at every finite place $w < \infty$, finite contractivity gives $|\det(H'_w \iota(N_i) G'_w)|_L \le 1$. Taking logs, weighting by $n_v$, and summing via the product formula \eqref{eq:product-formula} cancels $\prod_{i \in S_{\mathrm{nz}}} |\det(N_i)|_v$ and yields
+\[
+  \deg_{F_{\mathrm{nuc}}}(K^D) - \deg_{E_{\mathrm{nuc}}}(K^D)
+  \;\ge\; \deg_{F_{\mathrm{dual}}}(K^k) - \deg_{E_{\mathrm{dual}}}(K^k)
+  \;\ge\; k \log m_{\mathrm{nz}}.
+\]
+Rescaling any vertically contractive Frobenius pair $P$ on $M$ by $(R / D)^{-1/4} = (m_{\mathrm{nz}} / (m_{\mathrm{nz}} - 1))^{-1/4}$ as in Section~\ref{subsec:gale-duality} yields
+\[
+  DB_K(M) \;\ge\; k \log m_{\mathrm{nz}} - \frac{k(m_{\mathrm{nz}} - 1)}{2}\log\!\left(1 + \frac{1}{m_{\mathrm{nz}} - 1}\right)
+  \;=\; k\, g(m_{\mathrm{nz}} - 1).
+\]
+
+\emph{Sharpness for $m_{\mathrm{nz}} \ge 3$ over $\QQ$.} Put $m := m_{\mathrm{nz}} \ge 3$ and $D = k(m - 1)$. Define $m$ orthogonal unimodular matrices $O_1, \dots, O_m \in \mathrm{O}_k(\ZZ)$ by $O_1 := I_k$, $O_2 :=$ the cyclic shift permutation matrix ($e_r \mapsto e_{r+1 \bmod k}$), $O_3 := \operatorname{diag}(-1, 1, \dots, 1)$, and $O_4 = \dots = O_m := I_k$. The algebra generated by $\{O_1, \dots, O_m\}$ has no proper nonzero invariant subspace over $\QQ$ (in fact over $\CC$): the projection $(I_k - O_3)/2 = E_{11}$ and its $O_2$-conjugates $O_2^r E_{11} O_2^{-r} = E_{r+1, r+1}$ force any invariant subspace to be a coordinate subspace, while transitivity of $O_2$ rules out every proper nonzero coordinate subspace. Realize $(O_1, \dots, O_m)$ as the Gale dual via $C := [I_k, \dots, I_k] \in \Mat_{k \times mk}(\ZZ)$, $L := [I_k;\; O_2;\; \dots;\; O_m] \in \Mat_{mk \times k}(\ZZ)$, $A := [-I_k, \dots, -I_k;\; I_D]^T$ (with rows spanning $\ker C$), and $B := [-\operatorname{stack}(O_2, \dots, O_m) \mid I_D]$ (with columns spanning $\ker L^T$). Explicitly, $M_1 = (O_j)_{j=2}^m$ repeated across all $m - 1$ block columns (rank $k$), and $M_j$ ($2 \le j \le m$) is the $(j - 1)$-th diagonal $I_k$ block (rank $k$). Strict fullness of $M$ follows from strict fullness of the irreducible dual $O = (O_1, \dots, O_m)$ (by Proposition~\ref{prop:gale-duality}(2) applied in reverse). Since $M_j \in \Mat_D(\ZZ)$ and $\sum_{j=2}^m M_j = I_D$, we have $q_p(M) = 1$ at every prime $p$. At $\infty$, normalizing $A$ to a column isometry and $B$ to a row isometry scales $\det(HG)$ by $m^{-k}$ and makes the transformed slices doubly balanced with $\sum_{i=1}^m B'_i (B'_i)^* = \sum_{i=1}^m (B'_i)^* B'_i = \frac{m-1}{m} I_D$ (as every $O_j$ is orthogonal), so Lemma~\ref{lem:doubly-balanced} gives $q_\infty(M)^{2D} = \bigl(\frac{m-1}{m}\bigr)^D m^{2k} = e^{2k g(m-1)}$, i.e.\ $DB_\QQ(M) = k\, g(m - 1)$.
+
+\emph{Sharpness for $m_{\mathrm{nz}} = 2$ over number fields and odd-$k$ $\QQ$-gap.} For $m_{\mathrm{nz}} = 2$, $D = k$. Let $\zeta$ be a primitive $k^2$-th root of unity and $K := \QQ(\zeta^k)$. Since $[\QQ(\zeta) : K] = \varphi(k^2) / \varphi(k) = k$, the polynomial $X^k - \zeta^k$ is irreducible over $K$. Let $C_k \in \Mat_k(\mathcal{O}_K)$ be its companion matrix and set $M := (I_k, C_k)$. Irreducibility of $X^k - \zeta^k$ implies $C_k$ has no proper nonzero invariant $K$-subspace, so $M$ is strictly full over $K$. Integrality and $\det I_k = 1$ give $q_w(M) = 1$ at all $w < \infty$, while at every archimedean embedding $\sigma_v : K \hookrightarrow \CC$, $|\sigma_v(\zeta^k)| = 1$ makes $\sigma_v(C_k)$ unitary, so $I_k^* I_k + \sigma_v(C_k)^* \sigma_v(C_k) = 2 I_k$ is doubly balanced and Lemma~\ref{lem:doubly-balanced} gives $DB_K(M) = \frac{k}{2}\log 2 = k\, g(1)$.
+
+Finally, for any strictly full two-slice tuple $(A, B) \in \Mat_k(K)^2$, both $A, B$ are invertible and strict fullness is equivalent to irreducibility of $\chi_{A^{-1}B}(X)$ over $K$. Passing to a splitting field (by base-field invariance \cite[Proposition~1.9]{Paper1}) and simultaneously diagonalizing $(I_k, A^{-1}B)$ gives exact diagonal capacities at every place, yielding $DB_K(A, B) / k = h_2([1 : \alpha]) := \frac{1}{2}\sum_{v \mid \infty} n_v \log(1 + |\alpha|_v^2) + \sum_{w < \infty} n_w \log\max(1, |\alpha|_w)$ for any root $\alpha$ of $\chi_{A^{-1}B}$. By the product formula and Kronecker's theorem, $h_2([1 : \alpha]) = \frac{1}{2}\log 2$ holds if and only if $\alpha$ is a root of unity. Since Euler's totient $\varphi(n)$ is even for all $n \ge 3$, no root of unity has odd degree $k > 1$ over $\QQ$; hence by Northcott's theorem, $\inf\{DB_\QQ(A, B) : (A, B) \in \Mat_k(\QQ)^2 \text{ strictly full}\} > \frac{k}{2}\log 2$ for every odd $k > 1$.
+\end{proof}
+
+% ==============================================================================
+\section{Excess Rank Two and the Exact Unconditional Minimum in Dimension Four}\label{sec:excess2-dim4}
+
+In this section we prove Theorem~\ref{thm:strict-exact}(2) (the mixed-rank simplex bound $DB(M) \ge g(D)$ and the exact rank-one minimum $W_{D-1}$ for $R = D + 2$) and the $D = 4$ part of Theorem~\ref{thm:strict-exact}(3) ($\mu_{\mathrm{sf}}(4) = g(4) = \log(16/5)$). The finite rational inequalities required by both arguments are certified without floating-point arithmetic by the standalone Python script \texttt{scripts/verify\_dim4\_bounds.py}.
+
+\subsection{Complementary Cauchy--Binet bound and mixed-rank excess two}\label{subsec:excess2-mixed}
+
+Let $h(u) := -u \log u$ on $[0, 1]$ (with $h(0) = 0$). We first establish a general complementary Cauchy--Binet entropy inequality.
+
+\begin{lemma}[Complementary Cauchy--Binet entropy bound]\label{lem:comp-cb}
+Let $M \in \Mat_D(K)^m$ be full with $N = D + k$ rank-one slots. Suppose there is a family $\mathcal{S}$ of $D$-subsets $S \subseteq \{1, \dots, N\}$ indexing nonzero algebraic determinant coefficients $c_S \in K^\times$ of $\det(\sum_i z_i M_i)$, equipped with a probability distribution $\lambda$ having inclusion marginals $p_j := \Pr_\lambda(j \in S)$ and omission marginals $q_j := 1 - p_j$. Assume that at every infinite place $v \mid \infty$ the transformed tuple can be split into $N$ rank-one slots of total squared Frobenius norm equal to $\sum_i \|H \sigma_v(M_i) G\|_F^2$ such that each $c_S$ factors as a single product of the corresponding left and right $D \times D$ slot minors. Then
+\begin{equation}\label{eq:comp-cb}
+  DB_K(M) \;\ge\; \sum_{j=1}^N \left[h(q_j) - \frac{1}{2} h(p_j)\right].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At a fixed $v \mid \infty$ and $H, G \in \GL_D(\CC)$ normalized to $\sum_{j=1}^N s_j^2 = D$ (where the $j$-th rank-one slot is $s_j u_j v_j^T$ with $\|u_j\|_2 = \|v_j\|_2 = 1$), assume without loss of generality $p_j > 0$ (otherwise omit unused slots or pass to a limit). Form the $D \times N$ matrices $X := [\sqrt{p_j}\, u_j]_j$ and $Y := [\sqrt{p_j}\, v_j]_j$. Since $\tr(X X^*) = \tr(Y Y^*) = \sum_j p_j = D$, AM--GM gives $\det(X X^*) \le 1$ and $\det(Y Y^*) \le 1$. Orthonormalize the rows of $X$ (resp.\ $Y$) via $X = R_X \widetilde{X}$ with $|\det R_X| = \sqrt{\det(X X^*)} \le 1$ and $\widetilde{X} \widetilde{X}^* = I_D$, and complete $\widetilde{X}$ to a unitary $N \times N$ matrix by a $k \times N$ orthogonal complement $\widetilde{X}^\perp$ with column squared norms $d_j^X$ ($\sum_j d_j^X = k$), and identically for $Y$. By Jacobi's complementary-minor identity and Hadamard's inequality, $|\det X_S| \le |\det \widetilde{X}_S| = |\det \widetilde{X}^\perp_{S^c}| \le \prod_{j \notin S} \sqrt{d_j^X}$ and $|\det Y_S| \le \prod_{j \notin S} \sqrt{d_j^Y}$. Setting $d := |\det(HG)|$,
+\[
+  d |c_S| \;\le\; \left(\prod_{j \in S} \frac{s_j}{p_j}\right) \prod_{j \notin S} \sqrt{d_j^X d_j^Y}.
+\]
+Taking the $\lambda$-weighted geometric mean over $S \in \mathcal{S}$ and applying weighted AM--GM to $\sum_j s_j^2 = D$ (weights $p_j / D$) and $\sum_j d_j^X = \sum_j d_j^Y = k$ (weights $q_j / k$) yields $\prod_j s_j^{p_j} \le \prod_j p_j^{p_j / 2}$ and $\prod_j (d_j^X)^{q_j} \le \prod_j q_j^{q_j}$ (and likewise for $Y$), whence
+\[
+  d \prod_{S \in \mathcal{S}} |c_S|_v^{\lambda_S} \;\le\; \prod_{j=1}^N p_j^{-p_j / 2} q_j^{q_j}.
+\]
+At every finite place $w < \infty$, the unsplit algebraic coefficient $c_S$ satisfies the ordinary ultrametric determinant inequality $|\det(HG)|_L |c_S|_w \le (\max_i \|H \iota(M_i) G\|_\infty)^D$. Taking logarithms, weighting by $n_v$, and summing over all places via the product formula \eqref{eq:product-formula} proves \eqref{eq:comp-cb}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict-exact}(2)(a) (excess rank two, arbitrary slice ranks)]
+Let $M \in \Mat_D(K)^m$ ($D \ge 2$) be strictly full with $R = D + 2$ (so $k = 2$ and every nonzero slice has rank $1$ or $2$). Construct the $2$-dimensional Gale dual tuple $N = (N_1, \dots, N_m) \in \Mat_2(K)^m$ from Proposition~\ref{prop:gale-duality}, which is strictly full over $K$ with $\rk(N_i) = r_i$. By Jacobi's complementary-minor identity, there exists $c \in K^\times$ such that
+\[
+  \det\!\left(\sum_{i=1}^m z_i M_i\right) \;=\; c \left(\prod_{i=1}^m z_i^{r_i}\right) \det\!\left(\sum_{i=1}^m z_i^{-1} N_i\right).
+\]
+Form a set of $D + 2$ slots by assigning two slots to each rank-$2$ slice and one slot to each rank-$1$ slice, and build a graph $G$ on these $D + 2$ slots from nonzero complementary determinant coefficients:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For each rank-$2$ slice $i$, include the edge between its two slots corresponding to $\det N_i \in K^\times$.
+  \item For each pair of rank-$1$ slices $i \ne j$ with nonzero mixed coefficient $[t_i t_j]\det(\sum t_r N_r) \ne 0$, include the edge $\{i, j\}$.
+  \item Consider the set $\mathcal{I}$ of rank-$1$ slots still isolated after steps (1)--(2). Write $N_i = a_i b_i^T$ for $i \in \mathcal{I}$. Two rank-$1$ slices $i, j \in \mathcal{I}$ have zero mixed determinant if and only if $a_i \parallel a_j$ or $b_i \parallel b_j$. Consequently, all slices in $\mathcal{I}$ either share a single common left line $K a_*$ or share a single common right line $K b_*$ (if two have distinct left lines, their right lines coincide, and every third slice must share that same right line). For each $i \in \mathcal{I}$, strict fullness of $N$ on $\ker N_i$ guarantees a rank-$2$ slice $j(i)$ with nonzero mixed coefficient $[t_i t_{j(i)}]\det(\sum t_r N_r) \ne 0$.
+\end{enumerate}
+At each infinite place $v \mid \infty$, we split every rank-$2$ slice $H_v \sigma_v(M_j) G_v$ into two rank-$1$ slots via an orthonormal basis of its $2$-dimensional intermediary space $W_j$ (equipped with the metric pulled back from its injective left factor, or dual right factor), which preserves $\|H_v \sigma_v(M_j) G_v\|_F^2$ identically. In the common-covector case $b_i \parallel b_*$, because $L_j : K^2 \xrightarrow{\sim} W_j$ is an isomorphism, choose a unit coordinate covector of $W_j$ whose pullback is proportional to $b_*$ and complete to an orthonormal basis of $W_j$; this simultaneously annihilates one of the two rank-$1$ mixed minors for every $i \in \mathcal{I}$ attached to $j$, so the algebraic coefficient $[t_i t_j]\det(\sum t_r N_r)$ evaluates to a \emph{single} rank-$1$ minor product at $v \mid \infty$! (The common-vector case is dual.) Attaching each $i \in \mathcal{I}$ to the surviving slot of $j(i)$ produces a graph $G$ on $D + 2$ slots with no isolated vertices satisfying all hypotheses of Lemma~\ref{lem:comp-cb} (note that at finite places only the unsplit algebraic coefficients of $\det(\sum z_i M_i)$ are used).
+
+Take an inclusion-minimal edge cover of $G$. Every component is a star (including single edges); let $L \ge 1$ be the number of edges and $b + 1 \ge 1$ the number of stars, so $D + 2 = L + b + 1$, i.e.\ $D = L + b - 1$ (with $1 \le b + 1 \le L$, so $0 \le b \le L - 1$, and $L \ge 2$ since $D \ge 2$). Assign uniform probability $1/L$ to each of the $L$ edges in Lemma~\ref{lem:comp-cb}. The $L$ leaf slots each have omission marginal $q = 1/L$ and contribute
+\[
+  L\left[h\!\left(\frac{1}{L}\right) - \frac{1}{2} h\!\left(1 - \frac{1}{L}\right)\right]
+  \;=\; \log L - \frac{L - 1}{2}\log\!\left(1 + \frac{1}{L - 1}\right)
+  \;=\; g(L - 1)
+\]
+(with $g(1) := \frac{1}{2}\log 2$ when $L = 2$). The $b + 1$ star centers have omission marginals $w_1, \dots, w_{b+1} \ge 1/L$ with $\sum_{j=1}^{b+1} w_j = 1$. For every probability vector $w$, we have $\sum_j h(1 - w_j) \le \sum_j h(w_j)$ (indeed $\phi(t) := h(t) - h(1 - t)$ is concave and nonnegative on $[0, 1/2]$ with $\phi(0) = 0$ and $\phi(1 - t) = -\phi(t)$, so if some $w_{j_0} > 1/2$, subadditivity gives $\sum_{j \ne j_0} \phi(w_j) \ge \phi(1 - w_{j_0}) = -\phi(w_{j_0})$). Hence the centers contribute at least $\frac{1}{2}\sum_j h(w_j)$, which by concavity of $h$ on $\{w_j \ge 1/L, \sum w_j = 1\}$ is minimized at $b$ entries equal to $1/L$ and one entry equal to $(L - b)/L$, yielding
+\[
+  DB_K(M) \;\ge\; g(L - 1) + \frac{1}{2}\left[\log L - \frac{L - b}{L}\log(L - b)\right].
+\]
+It remains to check
+\begin{equation}\label{eq:star-cover}
+  g(L - 1) + \frac{1}{2}\left[\log L - \frac{L - b}{L}\log(L - b)\right] \;\ge\; g(L + b - 1)
+  \qquad (L \ge 2,\; 0 \le b \le L - 1).
+\end{equation}
+The case $b = 0$ is trivial equality. For $L \ge 8$ and $1 \le b \le L - 1$, concavity gives $\log L - \frac{L - b}{L}\log(L - b) \ge \frac{b}{L}\log L \ge \frac{2 b}{L}$ (since $\log 8 > 2$), while $d \mapsto d\log(1 + 1/d)$ is increasing, so $g(L + b - 1) - g(L - 1) \le \log\frac{L + b}{L} \le \frac{b}{L}$, proving \eqref{eq:star-cover}. For the remaining finite range $2 \le L \le 7$, $1 \le b \le L - 1$, exponentiating \eqref{eq:star-cover} by $2 L$ gives the exact rational inequality
+\[
+  \bigl(e^{2 g(L - 1)}\bigr)^L \cdot \frac{L^L}{(L - b)^{L - b}} \;\ge\; \bigl(e^{2 g(L + b - 1)}\bigr)^L,
+  \qquad
+  e^{2 g(d)} = (d + 1)^2 \left(\frac{d}{d + 1}\right)^{\!d},
+\]
+verified across all $21$ pairs $(L, b)$ by \texttt{check\_stars()} in \texttt{scripts/verify\_dim4\_bounds.py}.
+\end{proof}
+
+\subsection{Exact rank-one minimum \texorpdfstring{$W_{D-1}$}{W\_\{D-1\}} for \texorpdfstring{$R = D + 2$}{R = D + 2}}\label{subsec:excess2-rank1}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict-exact}(2)(b)]
+Let $M = (u_1 v_1^T, \dots, u_{D+2} v_{D+2}^T) \in \Mat_D(K)^{D+2}$ be strictly full of rank sum $D + 2$, and set $n := D - 1 \ge 1$. As in Proposition~\ref{prop:dim3-11111}, the $2$-dimensional kernels of $[u_1 \;\cdots\; u_{D+2}]$ and $[v_1 \;\cdots\; v_{D+2}]$ assign to each label $i \in \{1, \dots, D + 2\}$ nonzero Gale dual vectors $g_i^U, g_i^V \in K^2 \setminus \{0\}$ such that a $D$-subset $\{a, b\}^c$ is a basis of $\{u_i\}$ (resp.\ $\{v_i\}$) if and only if $g_a^U \nparallel g_b^U$ (resp.\ $g_a^V \nparallel g_b^V$).
+
+Form the bipartite multigraph $\Gamma$ whose left vertices are the parallel classes of $g^U$, whose right vertices are the parallel classes of $g^V$, and whose $D + 2$ edges correspond to the labels $i \in \{1, \dots, D + 2\}$. Strict fullness translates directly into two graph obstructions:
+\begin{itemize}
+  \item Every vertex of $\Gamma$ has degree $\le D$ (if $D + 1$ vectors $g_i^U$ were parallel, the remaining $u_{i_0}$ would vanish).
+  \item No single left vertex $A$ and right vertex $B$ together cover all $D + 2$ edges (otherwise setting $I := \{i : g_i^U \in A\}$ and $J := \{i : g_i^V \in B\}$ would give $I^c \subseteq J$, $\dim\operatorname{span}\{u_i : i \in I^c\} \le |I^c| - 1$ when $|I| \ge 2$ or $I = \emptyset$, and $\dim\operatorname{span}\{v_i : i \in J^c\} \le |J^c| - 1$, producing a proper nonzero subspace $U_0 = \bigcap_{i \in I} \ker v_i^T$ violating strict fullness).
+\end{itemize}
+We coarsen the left and right partitions into two nonempty classes each (which only restricts allowed bases and hence gives a valid lower bound) so that the induced $2 \times 2$ cell-count matrix has either (I) two diagonal nonempty cells of sizes $a, b \ge 2$ ($a + b = D + 2$, \emph{aligned case}), or (II) four nonempty cells of sizes $a_1, a_2$ on one diagonal and $b_1, b_2$ on the other ($a_1 + a_2 + b_1 + b_2 = D + 2$, \emph{four-cell case}): if $\Gamma$ is disconnected and its components partition into two groups each of $\ge 2$ edges, put each group in one diagonal cell (aligned); otherwise $\Gamma$ has a giant connected component plus possibly isolated edges. If the giant contains a $4$-cycle or a simple path on $5$ vertices, $2$-coloring each side places all $4$ cells nonempty; otherwise the giant is a double star, which violates the row$+$column covering obstruction unless an isolated edge exists and the giant has a $3$-edge path, in which case the isolated edge supplies the fourth nonempty cell.
+
+Recall the rank-one entropy lower bound \eqref{eq:rank1-entropy} (the exact proof of Proposition~\ref{prop:dim3-11111} extends verbatim to every $D \ge 2$): for probability distributions $\mu$ on bases of $\{u_i\}$ and $\nu$ on bases of $\{v_i\}$ with identical omission marginals $q_i := 1 - p_i$ ($\sum_i q_i = 2$),
+\[
+  DB_K(M) \;\ge\; \frac{1}{2}\Bigl(H(\mu) + H(\nu) - \sum_{i=1}^{D+2} h(1 - q_i)\Bigr).
+\]
+Choosing $\mu$ (resp.\ $\nu$) to omit one label independently from each of the two left (resp.\ right) classes with uniform weight inside each cell yields $H(\mu) = H(\nu) = \sum_{i=1}^{D+2} h(q_i)$, giving
+\[
+  DB_K(M) \;\ge\; \sum_{i=1}^{D+2} F(q_i),
+  \qquad
+  F(z) \;:=\; -z\log z + \frac{1}{2}(1 - z)\log(1 - z).
+\]
+Set $h_{\mathrm{cell}}(a, z) := a F(z / a)$ for integers $a \ge 1$ and $z \in (0, 1]$. Direct differentiation shows $\frac{\partial^2}{\partial a^2} h_{\mathrm{cell}}(a, z) \le 0$ for all $a \ge 2$, while $\frac{d^2}{dz^2}\bigl[2 h_{\mathrm{cell}}(2, z) - h_{\mathrm{cell}}(1, z) - h_{\mathrm{cell}}(3, z)\bigr] = \frac{1}{2 - z} - \frac{1}{2(1 - z)} - \frac{1}{2(3 - z)} \le 0$ with value $0$ at $z = 0$ and limit $\ge 0$ as $z \to 1^-$, so $a \mapsto h_{\mathrm{cell}}(a, z)$ is discretely concave on integers $a \ge 1$.
+\begin{itemize}
+  \item \emph{Four-cell case:} Assign total omitted mass $x \in (0, 1)$ to each of the two cells $(a_1, a_2)$ on the first diagonal and $1 - x$ to each of the two cells $(b_1, b_2)$ on the second diagonal, distributed uniformly within each cell. Writing $a + 1 := a_1 + a_2$ and $b + 1 := b_1 + b_2$ (so $a + b = D$, assuming $a \ge b \ge 1$), discrete concavity of $h_{\mathrm{cell}}(\cdot, z)$ minimizes each diagonal at $(a, 1)$ and $(b, 1)$, giving the lower bound
+  \[
+    f_{a,b}(x) \;:=\; h_{\mathrm{cell}}(a, x) + F(x) + h_{\mathrm{cell}}(b, 1 - x) + F(1 - x).
+  \]
+  We have $f'_{a,b}(x) = \log\frac{a}{b} + \frac{3}{2}\log\frac{1 - x}{x} + \frac{1}{2}\log\frac{1 - (1-x)/b}{1 - x/a}$ and $f''_{a,b}(x) < 0$, so the unique maximizer $x^* \in (0, 1)$ satisfies $x^* \in [1/2, a/D]$ (by checking the signs of $f'_{a,b}(1/2) \ge 0$ and $f'_{a,b}(a/D) \le 0$). Along $a + b = D$, the envelope derivative with respect to $a$ is $J(x^*/a) - J((1 - x^*)/b) \le 0$, where $J(z) := \frac{3}{2} z + \frac{1}{2}\log(1 - z)$ is increasing on $[0, 1/2]$ and $x^*/a \le 1/D \le (1 - x^*)/b$. Hence $\max_x f_{a,b}(x)$ is minimized at $a = D - 1 = n$, $b = 1$, where $f_{n,1}(x) = n F(x/n) - \frac{3}{2}(1 - x)\log(1 - x)$ and $f'_{n,1}(x) = 0 \iff n^2(1 - x)^3 = x^2(1 - x/n)$, giving $DB_K(M) \ge W_n$.
+  \item \emph{Aligned case:} Choosing $q_i = 1/a$ on the first cell and $q_i = 1/b$ on the second yields $h_{\mathrm{cell}}(a, 1) + h_{\mathrm{cell}}(b, 1) \ge h_{\mathrm{cell}}(2, 1) + h_{\mathrm{cell}}(D, 1)$ by discrete concavity. Comparing with $W_n$ via $\frac{\partial}{\partial a} h_{\mathrm{cell}}(a, z)$ (increasing in $z/a \le 1/2$, while the maximizer $x^*$ of $W_n$ satisfies $x^* \le n/(n+1)$) gives $h_{\mathrm{cell}}(2, 1) + h_{\mathrm{cell}}(n+1, 1) \ge W_n$.
+\end{itemize}
+For $D = 2$ ($n = 1$), the stationarity equation gives $x = 1/2$ and $W_1 = \log 2 = g(2)$. For $D \ge 3$ ($n \ge 2$), testing $x = \frac{n}{n + 2}$ yields
+\[
+  W_n - g(D) \;\ge\; \frac{1}{n + 2}\left[\log\!\left(\frac{n + 2}{8}\right) - (n + 1)\log\!\left(1 - \frac{1}{n + 2}\right)\right] \;>\; 0,
+\]
+and expanding $n^2(1 - x)^3 = x^2(1 - x/n)$ as $n \to \infty$ gives $1 - x = n^{-2/3} + O(n^{-4/3})$ and $W_{D-1} - g(D) = \frac{3}{2} D^{-2/3} - 2 D^{-1} + O(D^{-4/3})$.
+
+\emph{Exact extremizer.} For $M_{\mathrm{star}}^{(D)} = (E_{11}, \dots, E_{DD}, e_1 u^T, u e_1^T)$ with $u = (0, 1, \dots, 1)^T$, $\sum_{r=1}^D E_{rr} = I_D$ gives $q_p = 1$ at every prime $p$ and implies any tight subspace must be a coordinate subspace, which the star edges $e_1 u^T, u e_1^T$ forbid; hence $M_{\mathrm{star}}^{(D)}$ is strictly full. At $\infty$, let $x \in (0, 1)$ solve $n^2(1 - x)^3 = x^2(1 - x/n)$ and put $h := \sqrt{1 - x}$, $c := \sqrt{1 - x/n}$, $a := (1 - x)/c$, $b := 1/c$. Taking the positive definite square root
+\[
+  H \;=\; G \;=\; \operatorname{diag}\!\bigl(h,\; b I_n + (a - b) J_n / n\bigr)^{1/2}
+\]
+makes the transformed tuple $H M_{\mathrm{star}}^{(D)} G$ doubly balanced ($\sum B_i B_i^* = \sum B_i^* B_i = I_D$) with $\det(HG) = h a b^{n-1} = (1 - x)^{3/2} (1 - x/n)^{-n/2}$. By Lemma~\ref{lem:doubly-balanced}, $DB_\QQ(M_{\mathrm{star}}^{(D)}) = -\frac{3}{2}\log(1 - x) + \frac{n}{2}\log(1 - x/n) = W_n$ (using $n^2(1 - x)^3 = x^2(1 - x/n)$). Merging $e_1 u^T$ and $u e_1^T$ into $e_1 u^T \pm u e_1^T$ (and optionally merging $E_{11} + E_{22}$) preserves block-diagonal balancing and achieves the same exact height $W_n$ in mixed rank $2$. Table~\ref{tab:g-vs-W} compares $g(D)$ and $W_{D-1}$ across selected dimensions.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$D$ & $3$ & $4$ & $5$ & $6$ & $12$ & $100$ \\
+\midrule
+$g(D)$ & $0.954771$ & $1.163151$ & $1.335956$ & $1.483458$ & $2.084693$ & $4.117604$ \\
+$W_{D-1}$ & $1.031719$ & $1.258853$ & $1.444540$ & $1.598066$ & $2.197882$ & $4.166446$ \\
+\bottomrule
+\end{tabular}
+\caption{Simplex minimum $g(D)$ ($R = D + 1$) versus exact rank-one excess-two minimum $W_{D-1}$ ($R = D + 2$).}
+\label{tab:g-vs-W}
+\end{table}
+
+\subsection{Exact unconditional minimum in dimension \texorpdfstring{$D = 4$}{D = 4}}\label{subsec:dim4-exact}
+
+We now establish $\mu_{\mathrm{sf}}(4) = g(4) = \log(16/5)$. For a strictly full tuple $M \in \Mat_4(K)^m$ of rank sum $R$:
+\begin{itemize}
+  \item $R = 5$ is settled by Theorem~\ref{thm:strict-exact}(1) ($DB \ge g(4)$, attained by $M_{\mathrm{simp}}^{(4)}$);
+  \item $R = 6$ is settled by Theorem~\ref{thm:strict-exact}(2)(a) ($DB \ge g(4)$).
+\end{itemize}
+It remains to prove $DB_K(M) > g(4)$ whenever $R \ge 7$. We refine the two-filtration Bruhat method of Proposition~\ref{prop:two-filt-comp} by retaining quantitative Arakelov degree gains along the quotient and image spaces of each slice.
+
+\begin{lemma}[Quantitative subspace-height and simplex-row inequalities]\label{lem:quant-subspace}
+Let $E$ be an adelically metrized $d$-dimensional vector space over $K$, and write $h(W) := -2\deg_{E^*}(W) = 2(\deg_E(E) - \deg_E(W^\perp))$ for subspaces $W \subseteq E^*$ with induced dual metric.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Simplex-row bound)} If $W_1, \dots, W_{r+1} \subset E^*$ \textup{(}$d = r$\textup{)} are $r + 1$ lines such that every $r$-subset spans $E^*$, then
+  \[
+    \sum_{i=1}^{r+1} h(W_i) \;\ge\; \frac{r + 1}{r} h(E^*) + C_r^*,
+    \qquad
+    C_r^* \;:=\; \frac{r + 1}{r}\log\!\left(\frac{r^r}{(r + 1)^{r - 1}}\right).
+  \]
+  In particular, $C_2^* > 0.4315$ and $C_3^* > 0.6976$.
+  \item \textup{(Non-simplex incidence bound)} Let $W_1, \dots, W_m \subset E^*$ be subspaces of total dimension $R' := \sum_{i=1}^m \dim W_i$ satisfying $\sum_{i=1}^m \dim(W_i \cap L) \le \frac{R'}{d}\dim L$ for every $L \subseteq E^*$. Then
+  \[
+    \sum_{i=1}^m h(W_i) \;\ge\; \frac{R'}{d} h(E^*) +
+    \begin{cases}
+      1/3 > 0.30 & \text{if } (d, R') = (3, 5), \\
+      21/88 > 0.22 & \text{if } (d, R') = (4, 7).
+    \end{cases}
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Apply unit-row Cauchy--Binet and $r$-term trace AM--GM to the $r + 1$ maximal minors of the $r + 1$ lines at each $v \mid \infty$, together with the ultrametric minor bounds at $w < \infty$, and sum via the product formula \eqref{eq:product-formula}.
+
+(2) Put $\lambda := R' / d < 2$; the incidence bound forces $W_i \cap W_j = \{0\}$ for all $i \ne j$. Let $x_1 \ge \dots \ge x_d$ be twice the HN slopes of $E$, $C_r := \sum_i \rk(W_i|_{E_r})$ on the $r$-dimensional HN prefix $E_r$, and $B := \lambda h(E^*) + \sum_{r < d} (C_r - \lambda r)(x_r - x_{r+1})$. By HN subspace semistability, $S := \sum_i h(W_i) \ge B$; put $\eta := S - B \ge 0$. At each $v \mid \infty$, letting $P_{i,v}$ be the orthogonal projection onto $W_i$, the principal-angle bound $-\log(1 - \cos^2 \theta) \ge \cos^2 \theta$ gives $h(W_i) + h(W_j) - h(W_i + W_j) \ge \sum_{v \mid \infty} n_v \tr(P_{i,v} P_{j,v})$ (finite-place supermodularity is nonnegative). Summing over $i < j$ and applying trace Cauchy--Schwarz gives $\sum_{i < j} [h(W_i) + h(W_j) - h(W_i + W_j)] \ge \frac{1}{2} R'(\lambda - 1)$. Conversely, let $L_r$ be the sum over pairs $i < j$ of the intersection dimensions of the restrictions of $W_i, W_j$ to $E_r^*$; applying the HN lower bound to every $W_i + W_j$ bounds the same left-hand side above by $(m - 1)\eta + \sum_{r < d} L_r(x_r - x_{r+1})$. Checking every integer incidence configuration under $\sum_i \dim(W_i \cap L) \le \lambda \dim L$ gives $L_r \le 5(C_r - \lambda r)$ for $(d, R') = (3, 5)$ and $L_r \le 11(C_r - \lambda r)$ for $(d, R') = (4, 7)$: for $r = 1$, $L_1 = \binom{C_1}{2}$; for $d = 3, r = 2$, $C_2 = 4$ gives $L_2 \le 3$ (a multiplicity-$3$ projected line would pull back to a plane of incidence $\ge 4 > 10/3$) and $C_2 = 5$ gives $L_2 \le 6$; for $d = 4, r = 2$, $C_2 = 4$ gives $L_2 \le 3$; for $d = 4, r = 3$, pairwise projected intersections have dimension $\le 1$, so $C_3 = 6$ gives $L_3 \le 6$ (no line of multiplicity $\ge 3$ as its pullback plane has incidence $\le 7/2$) and $C_3 = 7$ gives $L_3 \le 15$. Since $m - 1 \le R' - 1 \le 5$ (resp.\ $11$), combining both bounds yields $S - \lambda h(E^*) \ge \frac{1}{5} \cdot \frac{5}{2} \cdot \frac{2}{3} = \frac{1}{3}$ for $(3, 5)$ and $\ge \frac{1}{11} \cdot \frac{7}{2} \cdot \frac{3}{4} = \frac{21}{88}$ for $(4, 7)$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:strict-exact}(3) for $D = 4$]
+Let $M \in \Mat_4(K)^m$ be strictly full with $R \ge 7$, and let $P$ be a finitely contractive, vertically balanced pair normalized to $\deg_E(K^4) = \deg_F(K^4) = 0$ with $T := \sum_{v \mid \infty} n_v \sum_i \|A_{i,v}\|_F^2 \le 4 e^{x_P / 2}$ ($x_P \to DB_K(M)$). Set $x_i := 2 a_i$ and reversed target slopes $y_i := -2 b_{5 - i}$ ($1 \le i \le 4$), both nonincreasing with sum zero. Write $a := x_1 - x_2$, $b := x_2 - x_3$, $c := x_3 - x_4$, $u := a + b + c$, $v := b + c$, $w := c$, $V_X := a + 2b + 3c = -4 x_4$, and symmetrically $V_Y := -4 y_4$, $V := (V_X + V_Y) / 2$, and $p := e^{x_4 + y_4} = e^{-V / 2}$.
+
+\emph{Step 1: Quotient/image Bruhat comparison (preserving simultaneous degree gains).}
+In the full-space Bruhat basis of Proposition~\ref{prop:two-filt-comp}, a kernel column placed after a pivot column can absorb part of the supermodular degree gain, so full-space pivot jumps need not dominate $\deg E_r - \deg(E_r \cap \ker M_i)$. We avoid this obstruction completely by applying the threshold-minor comparison directly to the induced isomorphism
+\[
+  \overline{M}_i \;:\; E / K_0 \;\longrightarrow\; I,
+  \qquad K_0 := \ker M_i,\quad I := \im M_i,
+\]
+equipped with the quotient metric on $E / K_0$ and the induced metric on $I$, using the inherited flags $(E_r + K_0)/K_0$ and $F_s \cap I$ together with the images of the original Bruhat pivot columns and rows in their exact original orders (keeping all partial counts $f_{M_i}(u, v)$ identical). At $v \mid \infty$, orthogonal compression implies $\overline{M}_i$ has the exact same nonzero singular values as $M_i$; at $w < \infty$, a max-pivot adapted basis lifts every quotient vector norm-preservingly, keeping $\overline{M}_i$ finitely contractive. Upper-triangularity in the inherited orders preserves every threshold minor as a whole, yielding the linearized comparison with the quotient/image single-step degree jumps $\widehat{c}_h$ and $\widehat{d}_h$. For consecutive refined spaces $U^- \subset U$ and $V^- \subset V$ at a pivot (where $U \cap (U^- + K_0) = U^-$ and $V^- + (V \cap I) = V$), supermodularity gives
+\begin{align*}
+  \widehat{c}_h &\;=\; \deg(U + K_0) - \deg(U^- + K_0) \;\ge\; \deg U - \deg U^- \;=\; c_h, \\
+  \widehat{d}_h &\;=\; \deg(V \cap I) - \deg(V^- \cap I) \;\le\; \deg V - \deg V^- \;=\; d_h.
+\end{align*}
+Hence every source terminal-sum inequality and target initial-sum inequality of Proposition~\ref{prop:two-filt-comp} remains nonnegative, while at every complete HN boundary the jumps telescope cleanly to the restricted row-space heights on both sides simultaneously:
+\begin{align*}
+  2 \sum_{\mathrm{col} \le r} \widehat{c}_h
+  &\;=\; 2\bigl(\deg(E_r + K_0) - \deg K_0\bigr)
+   \;\ge\; 2\bigl(\deg E_r - \deg(E_r \cap K_0)\bigr)
+   \;=\; h\bigl(\operatorname{row}(M_i|_{E_r})\bigr), \\
+  -2 \sum_{\mathrm{row} > s} \widehat{d}_h
+  &\;=\; 2\bigl(\deg(F_s \cap I) - \deg I\bigr)
+   \;\ge\; 2\bigl(\deg F_s - \deg(F_s + I)\bigr)
+   \;=\; h\bigl(\operatorname{row}(M_i^T|_{F_s^\perp})\bigr).
+\end{align*}
+
+\emph{Step 2: Prefix height estimates and disjoint-axis accounting.}
+Let $C_r := \sum_i \rk(M_i|_{E_r})$ and $S_r := \sum_i h(\operatorname{row}(M_i|_{E_r}))$. Strict fullness gives $C_r \ge r + 1$ for every proper nonzero $U$, and deleting any slice leaves an injective stack, so any restriction with $C_r = r + 1$ is a simplex of $r + 1$ lines. Define
+\begin{align*}
+  d &\;:=\; 0.4315 - \frac{a}{2}, &
+  e &\;:=\; 0.6976 - \frac{2a + b}{3}, \\
+  f &\;:=\; \min\!\left\{d,\; 0.30 - \frac{a - b}{3}\right\}, &
+  g_0 &\;:=\; \min\!\left\{e,\; f + c,\; 0.22 + \frac{-a + 2b + 5c}{4}\right\},
+\end{align*}
+where all terminating decimals denote exact rational numbers. Lemma~\ref{lem:quant-subspace} (handling non-simplex sub-arrangements in $C_3 = 5$ and $R = 7$ by projecting onto a minimal-incidence plane or hyperplane and paying the annihilator height by superadditivity) yields, at actual HN boundaries:
+\begin{align*}
+  C_2 = 3 &\implies S_2 \ge 2x_1 + x_2 + d, &
+  C_3 = 4 &\implies S_3 \ge 2x_1 + x_2 + x_3 + e, \\
+  C_3 = 5 &\implies S_3 \ge 2x_1 + x_2 + 2x_3 + f, &
+  R = 7 &\implies S_4 \ge x_1 + 2x_4 + g_0.
+\end{align*}
+Put $X_i := e^{x_i - x_4}$, $Y_j := e^{y_j - y_4}$ ($X_4 = Y_4 = 1$), $\Delta X_i := X_i - X_{i+1}$, $\Delta Y_j := Y_j - Y_{j+1}$ ($i, j < 4$). Relative to the baseline table placing unit mass at $(1, 3), (2, 2), (3, 1)$ (the three central terms), $(1, 4), (4, 1)$ (the two endpoints), and $R - 5 \ge 2$ units at $(4, 4)$, let $D_{rs}$ be the cumulative count excess in reversed indexing. Two-dimensional summation by parts decomposes the pivot energy excess over this baseline cleanly as
+\[
+  \sum_{i < 4} D_{i4} \Delta X_i \;+\; \sum_{j < 4} D_{4j} \Delta Y_j \;+\; \sum_{i, j < 4} D_{ij} \Delta X_i \Delta Y_j,
+\]
+with every term nonnegative and the source axis ($D_{i4} \Delta X_i$) completely disjoint from the target axis ($D_{4j} \Delta Y_j$) and the three central terms! On the source side, using the minimum weight $X_r$ on the first $r$ complete HN layers and $\delta_i \Delta X_i \ge X_r \delta_i (x_i - x_{i+1})$ ($\delta_i := C_i - i - 1$ at actual boundaries) to cover the excess baseline degree terms, the source endpoint plus retained source-axis and source-degree gains contribute at least $p L(a, b, c)$, where (writing $m_0 := \min\{e^b - 1,\; e^b \max(0, d)\}$):
+\begin{itemize}
+  \item if $C_3 = 4$: $L \ge e^c(e^{a+b} + \max(m_0, e))$;
+  \item if $C_3 = 5$: $L \ge e^c(e^{a+b} + 1 + \max(m_0, f)) - 1$;
+  \item if $C_3 \ge 6$ and $C_2 = 3$: $L \ge e^c(e^{a+b} + 2 + e^b \max(0, d)) - 2$;
+  \item if $C_3 \ge 6$, $C_2 \ge 4$, and $R = 7$: $L \ge e^u + \max\{e^v + e^w - 2,\; g_0\}$;
+  \item if $C_3 \ge 6$, $C_2 \ge 4$, and $R \ge 8$: allocating $\frac{1}{2}$ of one extra $(4, 4)$ corner unit to each side gives $L \ge e^u + e^v + e^w - \frac{3}{2}$, leaving at least $2p$ at $(4, 4)$.
+\end{itemize}
+Whenever a prefix cuts a tied HN layer, its axis increment vanishes and the higher-count branch applies without invoking an unavailable prefix height bound. The target side yields the identical bound $p L(a', b', c')$ simultaneously from the disjoint target axis and $-\widehat{d}_h$ jumps.
+
+\emph{Step 3: Exact rational interval certificate and final minimization.}
+Set $A := 1.0778$ and $B := 0.988$. We certify
+\begin{equation}\label{eq:dim4-L-bound}
+  L(a, b, c) \;\ge\; A + B V_X
+\end{equation}
+across all five branches via \texttt{scripts/verify\_dim4\_bounds.py} (pure Python \texttt{fractions.Fraction} arithmetic, order-$24$ Taylor lower bound and justified $+10^{-8}$ upper majorant for $\exp$ on $[0, 4]$):
+\begin{itemize}
+  \item For the first two branches, minimizing $c \mapsto e^c M - B(a + 2b + 3c)$ reduces \eqref{eq:dim4-L-bound} to $e^{a+b} + \max(m_0, e) > 1.5686\, e^{(a+2b)/3}$ and $e^{a+b} + 1 + \max(m_0, f) > 2.1981\, e^{(a+2b)/3}$, while the third branch reduces to $e^{a+b} + e^b \max(0, d) > A + B(a + 2b)$ (since its $c$-derivative is $\ge 3 > 3B$). All three hold trivially for $2a + b \ge 4$ and are certified on $[0, 4]^2$ by $3{,}309$ exact rational boxes (max depth $15$).
+  \item For the fourth branch ($R = 7$), $e^u + e^v + e^w - 2 \ge 1 + V_X + V_X^2/6 > A + B V_X$ for $V_X \ge 0.7$, and the remaining region in $[0, 1]^3$ is certified by $66{,}473$ exact rational boxes (max depth $10$). For the fifth branch ($R \ge 8$), $e^u + e^v + e^w - \frac{3}{2} \ge \frac{3}{2} + V_X > A + B V_X$ immediately.
+\end{itemize}
+The three central terms $(1, 3), (2, 2), (3, 1)$ have product $p^{-1}$, so their sum is at least $3 p^{-1/3} = 3 e^{V / 6}$. Adding \eqref{eq:dim4-L-bound} on both sides and the remaining $2p$ corner units gives
+\[
+  T \;\ge\; 3 e^{V / 6} + (2 + 2 A + 2 B V) e^{-V / 2}.
+\]
+Setting $z := e^{V / 6} \ge 1$ and $W := 7.15542$, \texttt{check\_constants()} in \texttt{scripts/verify\_dim4\_bounds.py} certifies in exact rational arithmetic that $3 z^4 - W z^3 + 2 + 2 A + 12 B \log z > 0$ for all $z \ge 1$ (locating the unique local minimum on $(1, \infty)$ inside $[1.490452, 1.490453]$ via the positive-term series for $\log z$) and that $W^2 > 16 \cdot \frac{16}{5}$, i.e.\ $W > 4\sqrt{16/5} = 4 e^{g(4)/2}$. Hence $4 e^{DB_K(M)/2} \ge W > 4 e^{g(4)/2}$, proving $DB_K(M) > g(4)$ for all $R \ge 7$ and therefore $\mu_{\mathrm{sf}}(4) = g(4) = \log(16/5)$.
 \end{proof}
 
 % ==============================================================================
@@ -638,15 +1139,15 @@ Hence $q_v(M^{(d)}) = |\det(HG)|^{-1/d}$ and $e^{2 DB(M^{(d)})} = (\det(HG))^{-2
 
 
 % ==============================================================================
-\section{Machine Verification in Lean 4 and Open Problems}\label{sec:lean}
+\section{Machine Verification in Lean 4, Rational Certificate, and Open Problems}\label{sec:lean}
 
-The theorems in this companion paper are formalized in Lean~4 (v4.36.0) with Mathlib (v4.36.0) inside the shared \texttt{SharpOperatorGap} library (zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{native\_decide}, depending solely on \texttt{[propext, Classical.choice, Quot.sound]}):
+The Lean-verified results in this companion paper are formalized in Lean~4 (v4.36.0) with Mathlib (v4.36.0) inside the shared \texttt{SharpOperatorGap} library (16 modules, 64{,}531 lines, 586 public \texttt{theorem}/\texttt{lemma} declarations, 86 flagship \texttt{\#print axioms} checks, 3{,}713 audited \texttt{thmInfo} entries; zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{native\_decide}, depending solely on \texttt{[propext, Classical.choice, Quot.sound]}):
 
 \begin{table}[htbp]
 \centering
 \scriptsize
 \renewcommand{\arraystretch}{1.06}
-\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}p{0.24\textwidth}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.26\textwidth}p{0.27\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Paper Result} & \textbf{Lean Module} & \textbf{Lean Declarations} \\
 \midrule
@@ -654,20 +1155,29 @@ The theorems in this companion paper are formalized in Lean~4 (v4.36.0) with Mat
 \addlinespace[2pt]
 \textbf{Thm.~\ref{thm:D-all}}(1)--(2)(a)--(c),(3) & \texttt{TheoremD.lean} (Section~3; 7{,}052 lines total) & \texttt{all\_vertices\_coeff\_le\_gram\_at\_most\_two\_partial}, \texttt{all\_vertices\_sum\_sq\_le\_dim\_le\_two}, \texttt{all\_vertices\_dim3\_layer\_ineq}, \texttt{all\_vertices\_sum\_sq\_le\_dim3\_squarefree}, \texttt{all\_vertices\_sum\_sq\_le\_dim3\_m3}, \texttt{all\_vertices\_coeffwise\_obstruction\_3x3} \\
 \addlinespace[2pt]
-\textbf{Thm.~\ref{thm:two-filt}} ($D \ge 3$ bound $L_3$) \& $D = 3, R \ge 6$ bound & \texttt{Dim3AndTwoFiltration.lean} (7{,}105 lines) & \texttt{ky\_fan\_minor\_sq\_le\_prod\_top\_eigs}, \texttt{exists\_generalized\_bruhat\_bases}, \texttt{slice\_bruhat\_linearized\_bound}, \texttt{log\_two\_lt\_L3\_val}, \texttt{two\_filtration\_comparison\_bound}, \texttt{strictlyFull\_two\_filtration\_bound}, \texttt{dim3\_rankSum\_ge6\_DB\_ge} \\
+\textbf{Thm.~\ref{thm:two-filt}} ($D \ge 3$ bound $L_3$) \& $D = 3, R \ge 6$ bound & \texttt{Dim3AndTwoFiltration.lean} (8{,}481 lines) & \texttt{ky\_fan\_minor\_sq\_le\_prod\_top\_eigs}, \texttt{exists\_generalized\_bruhat\_bases}, \texttt{slice\_bruhat\_linearized\_bound}, \texttt{log\_two\_lt\_L3\_val}, \texttt{two\_filtration\_comparison\_bound}, \texttt{strictlyFull\_two\_filtration\_bound}, \texttt{dim3\_rankSum\_ge6\_DB\_ge} \\
 \addlinespace[2pt]
-\textbf{Thm.~\ref{thm:strict-exact}(2)} (exact $D = 3$ minimum $g(3)$ via $R = 5$) & \texttt{Dim3ExactMin.lean} (6{,}437 lines) & \texttt{DB\_ge\_half\_log\_of\_pow6\_bounds}, \texttt{dim3\_pattern\_221\_DB\_ge}, \texttt{dim3\_pattern\_2111\_DB\_ge}, \texttt{rank1\_entropy\_DB\_ge}, \texttt{dim3\_pattern\_11111\_DB\_ge}, \texttt{dim3\_strictlyFull\_DB\_ge\_g3} \\
+\textbf{Thm.~\ref{thm:strict-exact}(3)} (exact $D = 3$ minimum $g(3)$ via $R = 5$) & \texttt{Dim3ExactMin.lean} (6{,}437 lines) & \texttt{DB\_ge\_half\_log\_of\_pow6\_bounds}, \texttt{dim3\_pattern\_221\_DB\_ge}, \texttt{dim3\_pattern\_2111\_DB\_ge}, \texttt{rank1\_entropy\_DB\_ge}, \texttt{dim3\_pattern\_11111\_DB\_ge}, \texttt{dim3\_strictlyFull\_DB\_ge\_g3} \\
+\addlinespace[2pt]
+\textbf{Thm.~\ref{thm:asymptotics}(1),(3)}, \textbf{Prop.~\ref{prop:gale-duality}}, excess \& Cauchy--Schwarz bounds & \texttt{NuclearGaleDuality.lean} (4{,}777 lines) & \texttt{strictlyFull\_\allowbreak DB\_ge\_half\_log\_excess\_add\_one}, \texttt{nuclear\_\allowbreak pair\_deg\_diff\_ge\_log\_excess\_add\_one}, \texttt{galeDual\_\allowbreak nuclear\_transfer}, \texttt{strictlyFull\_\allowbreak nuclear\_deg\_diff\_ge\_log\_D\_add\_one}, \texttt{strictlyFull\_\allowbreak DB\_ge\_log\_D\_sub}, \texttt{strictlyFull\_\allowbreak uniform\_rank\_k\_DB\_ge} \\
+\addlinespace[2pt]
+\textbf{Thm.~\ref{thm:asymptotics}(2)} ($\frac{1}{2}\log(D+1) \le DB(M)$ \& $\mu_{\mathrm{sf}}(D) = \Theta(\log D)$) & \texttt{StrictlyFullAsymptotics.lean} (3{,}892 lines) & \texttt{compound\_slope\_le\_secant}, \texttt{exists\_reg\_minimizer}, \texttt{strictlyFull\_\allowbreak balanced\_pair\_ge\_half\_log\_D\_add\_one}, \texttt{strictlyFull\_\allowbreak DB\_ge\_half\_log\_D\_add\_one}, \texttt{strictlyFull\_\allowbreak asymptotic\_sharp\_bounds} \\
 \bottomrule
 \end{tabularx}
 \caption{Lean~4 verification map for this companion paper (\texttt{SharpOperatorGap}; zero \texttt{sorry}, standard axioms only).}
 \label{tab:lean-companion1}
 \end{table}
 
-\emph{Scope boundary.} Only two auxiliary sub-statements in this paper remain paper-only: the Zariski-genericity / capped-simplex support observation in Theorem~\ref{thm:D-all}(2)(d) (which then invokes the Lean-verified two-partial-slice theorem) and the symbolic multivariate determinant formula for $M^{(d)}$ in Proposition~\ref{prop:exact-families}(b)(ii) (while strict fullness, $q_w = 1$, and $e^{2 DB} = (1+u)^d/(1-u)$ are verified in \texttt{loopCycle\_DB\_eq}).
+\emph{Explicit verification scope boundary.} To maintain a clear boundary between machine-checked theorems and paper proofs:
+\begin{itemize}
+  \item \emph{Kernel-verified in Lean~4:} Theorem~\ref{thm:asymptotics}(1)--(2), the lower bound of Theorem~\ref{thm:asymptotics}(3), Theorem~\ref{thm:strict-exact}(1), Theorem~\ref{thm:strict-exact}(3) for $D = 2$ and $D = 3$, Theorem~\ref{thm:two-filt}, Theorem~\ref{thm:D-all}(1)--(2)(a)--(c),(3), Lemma~\ref{lem:doubly-balanced}, and Proposition~\ref{prop:exact-families} (except the symbolic determinant identity in (b)(ii)).
+  \item \emph{Paper-proved with exact rational interval certificate (\texttt{scripts/verify\_dim4\_bounds.py}):} Theorem~\ref{thm:strict-exact}(2)(a) ($R = D + 2$ mixed-rank simplex bound, using \texttt{check\_stars()} for $2 \le L \le 7$) and Theorem~\ref{thm:strict-exact}(3) for $D = 4$ ($\mu_{\mathrm{sf}}(4) = g(4) = \log(16/5)$, using \texttt{check\_constants()} and exact \texttt{fractions.Fraction} box subdivision across $3{,}309$ 2D boxes and $66{,}473$ 3D boxes, run via \texttt{python3 scripts/verify\_dim4\_bounds.py}).
+  \item \emph{Paper-proved analytically:} the sharp witnesses and odd-$k$ $\QQ$-gap in Theorem~\ref{thm:asymptotics}(3), the exact rank-one excess-two minimum $W_{D-1}$ in Theorem~\ref{thm:strict-exact}(2)(b), the Zariski-genericity capped-simplex observation in Theorem~\ref{thm:D-all}(2)(d) (which then invokes the Lean-verified two-partial-slice bound), and the symbolic multivariate determinant formula in Proposition~\ref{prop:exact-families}(b)(ii).
+\end{itemize}
 
-\emph{Open problems.} Two natural higher-dimensional problems remain open:
+\emph{Open problems.} With $\mu_{\mathrm{sf}}(D) = \Theta(\log D)$ and $\mu_{\mathrm{sf}}(D) = g(D)$ now established for $D \in \{2, 3, 4\}$ (as well as for $R \in \{D+1, D+2\}$ in all $D \ge 2$), two sharper problems remain open:
 \begin{enumerate}[label=\textup{(\arabic*)}]
-  \item \emph{Strictly-full minimum for $D \ge 4$:} Does $\mu_{\mathrm{sf}}(D) := \inf\{DB_K(M) : M \in \Mat_D(K)^m \text{ strictly full}\}$ diverge as $D \to \infty$ (and in particular grow logarithmically like $g(D) \sim \log D$), or can higher-rank-sum families ($R \ge D + 2$) beat $g(D)$ or remain uniformly bounded?
+  \item \emph{Exact asymptotic constant and simplex conjecture for $D \ge 5$:} Does $\lim_{D \to \infty} \mu_{\mathrm{sf}}(D) / \log D = 1$ (closing the constant gap $[\frac{1}{2}, 1]$ in Theorem~\ref{thm:asymptotics}(2)), and more strongly does $\mu_{\mathrm{sf}}(D) = g(D)$ hold unconditionally for all $D \ge 5$, or can tuples of excess rank $k \ge 3$ beat the simplex witness $M_{\mathrm{simp}}^{(D)}$? \textup{(}A nonexhaustive numerical search of $23{,}736$ strictly full constructions across $D \in \{4, 5, 6, 8, 12\}$ and $k \in \{2, 3, 4\}$ found no tuple below $g(D)$.\textup{)}
   \item \emph{All-vertices sum-of-squares for $d \ge 4$:} Does $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ hold unconditionally for all $d, m \ge 1$ despite the failure of the vertexwise bound $|c_\alpha|^2 \le q_\alpha$ when three or more slices are partially used?
 \end{enumerate}
 
