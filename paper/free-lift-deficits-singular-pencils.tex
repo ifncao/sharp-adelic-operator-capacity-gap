@@ -1,0 +1,297 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\Mat}{\operatorname{M}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Newt}{\operatorname{Newt}}
+\newcommand{\Verts}{\operatorname{Vert}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\condF}{\mathrm{(F)}}
+
+\title{Free-Lift Fuglede--Kadison Deficits for Balanced Singular Pencils}
+
+\author{ATG Research Notes}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+Let $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$ ($D \ge 2$) be a doubly balanced complex matrix tuple ($\sum_i B_i^* B_i = \sum_i B_i B_i^* = I_D$), and let $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ be its free lift by free Haar unitaries $U_1, \dots, U_m$ in the free-group von Neumann algebra $L(\FF_m)$ with faithful tracial state $\tau$. We study the dimension-scaled Fuglede--Kadison deficit $\Delta_{\mathrm{free}}(B) := (\tr \otimes \tau)(-\log(T^* T))$ (using the unnormalized matrix trace $\tr(I_D) = D$). While $\Delta_{\mathrm{free}}(B)$ admits no unconditional positive lower bound across general non-$\condF$ balanced tuples (the scalar family $(N, 1)/\sqrt{N^2 + 1}$ satisfies $\Delta_{\mathrm{free}} = \log(1 + N^{-2}) \to 0$ even as its global adelic height $DB(N, 1) = \frac{1}{2}\log(N^2 + 1) \to \infty$), we prove that identically singular commuting pencils ($\det(\sum_i z_i B_i) \equiv 0$) satisfy an unconditional universal gap
+\[
+  \Delta_{\mathrm{free}}(B) \;\ge\; (1 - \log 2)\frac{D}{D - 1} \;>\; 1 - \log 2.
+\]
+Furthermore, via Bethe-tree regularized stationarity and rank-$2$ projection covering majorization, we prove the sharp threshold $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ for every odd-dimensional skew-symmetric tuple with $\sum_i \|B_i\|_F^2 = D$ (attained by the $3 \times 3$ skew-symmetric triple) and, via unitary skew-reduction, for every $3 \times 3$ doubly balanced full identically singular tuple. We also compute the exact deficit $\delta_N = \log N - 2(N - 1)\log(1 - 1/N) \ge 3\log 2$ for an explicit odd-dimensional ($D = N + 1$, $N$ even) balanced full singular family via Ben Aribi's free-group Fuglede--Kadison formula~\cite{BenAribi22}. All finite-dimensional algebraic, moment, majorization, and unitary-reduction theorems are machine-verified in Lean~4, while the infinite-dimensional $L(\FF_m)$ operator-algebra arguments are proved analytically.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Given a tuple of complex matrices $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$, let $U_1, \dots, U_m \in L(\FF_m)$ be free Haar unitaries generating the free-group von Neumann algebra $L(\FF_m)$ equipped with its canonical faithful tracial state $\tau$. Consider the linear operator-valued polynomial (free lift)
+\[
+  T \;:=\; \sum_{i=1}^m B_i \otimes U_i \;\in\; \Mat_D(\CC) \otimes L(\FF_m).
+\]
+Writing $\operatorname{Tr}_\tau := \tr \otimes \tau$ with the \emph{unnormalized} matrix trace ($\operatorname{Tr}_\tau(I_D \otimes 1) = D$), the Fuglede--Kadison determinant $\Delta_{\mathrm{FK}}(T) := \exp\bigl(\frac{1}{2D}\operatorname{Tr}_\tau(\log(T^* T))\bigr)$ connects operator capacity $\operatorname{cap}(\eta_B)$ directly to free probability (compare Mai and Speicher \cite{MaiSpeicher24} and Ben Aribi \cite{BenAribi22}). When $B$ is \emph{doubly balanced}, meaning
+\[
+  \sum_{i=1}^m B_i^* B_i \;=\; \sum_{i=1}^m B_i B_i^* \;=\; I_D,
+\]
+one has $\operatorname{Tr}_\tau(T^* T) = \sum_{i=1}^m \|B_i\|_F^2 = D$, so by Jensen's inequality the dimension-scaled \emph{free-lift deficit}
+\[
+  \Delta_{\mathrm{free}}(B) \;:=\; \operatorname{Tr}_\tau\bigl(-\log(T^* T)\bigr) \;=\; -2D \log \Delta_{\mathrm{FK}}(T)
+\]
+is nonnegative (with the standard convention $\Delta_{\mathrm{free}}(B) = +\infty$ if $T^* T$ has a kernel atom at $0$), matching the normalization of $2 DB(M)$ in the global adelic operator-capacity gap theory \cite{Paper1}.
+
+In \cite{Paper1}, every full tuple $M \in \Mat_D(K)^m$ over a number field with identically singular commuting pencil $\det(\sum_{i=1}^m z_i M_i) \equiv 0$ is shown to satisfy $D \ge 3$ and $2 DB(M) \ge 3\log 2$, attained by the $3 \times 3$ skew-symmetric triple $S = (S_1, S_2, S_3)$ ($S_1 = E_{12} - E_{21}$, $S_2 = E_{13} - E_{31}$, $S_3 = E_{23} - E_{32}$). A natural free-probability question is whether the purely archimedean free-lift deficit $\Delta_{\mathrm{free}}(B)$ obeys an analogous gap on doubly balanced complex tuples without arithmetic hypotheses.
+
+As Proposition~\ref{prop:free-lift-ce} shows, no positive lower bound holds across general non-$\condF$ balanced tuples. In contrast, imposing the single algebraic condition $\det(\sum_{i=1}^m z_i B_i) \equiv 0$ forces an unconditional universal positive gap, and in odd skew-symmetric or $3 \times 3$ full settings recovers the exact threshold $3\log 2$:
+
+\begin{theorem}[Free-lift deficit for balanced identically singular pencils]\label{thm:E}
+Let $D \ge 2$ and $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$. Let $T := \sum_{i=1}^m B_i \otimes U_i$ in $\Mat_D(\CC) \otimes L(\FF_m)$ and $\Delta_{\mathrm{free}}(B) := (\tr \otimes \tau)(-\log(T^* T))$ be defined as above. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Universal positive gap)} If $B$ is doubly balanced \textup{(}$\sum_{i=1}^m B_i^* B_i = \sum_{i=1}^m B_i B_i^* = I_D$\textup{)} and has identically singular commuting pencil $\det(\sum_{i=1}^m z_i B_i) \equiv 0$, then setting $A_i := B_i B_i^*$, $Q := D - \sum_i \tr(A_i^2)$, and $M_3 := \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k)$, the centered operator $Y := T^* T - I$ has unnormalized tracial moments $(0, Q, M_3)$ satisfying $Q = \sum_{i \ne j} \|B_i^* B_j\|_F^2 \ge \frac{D}{D - 1}$ and $M_3 = D - 3\sum_i \tr(A_i^2) + 2\sum_i \tr(A_i^3) \le Q$, whence
+  \[
+    \Delta_{\mathrm{free}}(B) \;\ge\; (1 - \log 2)\frac{D}{D - 1} \;>\; 1 - \log 2 \;\approx\; 0.30685.
+  \]
+  \item \textup{(Sharp $3 \log 2$ bound for odd skew-symmetric tuples)} If $D = 2k + 1 \ge 3$ is odd, every $B_i$ is skew-symmetric \textup{(}$B_i^T = -B_i$\textup{)}, and $\sum_{i=1}^m \|B_i\|_F^2 = D$, then
+  \[
+    \Delta_{\mathrm{free}}(B) \;\ge\; 3\log 2,
+  \]
+  attained by the balanced $3 \times 3$ skew-symmetric triple $(S_1, S_2, S_3)/\sqrt{2}$. Moreover, for every even $N = 2r \ge 2$, the explicit balanced full singular tuple in odd dimension $D = N + 1$ defined in \eqref{eq:large-skew-block} has exact deficit $\delta_N := \log N - 2(N - 1)\log(1 - 1/N) \ge 3\log 2$.
+  \item \textup{(Dimension $D = 3$ unitary skew-reduction)} If $D = 3$ and $B$ is full, doubly balanced, and identically singular, then there exists a unitary matrix $V \in \mathrm{U}(3)$ such that $(B_i V)^T = -B_i V$ for all $i = 1, \dots, m$. Consequently, $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ unconditionally for every $3 \times 3$ balanced full identically singular tuple.
+\end{enumerate}
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:E}}\label{sec:proof-E}
+
+\begin{proof}[Proof of Theorem~\ref{thm:E}]
+Let $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ where $U_1, \dots, U_m$ are free Haar unitaries with faithful tracial state $\tau$, and write $\operatorname{Tr}_\tau := \tr \otimes \tau$ with the unnormalized matrix trace ($\operatorname{Tr}_\tau(I_D \otimes 1) = D$).
+
+\emph{(1) Centered moments and universal gap.} Assume $D \ge 2$, $\sum_i B_i^* B_i = \sum_i B_i B_i^* = I_D$, and $\det(\sum_i z_i B_i) \equiv 0$. Put $A_i := B_i B_i^* \succeq 0$, $Q := D - \sum_{i=1}^m \tr(A_i^2)$, and $M_3 := \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k)$. Set $Y := T^* T - I = \sum_{i \ne j} (B_i^* B_j) \otimes (U_i^* U_j)$ (using $\sum_i B_i^* B_i = I_D$). Because $U_1, \dots, U_m$ are free Haar unitaries, every nonempty reduced word in $\{U_i, U_i^*\}$ has trace $\tau = 0$. Therefore:
+\begin{itemize}
+  \item $\operatorname{Tr}_\tau(Y) = 0$.
+  \item In $Y^2 = \sum_{i \ne j,\, k \ne \ell} (B_i^* B_j B_k^* B_\ell) \otimes (U_i^* U_j U_k^* U_\ell)$, the only nonvanishing terms have $k = j$ and $\ell = i$, giving
+  \[
+    \operatorname{Tr}_\tau(Y^2) \;=\; \sum_{i \ne j} \tr(B_i^* B_j B_j^* B_i)
+    \;=\; \sum_{i \ne j} \|B_i^* B_j\|_F^2
+    \;=\; \sum_{i \ne j} \tr(A_i A_j)
+    \;=\; D - \sum_{i=1}^m \tr(A_i^2) \;=\; Q.
+  \]
+  \item In $Y^3$, the only products $U_{i_1}^* U_{j_1} U_{i_2}^* U_{j_2} U_{i_3}^* U_{j_3}$ ($i_r \ne j_r$) reducing to $1$ in $\FF_m$ are the cyclic triples $j_1 = i_2$, $j_2 = i_3$, $j_3 = i_1$ with $i_1, i_2, i_3$ pairwise distinct, giving
+  \[
+    \operatorname{Tr}_\tau(Y^3) \;=\; \sum_{i,j,k\text{ distinct}} \tr(B_i^* B_j B_j^* B_k B_k^* B_i)
+    \;=\; \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k) \;=\; M_3.
+  \]
+\end{itemize}
+Using $\sum_i A_i = I_D$, expanding $\sum_{i,j,k} \tr(A_i A_j A_k) = \tr(I_D^3) = D$ by inclusion--exclusion gives $M_3 = D - 3\sum_i \tr(A_i^2) + 2\sum_i \tr(A_i^3)$. Since $0 \preceq A_i \preceq I_D$, every eigenvalue $\lambda \in [0, 1]$ of $A_i$ satisfies $\lambda^3 \le \lambda^2$, hence $\tr(A_i^3) \le \tr(A_i^2)$ and therefore
+\[
+  M_3 - Q \;=\; 2 \sum_{i=1}^m \bigl(\tr(A_i^3) - \tr(A_i^2)\bigr) \;\le\; 0,
+  \qquad\text{i.e.,}\qquad M_3 \;\le\; Q.
+\]
+
+To prove $Q \ge \frac{D}{D - 1}$, let $\omega := e^{2\pi i / 3}$ and average uniformly over $g \in (\ZZ / 3\ZZ)^m$: put $C(g) := \sum_{i=1}^m \omega^{g_i} B_i$ and $H(g) := C(g)^* C(g) \succeq 0$. Because $\det C(g) = 0$, $H(g)$ has at least one zero eigenvalue, so Cauchy--Schwarz on its remaining $D - 1$ eigenvalues yields $\tr(H(g)^2) \ge \frac{1}{D - 1} (\tr H(g))^2$. By character orthogonality on $(\ZZ / 3\ZZ)^m$, $\mathbb{E}[\omega^{\sum_r c_r g_r}]$ equals $1$ if $3 \mid c_r$ for every $r$, and $0$ otherwise. Thus $\mathbb{E}[\tr H(g)] = \sum_i \tr(B_i^* B_i) = D$, hence $\mathbb{E}[(\tr H(g))^2] \ge D^2$. In $\mathbb{E}[\tr(H(g)^2)] = \sum_{i,j,k,\ell} \mathbb{E}[\omega^{g_j - g_i + g_\ell - g_k}] \tr(B_i^* B_j B_k^* B_\ell)$, the character vanishes for the index pattern $i = k \ne j = \ell$ (since $\pm 2 \not\equiv 0 \pmod 3$), leaving precisely the index patterns $(i = j = k = \ell)$, $(i = j \ne k = \ell)$, and $(i = \ell \ne j = k)$. Hence
+\[
+  \mathbb{E}[\tr(H(g)^2)]
+  \;=\; \sum_{i=1}^m \tr(A_i^2) + \sum_{i \ne k} \tr(B_i^* B_i B_k^* B_k) + \sum_{i \ne j} \tr(A_i A_j)
+  \;=\; \sum_{i=1}^m \tr(A_i^2) + 2 Q \;=\; D + Q.
+\]
+Thus $D + Q \ge \frac{D^2}{D - 1}$, giving $Q \ge \frac{D}{D - 1}$ (\texttt{free\_lift\_moment\_bounds}).
+
+Now observe the elementary tangent-at-one cubic lower bound: for every real $y > -1$,
+\begin{equation}\label{eq:tangent-log}
+  y - \log(1 + y) \;\ge\; (1 - \log 2) y^2 + \Bigl(2\log 2 - \frac{3}{2}\Bigr) y^2 (y - 1).
+\end{equation}
+Indeed, the difference $h(y) := y - \log(1 + y) - (1 - \log 2) y^2 - (2\log 2 - \frac{3}{2}) y^2(y - 1)$ satisfies $h(0) = h'(0) = h(1) = h'(1) = 0$, and differentiating directly yields
+\[
+  (1 + y) h'(y) \;=\; y(y - 1)\Bigl(\bigl(\tfrac{9}{2} - 6\log 2\bigr) y + (4 - 6\log 2)\Bigr).
+\]
+Since $4 < 6\log 2 < \frac{17}{4} < \frac{9}{2}$, the linear factor has a unique root $y_* := \frac{6\log 2 - 4}{9/2 - 6\log 2} \in (0, 1)$, so $h'(y) \le 0$ on $(-1, 0] \cup [y_*, 1]$ and $h'(y) \ge 0$ on $[0, y_*] \cup [1, \infty)$, proving $h(y) \ge \min(h(0), h(1)) = 0$ for all $y > -1$.
+
+Integrating \eqref{eq:tangent-log} against the spectral measure of the bounded operator $Y = T^* T - I$ supported on $[-1, \infty)$ (note that an atom of $Y$ at $-1$, corresponding to a kernel atom of $T^* T$ at $0$, makes $\Delta_{\mathrm{free}}(B) = +\infty$ trivially under the standard Fuglede--Kadison convention; \texttt{free\_lift\_universal\_gap\_discrete} verifies this for arbitrary discrete distributions matching $(0, Q, M_3)$) and using $2\log 2 - \frac{3}{2} < 0$, $M_3 - Q \le 0$, and $Q \ge \frac{D}{D - 1}$ yields
+\[
+  \Delta_{\mathrm{free}}(B)
+  \;=\; \operatorname{Tr}_\tau\bigl(Y - \log(1 + Y)\bigr)
+  \;\ge\; (1 - \log 2) Q + \Bigl(2\log 2 - \frac{3}{2}\Bigr)(M_3 - Q)
+  \;\ge\; (1 - \log 2)\frac{D}{D - 1}.
+\]
+
+\emph{(2) Sharp $3\log 2$ bound for odd skew-symmetric tuples via Bethe-tree regularized stationarity.}
+Suppose $D = 2k + 1 \ge 3$ is odd and we seek to bound $\Delta_{\mathrm{free}}(B)$ from below over all complex skew-symmetric tuples $B = (B_1, \dots, B_m)$ ($B_i^T = -B_i$) with $\sum_{i=1}^m \|B_i\|_F^2 = D$. For each fixed $t > 0$, consider the regularized functional over arbitrary complex skew-symmetric tuples $B = (B_1, \dots, B_m)$:
+\[
+  J_t(B) \;:=\; F_t(B) - \sum_{i=1}^m \|B_i\|_F^2 + D,
+  \qquad
+  F_t(B) \;:=\; \operatorname{Tr}_\tau \log(t^2 + T^* T).
+\]
+Setting $S := \sum_i \|B_i\|_F^2$, scalar Jensen on the normalized spectral measure of $T^* T$ gives $F_t(B) \le D\log(t^2 + S / D)$, so $J_t(B) \le D\log(t^2 + S/D) - S + D \to -\infty$ as $S \to \infty$. By continuity on this finite-dimensional space for $t > 0$, a global maximizer $B^{(t)}$ of $J_t$ exists.
+
+Hermitize $T$ to $\mathcal{H} := \bigl(\begin{smallmatrix} 0 & T \\ T^* & 0 \end{smallmatrix}\bigr)$ on the bipartite Cayley tree of $\FF_m$ (a forest because no nonempty reduced word equals $1$). Let $L, R \in \Mat_D(\CC)$ be the two diagonal blocks of the root resolvent $i(it - \mathcal{H})^{-1}$ (positive definite for $t > 0$), and let $L_i, R_i \succ 0$ be the cavity resolvent blocks obtained by deleting the edge of color $i$. Schur complementation on the tree yields the exact cavity recursions
+\[
+  L^{-1} = t I_D + \sum_{i=1}^m B_i R_i B_i^*,
+  \qquad
+  L_i^{-1} = L^{-1} - B_i R_i B_i^*,
+\]
+together with the right-hand analogues $R^{-1} = t I_D + \sum_i B_i^* L_i B_i$ and $R_i^{-1} = R^{-1} - B_i^* L_i B_i$. Because every $B_i^T = -B_i$, conjugating and swapping the two vertex types yields $R = \overline{L}$ and $R_i = \overline{L}_i$ (e.g., by induction on finite-depth tree truncations). Moreover, the Bethe-free-energy identity holds identically for all $t > 0$:
+\begin{equation}\label{eq:bethe-det}
+  F_t(B) \;=\; \log\det L^{-1} + \log\det R^{-1} - \sum_{i=1}^m \log\det\!\bigl(I_D + L_i B_i R_i B_i^*\bigr).
+\end{equation}
+Indeed, differentiating the right-hand side $\Phi(t)$ with respect to $R_i$ gives $\tr(B_i^* L B_i\, dR_i)$ from $\log\det L^{-1}$ and its exact negative from the $i$-th edge term since $(I_D + L_i B_i R_i B_i^*)^{-1} L_i = L$ (and symmetrically the $dL_i$ variations cancel), leaving $\Phi'(t) = \tr(L + R) = 2t \operatorname{Tr}_\tau((t^2 + T^* T)^{-1}) = F_t'(t)$; as $t \to \infty$, $L, R = t^{-1} I_D + O(t^{-3})$ so both sides equal $2D\log t + o(1)$, proving \eqref{eq:bethe-det}.
+
+Varying \eqref{eq:bethe-det} with respect to $B_i$ (using stationarity of $\Phi$ in the cavity blocks) gives $d F_t = 2\operatorname{Re}\sum_i \tr(C_i^* dB_i)$ with complex gradient $C_i = L B_i R_i = L_i B_i R$ (where equality follows from the push-through identity $L B_i R_i = L_i B_i R$). Remarkably, $C_i$ is automatically skew-symmetric: $C_i^T = R_i^T B_i^T L^T = -\overline{R}_i B_i \overline{L} = -L_i B_i R = -C_i$. Therefore, at any maximizer $B = B^{(t)}$ of $J_t$ over skew-symmetric tuples, stationarity gives the unconstrained matrix equation $B_i = L B_i R_i = L_i B_i R$.
+
+Put $P_i := B_i B_i^* \succeq 0$. Multiplying $L^{-1} = t I_D + \sum_i B_i R_i B_i^*$ on the left by $L$ and using $L B_i R_i = B_i$ gives $\sum_{i=1}^m P_i = I_D - t L$, while the cavity identity becomes $L_i^{-1} = L^{-1}(I_D - P_i)$. Because both $L_i^{-1}$ and $L^{-1}$ are Hermitian positive definite, $P_i$ commutes with $L$ and satisfies $0 \preceq P_i \prec I_D$, while $I_D + L_i B_i R_i B_i^* = L_i L^{-1} = (I_D - P_i)^{-1}$. Similarly, $L B_i \overline{L} = B_i(I_D - B_i^* B_i)$, so in a singular-value decomposition adapted to $L$ and $R = \overline{L}$, every nonzero singular direction of $B_i$ with squared singular value $p \in (0, 1)$ pairs eigenvalues $l$ of $L$ and $r$ of $\overline{L}$ satisfying $l r = 1 - p$. Summing $p \log(1 - p) = p \log l + p \log r$ over all singular directions and slices gives $\sum_i \tr(P_i \log(I_D - P_i)) = 2\tr((I_D - tL)\log L)$. Substituting into \eqref{eq:bethe-det} and $J_t(B)$ (using $\sum_i \|B_i\|_F^2 = \tr(I_D - tL) = D - t\tr L$) yields the exact stationary identity
+\[
+  J_t(B^{(t)}) \;=\; \sum_{i=1}^m \tr\bigl((I_D - P_i)\log(I_D - P_i)\bigr) + t\tr L - 2t \tr(L \log L).
+\]
+Because $s(1 - 2\log s) \le 2 e^{-1/2}$ for all $s > 0$, the correction satisfies $t\tr L - 2t\tr(L \log L) \le 2 D e^{-1/2} t$. Moreover, if $\sup_B J_t(B)$ remains bounded below along a subsequence $t \downarrow 0$ (otherwise $\limsup_{t\downarrow 0} \sup_B J_t(B) = -\infty \le -3\log 2$ automatically), then $t L \to 0$ in norm (since any eigenvalue $l$ with $tl \ge \varepsilon > 0$ makes $tl(1 - 2\log l) \to -\infty$ while the entropy terms are nonpositive and the remaining correction terms are $O(t)$). Since $\sum_i P_i = I_D - tL \preceq I_D$, passing to a compact convergent subsequence yields limiting skew-symmetric matrices $B_1, \dots, B_m$ with $P_i = B_i B_i^*$ satisfying $\sum_{i=1}^m P_i = I_D$ and $\limsup_{t \downarrow 0} \sup J_t \le \sum_i \tr((I_D - P_i)\log(I_D - P_i))$.
+
+Now apply the finite-dimensional skew-projection majorization theorem to these limiting skew matrices $B_i$ ($D = 2k + 1$ odd, $\sum_i B_i B_i^* = I_{2k+1}$). For any complex skew-symmetric $B_i$ and any eigenvalue $p > 0$ of $P_i = B_i B_i^*$, the conjugate-linear operator $J(x) := p^{-1/2} B_i \bar{x}$ maps $\ker(P_i - p I_D)$ into itself and satisfies $J^2(x) = p^{-1} B_i \overline{B_i} x = -p^{-1} B_i B_i^* x = -x$, forcing every positive eigenspace of $P_i$ to have \emph{even} complex dimension (\texttt{skew\_pos\_eigval\_even\_card}). Decomposing each $P_i$ spectrally into pairs of equal eigenvalues writes $\sum_{j=1}^n p_j E_j = I_{2k+1}$ with rank-$2$ orthogonal projections $E_j$, $p_j \in [0, 1]$, and $\sum_{j=1}^n p_j = \frac{1}{2}\tr(I_{2k+1}) = k + \frac{1}{2}$. Order $p_1 \ge \dots \ge p_n$:
+\begin{itemize}
+  \item \emph{$k$-sum bound:} The ranges of $E_1, \dots, E_k$ span a subspace of dimension at most $2k < 2k + 1$, so picking a unit vector $v \perp \sum_{j=1}^k \im E_j$ gives $1 = \sum_{j > k} p_j \|E_j v\|^2 \le \sum_{j > k} p_j$, hence $\sum_{j=1}^k p_j \le k - \frac{1}{2}$.
+  \item \emph{$(k+1)$-sum bound:} Set $A := \sum_{j=1}^{k+1} p_j E_j \preceq I_{2k+1}$ and factor $A = V V^*$ where $V \in \Mat_{(2k+1) \times (2k+2)}(\CC)$ concatenates $k + 1$ orthogonal pairs of columns of squared norm $p_j$ spanning $\im E_j$. Because $V$ has $2k + 2 > 2k + 1$ columns, pick a unit vector $a = (a_1, \dots, a_{k+1}) \in \ker V$ ($a_j \in \CC^2$). Since $I_{2k+2} - V^* V \succeq 0$ has $a$ as an eigenvector of eigenvalue $1$, we have $a a^* \preceq I_{2k+2} - V^* V$; compressing to the $j$-th $2 \times 2$ diagonal block gives $\|a_j\|_2^2 \le 1 - p_j$, and summing yields $1 = \sum_{j=1}^{k+1} \|a_j\|_2^2 \le \sum_{j=1}^{k+1} (1 - p_j)$, i.e., $\sum_{j=1}^{k+1} p_j \le k$.
+\end{itemize}
+Together with $0 \le p_j \le 1$ and $\sum_j p_j = k + \frac{1}{2}$, these two bounds imply that $(p_1, \dots, p_n)$ is majorized by $(1, \dots, 1, \frac{1}{2}, \frac{1}{2}, \frac{1}{2}, 0, \dots, 0)$ (with $k - 1$ ones and three $\frac{1}{2}$'s). Concavity of $g(p) := -(1 - p)\log(1 - p)$ on $[0, 1]$ ($g(0) = g(1) = 0$, $g(\frac{1}{2}) = \frac{1}{2}\log 2$) yields via Karamata's inequality (\texttt{odd\_skew\_projection\_majorization\_entropy})
+\[
+  -\sum_{i=1}^m \tr\bigl((I_D - P_i)\log(I_D - P_i)\bigr)
+  \;=\; 2 \sum_{j=1}^n \bigl(-(1 - p_j)\log(1 - p_j)\bigr)
+  \;\ge\; 3\log 2,
+\]
+whence $\limsup_{t \downarrow 0} \sup_B J_t(B) \le -3\log 2$. For any fixed odd-dimensional skew-symmetric tuple $B$ with $\sum_i \|B_i\|_F^2 = D$, we have $F_t(B) = J_t(B) \le \sup J_t$, and sending $t \downarrow 0$ yields $\Delta_{\mathrm{free}}(B) = -\lim_{t\downarrow 0} F_t(B) \ge 3\log 2$.
+
+\emph{Sharpness at odd skew cycles and the large skew-block family.} For any odd skew cycle $C_d / \sqrt{2}$ ($d = 2k + 1 \ge 3$; in particular $S / \sqrt{2}$ at $d = 3$), its free lift decomposes as $T = \frac{1}{\sqrt{2}}(P + Q)$ where $P := \sum_{j=1}^d E_{j, j+1} \otimes U_j$ and $Q := -\sum_{j=1}^d E_{j+1, j} \otimes U_j$ are signed monomial unitary matrices in $\Mat_d(\CC) \otimes L(\FF_d)$. Because $d$ is odd, every nonzero power $(P^* Q)^r$ ($r \ge 1$) has vanishing diagonal entries unless $d \mid r$, in which case every diagonal entry is a nontrivial cyclically reduced word of length $2r$ in $\{U_j, U_j^*\}$ with trace $\tau = 0$. Hence $P^* Q$ is Haar-distributed on $\TT$ under the normalized trace $\frac{1}{d}\operatorname{Tr}_\tau$, and the unit-circle Jensen integral gives $\Delta_{\mathrm{free}}(C_d/\sqrt{2}) = -d \int_0^1 \log\frac{|1 + e^{2\pi i\theta}|^2}{2}\, d\theta = d \log 2$ (yielding exact equality $3\log 2$ at $d = 3$).
+
+For the large skew-block family in odd dimension $D = N + 1$ ($N = 2r \ge 2$ even), let $J := \bigoplus_{a=1}^r \bigl(\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\bigr) \in \Mat_N(\RR)$ and define the $N + 1$ balanced, full, identically singular matrices
+\begin{equation}\label{eq:large-skew-block}
+  B_0 \;:=\; \sqrt{1 - \frac{1}{N}} \begin{pmatrix} J & 0 \\ 0 & 0 \end{pmatrix},
+  \qquad
+  B_j \;:=\; \frac{1}{\sqrt{N}} \begin{pmatrix} 0 & e_j \\ e_j^T & 0 \end{pmatrix}
+  \quad (1 \le j \le N).
+\end{equation}
+Multiplying $T = \sum_{j=0}^N B_j \otimes U_j$ on the left by $U_0^*$ leaves $T^* T$ unchanged and replaces the remaining $N$ variables by freely generating Haar unitaries $v_j := U_0^* U_j$. Applying the block Schur complement against the upper-left invertible block $\sqrt{1 - 1/N}\, J$ yields the Fuglede--Kadison determinant identity
+\[
+  \Delta_{\mathrm{FK}}(T)^{2D}
+  \;=\; \left(1 - \frac{1}{N}\right)^{\!N - 1} N^{-2}\,
+        \Delta_{\mathrm{FK}}\!\left(\sum_{a=1}^{N/2} (v_{2a-1} v_{2a}^* - v_{2a} v_{2a-1}^*)\right)^{\!2},
+\]
+where the $N$ words $v_{2a-1} v_{2a}^*$ and $v_{2a} v_{2a-1}^*$ freely generate a free subgroup of $\FF_N$ (distinct first and last letters prevent cancellation between different words). By Ben Aribi \cite[Theorem~0.2]{BenAribi22}, the squared Fuglede--Kadison determinant of a sum of $N$ free Haar generators with unit-modulus coefficients equals $N (1 - 1/N)^{N - 1}$, whence the exact deficit is $\delta_N = \log N - 2(N - 1)\log(1 - 1/N)$, which is increasing on $[2, \infty)$ (derivative $-1/N - 2\log(1 - 1/N) \ge 1/N > 0$) and satisfies $\delta_N \ge \delta_2 = 3\log 2$ (\texttt{large\_skew\_block\_deficit\_ge}).
+
+\emph{(3) Dimension $D = 3$ unitary skew-reduction.} Let $B = (B_1, \dots, B_m) \in \Mat_3(\CC)^m$ be full, doubly balanced, and identically singular. Every full $3 \times 3$ singular tuple is strictly full (\cite[Theorem~1.6]{Paper1} shows no $1$- or $2$-dimensional full singular block exists) and has a matrix $H \in \GL_3(\CC)$ such that $(B_i H)^T = -B_i H$ for all $i$ (verified from scratch in \texttt{ExactFamilies.lean}, \texttt{dim3\_singular\_exists\_skew\_right\_equiv}, by choosing a rank-$2$ linear combination in the pencil, normalizing it to $\operatorname{diag}(1, 1, 0)$, and deducing skew-equivalence from $\det \equiv 0$). Set $M := H H^* \succ 0$ and $N := (H^* H)^T \succ 0$. Using $(B_i H)^T = -B_i H$ and $\sum_i B_i^* B_i = I_3$, we compute
+\[
+  \sum_{i=1}^m B_i M B_i^*
+  \;=\; \sum_{i=1}^m (B_i H)(B_i H)^*
+  \;=\; \sum_{i=1}^m (B_i H)^T \overline{B_i H}
+  \;=\; H^T \Bigl(\sum_{i=1}^m B_i^* B_i\Bigr)^T \overline{H}
+  \;=\; (H^* H)^T \;=\; N.
+\]
+Since $M = H H^*$ and $N = (H^* H)^T$ have identical eigenvalues, let $\lambda > 0$ be their common maximal eigenvalue. Then $\lambda I_3 - M \succeq 0$, and right balancing ($\sum_i B_i B_i^* = I_3$) gives
+\[
+  \sum_{i=1}^m B_i (\lambda I_3 - M) B_i^* \;=\; \lambda I_3 - N.
+\]
+Hence for every $y \in E_{\mathrm{tgt}} := \ker(\lambda I_3 - N)$, we have $\sum_i \langle B_i^* y, (\lambda I_3 - M) B_i^* y \rangle = \langle y, (\lambda I_3 - N) y \rangle = 0$, forcing $B_i^* y \in E_{\mathrm{src}} := \ker(\lambda I_3 - M)$ for every $i$. Thus $B^*(E_{\mathrm{tgt}}) \subseteq E_{\mathrm{src}}$, where $\dim E_{\mathrm{tgt}} = \dim E_{\mathrm{src}} \ge 1$. Because $B$ is strictly full, so is $B^*$ (\cite[Lemma~2.1(2)]{Paper1}), which forces $E_{\mathrm{tgt}} = \CC^3$ and hence $M = H H^* = \lambda I_3$. Setting $V := \lambda^{-1/2} H \in \mathrm{U}(3)$ yields a unitary matrix making every $B_i V$ skew-symmetric (\texttt{dim3\_balanced\_singular\_unitary\_skew}). Since $T(B V) = T(B)(V \otimes 1)$ has the identical spectral distribution of $T^* T$ and $\sum_i \|B_i V\|_F^2 = 3$, part~(2) gives $\Delta_{\mathrm{free}}(B) = \Delta_{\mathrm{free}}(B V) \ge 3\log 2$.
+\end{proof}
+
+
+\section{Failure of an Unconditional Free-Lift Gap on Nonsingular Tuples}\label{sec:counterexample}
+
+The identically singular hypothesis in Theorem~\ref{thm:E} cannot be relaxed to failing condition $\condF$:
+
+\begin{proposition}[Failure of an unconditional archimedean free-lift lower bound]\label{prop:free-lift-ce}
+For every integer $N \ge 2$ and every number field $K$, the $1 \times 1$ full non-$\condF$ tuple $M = (N, 1) \in \Mat_1(K)^2$ satisfies
+\[
+  DB(N, 1) \;=\; \frac{1}{2}\log(N^2 + 1),
+\]
+whereas the normalized archimedean free-lift deficit $D \tau(-\log(T^* T))$ of the balanced scalar tuple $(N/\sqrt{N^2+1},\; 1/\sqrt{N^2+1})$ equals
+\[
+  \log\!\left(1 + \frac{1}{N^2}\right) \;<\; \frac{\log 2}{2},
+\]
+and tends to $0$ as $N \to \infty$.
+\end{proposition}
+
+\begin{proof}
+At every $v \mid \infty$, $q_v(N, 1) = \sqrt{N^2 + 1}$; at every $w < \infty$, $|N|_w \le 1$ and $|1|_w = 1$, so $q_w(N, 1) = 1$, giving $DB(N, 1) = \frac{1}{2}\log(N^2 + 1)$. For the balanced scalar pair $(a, b) = (N, 1)/\sqrt{N^2+1}$ with free Haar unitaries $U, V$, $T = a U + b V = U(a + b U^* V)$ where $U^* V$ is Haar-distributed on $\TT$. By Jensen's formula on the unit circle (since $a > b > 0$), $\int_0^1 \log |a + b e^{2\pi i\theta}|^2\, d\theta = \log(a^2) = -\log(1 + N^{-2})$, so $\tau(-\log(T^* T)) = \log(1 + N^{-2})$. For $N \ge 2$, $(1 + N^{-2})^2 \le (5/4)^2 = 25/16 < 2$, hence $\log(1 + N^{-2}) < \frac{1}{2}\log 2$.
+\end{proof}
+
+
+\section{Verification Status and Open Problem}\label{sec:verification}
+
+\emph{Partial machine verification in Lean~4.} Because Mathlib (v4.36.0) does not currently include free-group von Neumann algebras $L(\FF_m)$ or Fuglede--Kadison determinants, the operator-algebraic steps in this paper---reduced-word tracial moment evaluations, the Bethe-tree cavity identity \eqref{eq:bethe-det} and $t \downarrow 0$ limit, the signed monomial unitary Jensen evaluation for odd skew cycles, the Schur-complement reduction of \eqref{eq:large-skew-block} via Ben Aribi \cite{BenAribi22}, and the unit-circle Jensen integral in Proposition~\ref{prop:free-lift-ce}---are proved analytically in Sections~\ref{sec:proof-E}--\ref{sec:counterexample}.
+
+All seven finite-dimensional algebraic, moment, real-analytic, majorization, and unitary-reduction cores underlying Theorem~\ref{thm:E} and Proposition~\ref{prop:free-lift-ce} are kernel-verified in Lean~4 (zero \texttt{sorry}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) inside the shared \texttt{SharpOperatorGap} repository:
+\begin{table}[htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}p{0.24\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Finite-Dimensional Component} & \textbf{Lean Module} & \textbf{Lean Declaration} \\
+\midrule
+Centered moments $Q \ge \frac{D}{D-1}$, $M_3 \le Q$ & \texttt{ExactFamilies.lean} & \texttt{free\_lift\_moment\_bounds} \\
+\addlinespace[2pt]
+Tangent-at-one discrete gap $(1-\log 2)\frac{D}{D-1}$ & \texttt{ExactFamilies.lean} & \texttt{free\_lift\_universal\_gap\_discrete} \\
+\addlinespace[2pt]
+Large skew-block bound $\delta_N \ge 3\log 2$ & \texttt{ExactFamilies.lean} & \texttt{large\_skew\_block\_deficit\_ge} \\
+\addlinespace[2pt]
+Even positive-eigenvalue multiplicity of $B B^*$ & \texttt{ExactFamilies.lean} & \texttt{skew\_pos\_eigval\_even\_card} \\
+\addlinespace[2pt]
+Odd rank-$2$ projection majorization ($\ge 3\log 2$) & \texttt{ExactFamilies.lean} & \texttt{odd\_skew\_projection\_majorization\_entropy} \\
+\addlinespace[2pt]
+$3 \times 3$ balanced full singular unitary skew-reduction & \texttt{ExactFamilies.lean} & \texttt{dim3\_balanced\_singular\_unitary\_skew} \\
+\addlinespace[2pt]
+Scalar height and inequality in Prop.~\ref{prop:free-lift-ce} & \texttt{WitnessesAndBonus.lean} & \texttt{free\_lift\_counterexample\_1d} \\
+\bottomrule
+\end{tabularx}
+\caption{Finite-dimensional components of this paper verified in Lean~4 (\texttt{SharpOperatorGap}).}
+\label{tab:lean-free-lift}
+\end{table}
+
+\emph{Open problem.} Does the sharp threshold $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ hold unconditionally for every doubly balanced full complex tuple $B \in \Mat_D(\CC)^m$ with identically singular commuting pencil in dimensions $D \ge 4$ (including even dimensions and non-skew-reducible examples)?
+
+\begin{thebibliography}{99}
+
+\bibitem{Paper1}
+ATG Research Notes, \emph{The sharp unconditional adelic operator-capacity gap}, main manuscript (\texttt{sharp-adelic-operator-capacity-gap.tex}), 2026.
+
+\bibitem{CompanionMinima}
+ATG Research Notes, \emph{Exact strictly-full adelic operator-capacity minima and all-vertices Newton-polytope inequalities}, companion manuscript (\texttt{strictly-full-minima-and-newton-polytopes.tex}), 2026.
+
+\bibitem{BenAribi22}
+F.~Ben Aribi, \emph{Fuglede--Kadison determinants over free groups and Lehmer's constants}, Confluentes Mathematici \textbf{15} (2023), 3--38 (arXiv:2202.03877).
+
+\bibitem{MaiSpeicher24}
+T.~Mai and R.~Speicher, \emph{Fuglede--Kadison determinants of matrix-valued semicircular elements and capacity estimates}, preprint (2024), arXiv:2406.15922.
+
+\bibitem{MSY23}
+T.~Mai, R.~Speicher, and S.~Yin, \emph{The free field: realization via unbounded operators and Atiyah property}, Journal of Functional Analysis \textbf{285} (2023), no.~5, 110016 (arXiv:1905.08187).
+
+\end{thebibliography}
+
+\end{document}
