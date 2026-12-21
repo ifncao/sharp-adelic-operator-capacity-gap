@@ -6,7 +6,8 @@
 \usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,pdftitle={Exact Strictly-Full Adelic Operator-Capacity Minima, Logarithmic Growth, and All-Vertices Newton-Polytope Inequalities},pdfauthor={Yifan Cao}]{hyperref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -41,8 +42,10 @@
 
 \title[Strictly-Full Minima, Logarithmic Growth, and Newton Polytopes]{Exact Strictly-Full Adelic Operator-Capacity Minima, Logarithmic Growth, and All-Vertices Newton-Polytope Inequalities}
 
-\author{ATG Research Notes}
-\date{\today}
+\author{Yifan Cao}
+\email{ifncao@gmail.com}
+\thanks{Mathematical research, proof development, adversarial auditing, and Lean~4 formalization were carried out with substantial assistance from Neon and 6.3~Astra. The Lean~4 formalization (\texttt{SharpOperatorGap}), exact rational certificate (\texttt{scripts/verify\_dim4\_bounds.py}), and companion manuscripts are available at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.}
+\date{December 2026}
 
 \begin{document}
 
@@ -1145,7 +1148,7 @@ Hence $q_v(M^{(d)}) = |\det(HG)|^{-1/d}$ and $e^{2 DB(M^{(d)})} = (\det(HG))^{-2
 % ==============================================================================
 \section{Machine Verification in Lean 4, Rational Certificate, and Open Problems}\label{sec:lean}
 
-The Lean-verified results in this companion paper are formalized in Lean~4 (v4.36.0) with Mathlib (v4.36.0) inside the shared \texttt{SharpOperatorGap} library (16 modules, 64{,}653 lines, 589 public \texttt{theorem}/\texttt{lemma} declarations, 89 flagship \texttt{\#print axioms} checks, 3{,}719 audited \texttt{thmInfo} entries; zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{native\_decide}, depending solely on \texttt{[propext, Classical.choice, Quot.sound]}):
+The Lean-verified results in this companion paper are formalized in Lean~4 (v4.36.0) with Mathlib (v4.36.0) inside the shared \texttt{SharpOperatorGap} library at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap} (16 modules, 64{,}653 lines, 589 public \texttt{theorem}/\texttt{lemma} declarations, 89 flagship \texttt{\#print axioms} checks via \texttt{VerifyAxioms.lean}, 3{,}719 audited \texttt{thmInfo} entries via \texttt{AuditAllAxioms.lean}; zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{native\_decide}, depending solely on \texttt{[propext, Classical.choice, Quot.sound]}):
 
 \begin{table}[htbp]
 \centering
@@ -1191,10 +1194,10 @@ We gratefully acknowledge Neon and 6.3~Astra for the mathematical research, proo
 \begin{thebibliography}{99}
 
 \bibitem{Paper1}
-ATG Research Notes, \emph{The sharp unconditional adelic operator-capacity gap}, main manuscript (\texttt{sharp-adelic-operator-capacity-gap.tex}), 2026.
+Y.~Cao, \emph{The sharp unconditional adelic operator-capacity gap}, main manuscript (\texttt{sharp-adelic-operator-capacity-gap.tex}), 2026; archived at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.
 
 \bibitem{CompanionFreeLift}
-ATG Research Notes, \emph{Free-lift Fuglede--Kadison deficits for balanced singular pencils}, companion manuscript (\texttt{free-lift-deficits-singular-pencils.tex}), 2026.
+Y.~Cao, \emph{Free-lift Fuglede--Kadison deficits for balanced singular pencils}, companion manuscript (\texttt{free-lift-deficits-singular-pencils.tex}), 2026; archived at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.
 
 \bibitem{GGOW18}
 A.~Garg, L.~Gurvits, R.~Oliveira, and A.~Wigderson, \emph{Operator scaling: theory and applications}, Foundations of Computational Mathematics \textbf{20} (2020), 223--290 (arXiv:1511.03730).

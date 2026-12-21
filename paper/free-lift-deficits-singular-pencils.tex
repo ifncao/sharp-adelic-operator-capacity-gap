@@ -6,7 +6,8 @@
 \usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,pdftitle={Free-Lift Fuglede--Kadison Deficits for Balanced Singular Pencils},pdfauthor={Yifan Cao}]{hyperref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -41,8 +42,10 @@
 
 \title{Free-Lift Fuglede--Kadison Deficits for Balanced Singular Pencils}
 
-\author{ATG Research Notes}
-\date{\today}
+\author{Yifan Cao}
+\email{ifncao@gmail.com}
+\thanks{Mathematical research, proof development, adversarial auditing, and Lean~4 formalization were carried out with substantial assistance from Neon and 6.3~Astra. The Lean~4 formalization (\texttt{SharpOperatorGap}) and companion manuscripts are available at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.}
+\date{December 2026}
 
 \begin{document}
 
@@ -247,7 +250,7 @@ At every $v \mid \infty$, $q_v(N, 1) = \sqrt{N^2 + 1}$; at every $w < \infty$, $
 
 \emph{Partial machine verification in Lean~4.} Because Mathlib (v4.36.0) does not currently include free-group von Neumann algebras $L(\FF_m)$ or Fuglede--Kadison determinants, the operator-algebraic steps in this paper---reduced-word tracial moment evaluations, the Bethe-tree cavity identity \eqref{eq:bethe-det} and $t \downarrow 0$ limit, the signed monomial unitary Jensen evaluation for odd skew cycles, the Schur-complement reduction of \eqref{eq:large-skew-block} via Ben Aribi \cite{BenAribi22}, and the unit-circle Jensen integral in Proposition~\ref{prop:free-lift-ce}---are proved analytically in Sections~\ref{sec:proof-E}--\ref{sec:counterexample}.
 
-All finite-dimensional algebraic, moment, corank-obstruction, real-analytic, majorization, and unitary-reduction cores underlying Theorem~\ref{thm:E} and Proposition~\ref{prop:free-lift-ce} are kernel-verified in Lean~4 (zero \texttt{sorry}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) inside the shared \texttt{SharpOperatorGap} repository:
+All finite-dimensional algebraic, moment, corank-obstruction, real-analytic, majorization, and unitary-reduction cores underlying Theorem~\ref{thm:E} and Proposition~\ref{prop:free-lift-ce} are kernel-verified in Lean~4 (zero \texttt{sorry}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) inside the shared \texttt{SharpOperatorGap} repository (\url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}):
 \begin{table}[htbp]
 \centering
 \scriptsize
@@ -285,10 +288,10 @@ We gratefully acknowledge Neon and 6.3~Astra for the mathematical research, proo
 \begin{thebibliography}{99}
 
 \bibitem{Paper1}
-ATG Research Notes, \emph{The sharp unconditional adelic operator-capacity gap}, main manuscript (\texttt{sharp-adelic-operator-capacity-gap.tex}), 2026.
+Y.~Cao, \emph{The sharp unconditional adelic operator-capacity gap}, main manuscript (\texttt{sharp-adelic-operator-capacity-gap.tex}), 2026; archived at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.
 
 \bibitem{CompanionMinima}
-ATG Research Notes, \emph{Exact strictly-full adelic operator-capacity minima, logarithmic growth, and all-vertices Newton-polytope inequalities}, companion manuscript (\texttt{strictly-full-minima-and-newton-polytopes.tex}), 2026.
+Y.~Cao, \emph{Exact strictly-full adelic operator-capacity minima, logarithmic growth, and all-vertices Newton-polytope inequalities}, companion manuscript (\texttt{strictly-full-minima-and-newton-polytopes.tex}), 2026; archived at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.
 
 \bibitem{BenAribi22}
 F.~Ben Aribi, \emph{Fuglede--Kadison determinants over free groups and Lehmer's constants}, Confluentes Mathematici \textbf{15} (2023), 3--38 (arXiv:2202.03877).

@@ -6,7 +6,8 @@
 \usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,pdftitle={The Sharp Unconditional Adelic Operator-Capacity Gap},pdfauthor={Yifan Cao}]{hyperref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -41,8 +42,10 @@
 
 \title{The Sharp Unconditional Adelic Operator-Capacity Gap}
 
-\author{ATG Research Notes}
-\date{\today}
+\author{Yifan Cao}
+\email{ifncao@gmail.com}
+\thanks{Mathematical research, proof development, adversarial auditing, and Lean~4 formalization were carried out with substantial assistance from Neon and 6.3~Astra. The Lean~4 formalization (\texttt{SharpOperatorGap}), exact rational certificate, and companion manuscripts are available at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.}
+\date{December 2026}
 
 \begin{document}
 
@@ -1261,10 +1264,10 @@ Then $B_1^* B_1 + B_2^* B_2 = B_1 B_1^* + B_2 B_2^* = I_D$, $q_\infty = 1$, $q_{
 % ==============================================================================
 \section{Machine Verification in Lean 4}\label{sec:lean}
 
-Every main theorem, arithmetic invariance statement, and sharp witness in this paper is formally verified in Lean~4 (v4.36.0) with Mathlib (v4.36.0) as part of the \texttt{SharpOperatorGap} library.
+Every main theorem, arithmetic invariance statement, and sharp witness in this paper is formally verified in Lean~4 (v4.36.0) with Mathlib (v4.36.0) as part of the \texttt{SharpOperatorGap} library, publicly archived at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.
 
 \subsection{Architecture and verification status}
-The core modules covering this paper comprise 11 files in \texttt{lean/SharpOperatorGap/} (Modules~1--9, \texttt{TheoremD.lean}, and \texttt{TheoremC.lean}; the shared repository totals 16 modules, 64{,}653 lines, and 589 public \texttt{theorem}/\texttt{lemma} declarations including the Lean-verified parts of \cite{CompanionMinima} and the finite-dimensional cores of \cite{CompanionFreeLift}). Building \texttt{lake build SharpOperatorGap} succeeds with zero errors and zero \texttt{sorry}. Running \texttt{lake env lean VerifyAxioms.lean} checks all 89 exported flagship theorems, and a kernel-exhaustive axiom audit via \texttt{Lean.collectAxioms} across all 3{,}719 compiled \texttt{thmInfo} entries in \texttt{SharpOperatorGap} confirms zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, and zero \texttt{native\_decide} (no \texttt{Lean.ofReduceBool}), with every theorem depending \emph{exclusively} on subsets of Lean's three standard foundational axioms:
+The core modules covering this paper comprise 11 files in \texttt{lean/SharpOperatorGap/} (Modules~1--9, \texttt{TheoremD.lean}, and \texttt{TheoremC.lean}; the shared repository totals 16 modules, 64{,}653 lines, and 589 public \texttt{theorem}/\texttt{lemma} declarations including the Lean-verified parts of \cite{CompanionMinima} and the finite-dimensional cores of \cite{CompanionFreeLift}). Building \texttt{lake build SharpOperatorGap} succeeds with zero errors and zero \texttt{sorry}. Running \texttt{lake env lean VerifyAxioms.lean} checks all 89 exported flagship theorems, and running \texttt{lake env lean AuditAllAxioms.lean} performs a kernel-exhaustive axiom audit via \texttt{Lean.collectAxioms} across all 3{,}719 compiled \texttt{thmInfo} entries in \texttt{SharpOperatorGap}, confirming zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, and zero \texttt{native\_decide} (no \texttt{Lean.ofReduceBool}), with every theorem depending \emph{exclusively} on subsets of Lean's three standard foundational axioms:
 \[
   \texttt{[propext, Classical.choice, Quot.sound]}.
 \]
@@ -1333,10 +1336,10 @@ We gratefully acknowledge Neon and 6.3~Astra for the mathematical research, proo
 \begin{thebibliography}{99}
 
 \bibitem{CompanionMinima}
-ATG Research Notes, \emph{Exact strictly-full adelic operator-capacity minima, logarithmic growth, and all-vertices Newton-polytope inequalities}, companion manuscript (\texttt{strictly-full-minima-and-newton-polytopes.tex}), 2026.
+Y.~Cao, \emph{Exact strictly-full adelic operator-capacity minima, logarithmic growth, and all-vertices Newton-polytope inequalities}, companion manuscript (\texttt{strictly-full-minima-and-newton-polytopes.tex}), 2026; archived at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.
 
 \bibitem{CompanionFreeLift}
-ATG Research Notes, \emph{Free-lift Fuglede--Kadison deficits for balanced singular pencils}, companion manuscript (\texttt{free-lift-deficits-singular-pencils.tex}), 2026.
+Y.~Cao, \emph{Free-lift Fuglede--Kadison deficits for balanced singular pencils}, companion manuscript (\texttt{free-lift-deficits-singular-pencils.tex}), 2026; archived at \url{https://github.com/ifncao/sharp-adelic-operator-capacity-gap}.
 
 \bibitem{Berkovich90}
 V.~G. Berkovich, \emph{Spectral Theory and Analytic Geometry over Non-Archimedean Fields}, Mathematical Surveys and Monographs, vol.~33, American Mathematical Society, Providence, RI, 1990.
