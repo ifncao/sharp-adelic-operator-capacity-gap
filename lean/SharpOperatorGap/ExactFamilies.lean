@@ -4239,29 +4239,30 @@ private lemma sum_omega3_zpow_eq_zero {k : ℤ} (hk : ¬ (3 : ℤ) ∣ k) :
     linear_combination omega3_sum_zero
 
 set_option maxHeartbeats 1200000 in
-/-- Centered free-moment bounds for any balanced complex tuple `B : Fin m → M_D(ℂ)` (`D ≥ 2`) with
-identically singular commuting pencil (`∀ z, det (∑ z_i B_i) = 0`):
-setting `A_i = B_i B_iᴴ`, `Q = D - ∑ Tr(A_i^2)`, and `M₃ = ∑_{i,j,k distinct} Tr(A_i A_j A_k)`:
-1. `Q = ∑_{i ≠ j} frobNormSq (B_iᴴ * B_j)` and `(D : ℝ) / ((D : ℝ) - 1) ≤ Q`,
+/-- **Corank-sensitive centered free-moment bounds**: for any doubly balanced complex tuple
+`B : Fin m → M_D(ℂ)` (`D ≥ 2`) whose commuting specializations all have rank at most `D - r`
+(`1 ≤ r < D`), setting `A_i = B_i B_iᴴ`, `Q = D - ∑ Tr(A_i^2)`, and
+`M₃ = ∑_{i,j,k distinct} Tr(A_i A_j A_k)`:
+1. `Q = ∑_{i ≠ j} frobNormSq (B_iᴴ * B_j)` and `(D * r : ℝ) / ((D : ℝ) - r) ≤ Q`,
 2. `M₃ = D - 3 ∑ Tr(A_i^2) + 2 ∑ Tr(A_i^3)` and `M₃ ≤ Q`. -/
-theorem free_lift_moment_bounds {D m : ℕ} (hD : 2 ≤ D)
+theorem free_lift_moment_bounds_corank {D m r : ℕ} (hD : 2 ≤ D) (hr1 : 1 ≤ r) (hrD : r < D)
     (B : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (hbalL : ∑ i : Fin m, (B i)ᴴ * B i = 1)
     (hbalR : ∑ i : Fin m, B i * (B i)ᴴ = 1)
-    (hsing : ∀ z : Fin m → ℂ, (∑ i : Fin m, z i • B i).det = 0) :
+    (hrank : ∀ z : Fin m → ℂ, (∑ i : Fin m, z i • B i).rank ≤ D - r) :
     let A : Fin m → Matrix (Fin D) (Fin D) ℂ := fun i => B i * (B i)ᴴ
     let Q : ℝ := (D : ℝ) - ∑ i : Fin m, (A i * A i).trace.re
     let M3 : ℝ := ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, ∑ k ∈ (Finset.univ.erase i).erase j,
       (A i * A j * A k).trace.re
     Q = ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, frobNormSq ((B i)ᴴ * B j) ∧
-    (D : ℝ) / ((D : ℝ) - 1) ≤ Q ∧
+    ((D : ℝ) * (r : ℝ)) / ((D : ℝ) - (r : ℝ)) ≤ Q ∧
     M3 = (D : ℝ) - 3 * ∑ i : Fin m, (A i * A i).trace.re +
       2 * ∑ i : Fin m, (A i * A i * A i).trace.re ∧
     M3 ≤ Q := by
   intro A Q M3
   have hD_pos : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hDm1_pos : (0 : ℝ) < (D : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD
+  have hDmr_pos : (0 : ℝ) < (D : ℝ) - (r : ℝ) := by
+    have : (r : ℝ) < (D : ℝ) := by exact_mod_cast hrD
     linarith
   -- Part 1a: `Q = ∑_{i ≠ j} frobNormSq (B_iᴴ * B_j)`.
   have hQ_eq : Q = ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, frobNormSq ((B i)ᴴ * B j) := by
@@ -4288,55 +4289,74 @@ theorem free_lift_moment_bounds {D m : ℕ} (hD : 2 ≤ D)
       refine Finset.sum_congr rfl fun i _ => ?_
       exact (Finset.add_sum_erase Finset.univ (fun j => (A i * A j).trace.re) (Finset.mem_univ i)).symm
     dsimp only [Q]; linarith
-  -- Part 1b: Average over `g : Fin m → Fin 3` (`z_i = ω^{g_i}`) to prove `Q ≥ D / (D - 1)`!
-  have hQ_ge : (D : ℝ) / ((D : ℝ) - 1) ≤ Q := by
+  -- Part 1b: Average over `g : Fin m → Fin 3` (`z_i = ω^{g_i}`) to prove `Q ≥ D * r / (D - r)`!
+  have hQ_ge : ((D : ℝ) * (r : ℝ)) / ((D : ℝ) - (r : ℝ)) ≤ Q := by
     let z : (Fin m → Fin 3) → Fin m → ℂ := fun g i => omega3 ^ (g i).1
     let C : (Fin m → Fin 3) → Matrix (Fin D) (Fin D) ℂ := fun g => ∑ i : Fin m, z g i • B i
     let H : (Fin m → Fin 3) → Matrix (Fin D) (Fin D) ℂ := fun g => (C g)ᴴ * C g
     have h3m_pos : (0 : ℝ) < (3 : ℝ) ^ m := by positivity
-    -- Pointwise trace-squared bound: since `det (C g) = 0`, `H g` has a zero eigenvalue, so
-    -- `Tr((H g)^2) ≥ (Tr (H g))^2 / (D - 1)`!
+    -- Pointwise trace-squared bound: since `rank (C g) ≤ D - r`, `H g` has at most `D - r` nonzero
+    -- eigenvalues, so `Tr((H g)^2) ≥ (Tr (H g))^2 / (D - r)`!
     have hpt_cs : ∀ g : Fin m → Fin 3,
-        ((H g).trace.re) ^ 2 / ((D : ℝ) - 1) ≤ ((H g) * (H g)).trace.re := fun g => by
+        ((H g).trace.re) ^ 2 / ((D : ℝ) - (r : ℝ)) ≤ ((H g) * (H g)).trace.re := fun g => by
       have hHerm : (H g).IsHermitian := by
         dsimp only [H]; rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
       obtain ⟨U, ev, hUl, hUr, hspec⟩ := exists_spectral_decomp hHerm
-      have hev_nn : ∀ p : Fin D, 0 ≤ ev p := fun p => by
-        have hcol : (star (fun r => U r p) ⬝ᵥ H g *ᵥ (fun r => U r p)).re = ev p := by
-          have hUp : H g *ᵥ (fun r => U r p) = (ev p : ℂ) • (fun r => U r p) := by
-            ext r
-            have h1 : H g * U = U * Matrix.diagonal (fun q => (ev q : ℂ)) := by
-              calc H g * U = U * Matrix.diagonal (fun q => (ev q : ℂ)) * Uᴴ * U := by rw [hspec]
-                _ = U * Matrix.diagonal (fun q => (ev q : ℂ)) * (Uᴴ * U) := by simp only [Matrix.mul_assoc]
-                _ = U * Matrix.diagonal (fun q => (ev q : ℂ)) := by rw [hUl, Matrix.mul_one]
-            have hmul := congrFun (congrFun h1 r) p
-            rw [Matrix.mul_diagonal] at hmul
-            simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, mul_comm] using hmul
-          have hun : (star (fun r => U r p) ⬝ᵥ (fun r => U r p)) = 1 := by
-            have := congrFun (congrFun hUl p) p
-            simpa [Matrix.mul_apply, dotProduct, Matrix.conjTranspose_apply, Matrix.one_apply] using this
-          rw [hUp, dotProduct_smul, hun, smul_eq_mul, mul_one, Complex.ofReal_re]
-        rw [← hcol]
-        dsimp only [H]
-        rw [dotProduct_conjTranspose_mul_self, re_dotProduct_star_self]
-        exact Finset.sum_nonneg fun _ _ => sq_nonneg _
-      have hdet0 : (H g).det = 0 := by
-        dsimp only [H]; rw [Matrix.det_mul, hsing (z g), mul_zero]
-      have hprod0 : ∏ p : Fin D, (ev p : ℂ) = 0 := by
-        have h1 : (H g).det = ∏ p : Fin D, (ev p : ℂ) := by
-          rw [hspec, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
-          have hUU : U.det * Uᴴ.det = 1 := by rw [← Matrix.det_mul, hUr, Matrix.det_one]
-          linear_combination (∏ p : Fin D, (ev p : ℂ)) * hUU
-        rw [← h1]; exact hdet0
-      obtain ⟨p0, _, hp0_c⟩ := Finset.prod_eq_zero_iff.mp hprod0
-      have hp0 : ev p0 = 0 := Complex.ofReal_eq_zero.mp hp0_c
-      have htr1 : (H g).trace.re = ∑ p ∈ Finset.univ.erase p0, ev p := by
+      have hUp_eq : ∀ p : Fin D, H g *ᵥ (fun a => U a p) = (ev p : ℂ) • (fun a => U a p) := fun p => by
+        ext a
+        have h1 : H g * U = U * Matrix.diagonal (fun q => (ev q : ℂ)) := by
+          calc H g * U = U * Matrix.diagonal (fun q => (ev q : ℂ)) * Uᴴ * U := by rw [hspec]
+            _ = U * Matrix.diagonal (fun q => (ev q : ℂ)) * (Uᴴ * U) := by simp only [Matrix.mul_assoc]
+            _ = U * Matrix.diagonal (fun q => (ev q : ℂ)) := by rw [hUl, Matrix.mul_one]
+        have hmul := congrFun (congrFun h1 a) p
+        rw [Matrix.mul_diagonal] at hmul
+        simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, mul_comm] using hmul
+      have hU_ortho : ∀ p q : Fin D, star (fun a => U a p) ⬝ᵥ (fun a => U a q) = if p = q then 1 else 0 := fun p q => by
+        have := congrFun (congrFun hUl p) q
+        simpa [Matrix.mul_apply, dotProduct, Matrix.conjTranspose_apply, Matrix.one_apply] using this
+      let S_nz : Finset (Fin D) := Finset.univ.filter fun p => ev p ≠ 0
+      have hS_card_le : S_nz.card ≤ D - r := by
+        have hH_rk : (H g).rank ≤ D - r := by
+          have h1 : (H g).rank ≤ (C g).rank := by
+            unfold Matrix.rank
+            dsimp only [H]
+            rw [Matrix.mulVecLin_mul, LinearMap.range_comp]
+            exact Submodule.finrank_map_le _ _
+          exact h1.trans (hrank (z g))
+        let fcol : S_nz → LinearMap.range (Matrix.mulVecLin (H g)) := fun p =>
+          ⟨fun a => U a p.1, ⟨((ev p.1 : ℂ)⁻¹) • (fun a => U a p.1), by
+            change H g *ᵥ (((ev p.1 : ℂ)⁻¹) • (fun a => U a p.1)) = fun a => U a p.1
+            rw [Matrix.mulVec_smul, hUp_eq p.1, smul_smul,
+              inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr (Finset.mem_filter.mp p.2).2), one_smul]⟩⟩
+        have hli : LinearIndependent ℂ fcol := by
+          rw [Fintype.linearIndependent_iff]
+          intro c hc p
+          have hvec : (∑ q : S_nz, c q • (fun a => U a q.1)) = 0 := by
+            have := congrArg Subtype.val hc
+            simpa [fcol, Submodule.coe_sum, Submodule.coe_smul] using this
+          have hdot : star (fun a => U a p.1) ⬝ᵥ (∑ q : S_nz, c q • (fun a => U a q.1)) = 0 := by
+            rw [hvec, dotProduct_zero]
+          rw [dotProduct_sum] at hdot
+          have hterm : ∀ q : S_nz, star (fun a => U a p.1) ⬝ᵥ (c q • (fun a => U a q.1)) =
+              if q = p then c p else 0 := fun q => by
+            rw [dotProduct_smul, smul_eq_mul, hU_ortho p.1 q.1]
+            by_cases hqp : q = p
+            · subst hqp; simp
+            · have hne : p.1 ≠ q.1 := fun h => hqp (Subtype.ext h.symm)
+              simp [hqp, hne]
+          simp_rw [hterm] at hdot
+          simpa using hdot
+        have hle_fin := hli.fintype_card_le_finrank
+        rw [Fintype.card_coe] at hle_fin
+        exact hle_fin.trans hH_rk
+      have htr1 : (H g).trace.re = ∑ p ∈ S_nz, ev p := by
         have h1 : (H g).trace = ∑ p : Fin D, (ev p : ℂ) := by
           rw [hspec, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUl, Matrix.one_mul, Matrix.trace_diagonal]
         rw [h1, Complex.re_sum]
         simp_rw [Complex.ofReal_re]
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p0), hp0, zero_add]
-      have htr2 : ((H g) * (H g)).trace.re = ∑ p ∈ Finset.univ.erase p0, (ev p) ^ 2 := by
+        exact (Finset.sum_subset (Finset.filter_subset _ _) fun p _ hp => by
+          simpa [S_nz] using hp).symm
+      have htr2 : ((H g) * (H g)).trace.re = ∑ p ∈ S_nz, (ev p) ^ 2 := by
         have hsq : H g * H g = U * Matrix.diagonal (fun p => ((ev p ^ 2 : ℝ) : ℂ)) * Uᴴ := by
           have hdiag_mul : Matrix.diagonal (fun p => (ev p : ℂ)) * Matrix.diagonal (fun p => (ev p : ℂ)) =
               Matrix.diagonal (fun p => ((ev p ^ 2 : ℝ) : ℂ)) := by
@@ -4354,14 +4374,17 @@ theorem free_lift_moment_bounds {D m : ℕ} (hD : 2 ≤ D)
           rw [hsq, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUl, Matrix.one_mul, Matrix.trace_diagonal]
         rw [h1, Complex.re_sum]
         simp_rw [Complex.ofReal_re]
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p0), hp0, zero_pow two_ne_zero, zero_add]
-      rw [htr1, htr2, div_le_iff₀ hDm1_pos]
-      have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ.erase p0) (fun p => ev p) (fun _ => (1 : ℝ))
-      simp only [mul_one, one_pow, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ p0),
-        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hcs
-      have hcard_cast : ((D - 1 : ℕ) : ℝ) = (D : ℝ) - 1 := Nat.cast_sub (by omega)
-      rw [hcard_cast] at hcs
-      exact hcs
+        exact (Finset.sum_subset (Finset.filter_subset _ _) fun p _ hp => by
+          have hev0 : ev p = 0 := by simpa [S_nz] using hp
+          simp [hev0]).symm
+      rw [htr1, htr2, div_le_iff₀ hDmr_pos]
+      have hcs := Finset.sum_mul_sq_le_sq_mul_sq S_nz (fun p => ev p) (fun _ => (1 : ℝ))
+      simp only [mul_one, one_pow, Finset.sum_const, nsmul_eq_mul] at hcs
+      have hcard_le_r : (S_nz.card : ℝ) ≤ (D : ℝ) - (r : ℝ) := by
+        have h1 : (S_nz.card : ℝ) ≤ ((D - r : ℕ) : ℝ) := by exact_mod_cast hS_card_le
+        rwa [Nat.cast_sub (by omega)] at h1
+      have hsq_nn : 0 ≤ ∑ p ∈ S_nz, (ev p) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+      exact hcs.trans (mul_le_mul_of_nonneg_left hcard_le_r hsq_nn)
     -- Helper: average of `star (z g i) * z g j` over `g : Fin m → Fin 3` equals `3^m` if `i = j`, else `0`!
     have havg2 : ∀ i j : Fin m, ∑ g : Fin m → Fin 3, star (z g i) * z g j =
         if i = j then ((3 : ℂ) ^ m) else 0 := by
@@ -4627,16 +4650,16 @@ theorem free_lift_moment_bounds {D m : ℕ} (hD : 2 ≤ D)
       Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow] at hcs_g
     norm_num at hcs_g
     rw [hsum_tr1] at hcs_g
-    have hsum_pt : (∑ g : Fin m → Fin 3, ((H g).trace.re) ^ 2) / ((D : ℝ) - 1) ≤ (3 : ℝ) ^ m * (Q + (D : ℝ)) := by
+    have hsum_pt : (∑ g : Fin m → Fin 3, ((H g).trace.re) ^ 2) / ((D : ℝ) - (r : ℝ)) ≤ (3 : ℝ) ^ m * (Q + (D : ℝ)) := by
       rw [← hsum_tr2, Finset.sum_div]
       exact Finset.sum_le_sum fun g _ => hpt_cs g
-    have hsq_le : ((3 : ℝ) ^ m * (D : ℝ)) ^ 2 ≤ (3 : ℝ) ^ m * (Q + (D : ℝ)) * ((D : ℝ) - 1) * (3 : ℝ) ^ m := by
-      have h1 := (div_le_iff₀ hDm1_pos).mp hsum_pt
+    have hsq_le : ((3 : ℝ) ^ m * (D : ℝ)) ^ 2 ≤ (3 : ℝ) ^ m * (Q + (D : ℝ)) * ((D : ℝ) - (r : ℝ)) * (3 : ℝ) ^ m := by
+      have h1 := (div_le_iff₀ hDmr_pos).mp hsum_pt
       nlinarith [hcs_g, h3m_pos]
-    have hcancel : (D : ℝ) ^ 2 ≤ (Q + (D : ℝ)) * ((D : ℝ) - 1) := by
+    have hcancel : (D : ℝ) ^ 2 ≤ (Q + (D : ℝ)) * ((D : ℝ) - (r : ℝ)) := by
       have hpos : (0 : ℝ) < ((3 : ℝ) ^ m) ^ 2 := pow_pos h3m_pos 2
       nlinarith [hsq_le, hpos]
-    rw [div_le_iff₀ hDm1_pos]
+    rw [div_le_iff₀ hDmr_pos]
     nlinarith [hcancel]
   -- Part 2a: Exact third-moment inclusion-exclusion identity!
   have hM3_eq : M3 = (D : ℝ) - 3 * ∑ i : Fin m, (A i * A i).trace.re +
@@ -4773,24 +4796,103 @@ theorem free_lift_moment_bounds {D m : ℕ} (hD : 2 ≤ D)
     linarith
   exact ⟨hQ_eq, hQ_ge, hM3_eq, hM3_le⟩
 
-/-- **Universal positive free-lift gap (spectral-moment form)**:
-for any balanced singular complex tuple `B : Fin m → M_D(ℂ)` (`D ≥ 2`) and ANY discrete nonnegative
-spectral distribution `(w, y)` on `(-1, ∞)` matching the first three centered moments
-`(0, Q, M₃)` of `Y = T^* T - I`,
-`∑ w_j (-log(1 + y_j)) ≥ (1 - log 2) * D / (D - 1) > 1 - log 2`. -/
-theorem free_lift_universal_gap_discrete {D m K : ℕ} (hD : 2 ≤ D)
+/-- **Corank obstruction for doubly balanced tuples (`2 * r < D`)**:
+for any doubly balanced tuple `B : Fin m → M_D(ℂ)` (`D ≥ 2`) whose commuting specializations all
+have rank at most `D - r` (`1 ≤ r < D`), the strict bound `Q < D` together with `Q ≥ D * r / (D - r)`
+forces `2 * r < D`. -/
+theorem balanced_corank_lt_half_dim {D m r : ℕ} (hD : 2 ≤ D) (hr1 : 1 ≤ r) (hrD : r < D)
     (B : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (hbalL : ∑ i : Fin m, (B i)ᴴ * B i = 1)
     (hbalR : ∑ i : Fin m, B i * (B i)ᴴ = 1)
-    (hsing : ∀ z : Fin m → ℂ, (∑ i : Fin m, z i • B i).det = 0)
+    (hrank : ∀ z : Fin m → ℂ, (∑ i : Fin m, z i • B i).rank ≤ D - r) :
+    2 * r < D := by
+  obtain ⟨_, hQ_ge, _, _⟩ := free_lift_moment_bounds_corank hD hr1 hrD B hbalL hbalR hrank
+  let A : Fin m → Matrix (Fin D) (Fin D) ℂ := fun i => B i * (B i)ᴴ
+  have htr_frob : ∀ i : Fin m, (A i * A i).trace.re = frobNormSq (A i) := fun i => by
+    rw [frobNormSq_eq_trace_re]
+    have hAh : (A i)ᴴ = A i := by
+      dsimp only [A]; rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    rw [hAh]
+  have hsum_pos : 0 < ∑ i : Fin m, (A i * A i).trace.re := by
+    have hnn : ∀ i : Fin m, 0 ≤ (A i * A i).trace.re := fun i => by
+      rw [htr_frob i]; exact frobNormSq_nonneg _
+    by_contra hle; push Not at hle
+    have h0 : ∑ i : Fin m, (A i * A i).trace.re = 0 := le_antisymm hle (Finset.sum_nonneg fun i _ => hnn i)
+    have hall0 : ∀ i : Fin m, A i = 0 := fun i => by
+      have hi0 : frobNormSq (A i) = 0 := by
+        rw [← htr_frob i]
+        exact (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hnn j)).mp h0 i (Finset.mem_univ i)
+      ext p q
+      have hsq0 : ‖A i p q‖ ^ 2 = 0 := by
+        have h1 : ∑ a : Fin D, ∑ b : Fin D, ‖A i a b‖ ^ 2 = 0 := hi0
+        have h2 := (Finset.sum_eq_zero_iff_of_nonneg (fun a _ => Finset.sum_nonneg fun b _ => sq_nonneg ‖A i a b‖)).mp h1 p (Finset.mem_univ p)
+        exact (Finset.sum_eq_zero_iff_of_nonneg (fun b _ => sq_nonneg ‖A i p b‖)).mp h2 q (Finset.mem_univ q)
+      simpa using sq_eq_zero_iff.mp hsq0
+    have h10 : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 := by
+      rw [← hbalR]; exact Finset.sum_eq_zero fun i _ => hall0 i
+    have h00 := congrFun (congrFun h10 ⟨0, by omega⟩) ⟨0, by omega⟩
+    simp at h00
+  have hD_pos : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hDmr_pos : (0 : ℝ) < (D : ℝ) - (r : ℝ) := by
+    have : (r : ℝ) < (D : ℝ) := by exact_mod_cast hrD
+    linarith
+  have hlt : ((D : ℝ) * (r : ℝ)) / ((D : ℝ) - (r : ℝ)) < (D : ℝ) := lt_of_le_of_lt hQ_ge (by linarith)
+  have hmul := (div_lt_iff₀ hDmr_pos).mp hlt
+  have h2r : (2 * r : ℝ) < (D : ℝ) := by nlinarith
+  exact_mod_cast h2r
+
+private lemma rank_le_sub_one_of_det_eq_zero {D : ℕ} {M : Matrix (Fin D) (Fin D) ℂ}
+    (hdet : M.det = 0) : M.rank ≤ D - 1 := by
+  obtain ⟨v, hv_ne, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+  have hker_pos : 1 ≤ Module.finrank ℂ (LinearMap.ker (Matrix.mulVecLin M)) := by
+    by_contra hlt
+    have h0 : Module.finrank ℂ (LinearMap.ker (Matrix.mulVecLin M)) = 0 := by omega
+    have hbot : LinearMap.ker (Matrix.mulVecLin M) = ⊥ := Submodule.finrank_eq_zero.mp h0
+    exact hv_ne (by simpa [hbot] using (show v ∈ LinearMap.ker (Matrix.mulVecLin M) from hv0))
+  have hrn := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin M)
+  rw [Module.finrank_fin_fun] at hrn
+  change Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin M)) ≤ D - 1
+  omega
+
+/-- Centered free-moment bounds for any balanced complex tuple `B : Fin m → M_D(ℂ)` (`D ≥ 2`) with
+identically singular commuting pencil (`∀ z, det (∑ z_i B_i) = 0`): specialization of
+`free_lift_moment_bounds_corank` to `r = 1`. -/
+theorem free_lift_moment_bounds {D m : ℕ} (hD : 2 ≤ D)
+    (B : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (hbalL : ∑ i : Fin m, (B i)ᴴ * B i = 1)
+    (hbalR : ∑ i : Fin m, B i * (B i)ᴴ = 1)
+    (hsing : ∀ z : Fin m → ℂ, (∑ i : Fin m, z i • B i).det = 0) :
+    let A : Fin m → Matrix (Fin D) (Fin D) ℂ := fun i => B i * (B i)ᴴ
+    let Q : ℝ := (D : ℝ) - ∑ i : Fin m, (A i * A i).trace.re
+    let M3 : ℝ := ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, ∑ k ∈ (Finset.univ.erase i).erase j,
+      (A i * A j * A k).trace.re
+    Q = ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, frobNormSq ((B i)ᴴ * B j) ∧
+    (D : ℝ) / ((D : ℝ) - 1) ≤ Q ∧
+    M3 = (D : ℝ) - 3 * ∑ i : Fin m, (A i * A i).trace.re +
+      2 * ∑ i : Fin m, (A i * A i * A i).trace.re ∧
+    M3 ≤ Q := by
+  simpa using free_lift_moment_bounds_corank hD le_rfl (by omega) B hbalL hbalR
+    (fun z => rank_le_sub_one_of_det_eq_zero (hsing z))
+
+/-- **Corank-sensitive universal positive free-lift gap (spectral-moment form)**:
+for any doubly balanced complex tuple `B : Fin m → M_D(ℂ)` (`D ≥ 2`) whose commuting specializations
+all have rank at most `D - r` (`1 ≤ r < D`) and ANY discrete nonnegative spectral distribution
+`(w, y)` on `(-1, ∞)` matching the first three centered moments `(0, Q, M₃)` of `Y = T^* T - I`,
+`∑ w_j (-log(1 + y_j)) ≥ (1 - log 2) * (D * r) / (D - r)`. -/
+theorem free_lift_universal_gap_discrete_corank {D m r K : ℕ} (hD : 2 ≤ D) (hr1 : 1 ≤ r) (hrD : r < D)
+    (B : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (hbalL : ∑ i : Fin m, (B i)ᴴ * B i = 1)
+    (hbalR : ∑ i : Fin m, B i * (B i)ᴴ = 1)
+    (hrank : ∀ z : Fin m → ℂ, (∑ i : Fin m, z i • B i).rank ≤ D - r)
     (w y : Fin K → ℝ) (hw : ∀ j, 0 ≤ w j) (hy : ∀ j, -1 < y j)
     (hm1 : ∑ j : Fin K, w j * y j = 0)
     (hm2 : ∑ j : Fin K, w j * y j ^ 2 = (D : ℝ) - ∑ i : Fin m, (B i * (B i)ᴴ * (B i * (B i)ᴴ)).trace.re)
     (hm3 : ∑ j : Fin K, w j * y j ^ 3 =
       ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, ∑ k ∈ (Finset.univ.erase i).erase j,
         (B i * (B i)ᴴ * (B j * (B j)ᴴ) * (B k * (B k)ᴴ)).trace.re) :
-    (1 - Real.log 2) * ((D : ℝ) / ((D : ℝ) - 1)) ≤ ∑ j : Fin K, w j * (-Real.log (1 + y j)) := by
-  obtain ⟨_, hQ_ge, _, hM3_le⟩ := free_lift_moment_bounds hD B hbalL hbalR hsing
+    (1 - Real.log 2) * (((D : ℝ) * (r : ℝ)) / ((D : ℝ) - (r : ℝ))) ≤
+      ∑ j : Fin K, w j * (-Real.log (1 + y j)) := by
+  obtain ⟨_, hQ_ge, _, hM3_le⟩ := free_lift_moment_bounds_corank hD hr1 hrD B hbalL hbalR hrank
   have hlog_lt : Real.log 2 < (0.6931471808 : ℝ) := Real.log_two_lt_d9
   have h1mlog_pos : 0 < 1 - Real.log 2 := by linarith
   have hc2_neg : 2 * Real.log 2 - 3 / 2 < 0 := by linarith
@@ -4814,10 +4916,30 @@ theorem free_lift_universal_gap_discrete {D m K : ℕ} (hD : 2 ≤ D)
           (B i * (B i)ᴴ * (B j * (B j)ᴴ) * (B k * (B k)ᴴ)).trace.re) -
         ((D : ℝ) - ∑ i : Fin m, (B i * (B i)ᴴ * (B i * (B i)ᴴ)).trace.re)) :=
     mul_nonneg_of_nonpos_of_nonpos hc2_neg.le (by linarith [hM3_le])
-  have hterm1 : (1 - Real.log 2) * ((D : ℝ) / ((D : ℝ) - 1)) ≤
+  have hterm1 : (1 - Real.log 2) * (((D : ℝ) * (r : ℝ)) / ((D : ℝ) - (r : ℝ))) ≤
       (1 - Real.log 2) * ((D : ℝ) - ∑ i : Fin m, (B i * (B i)ᴴ * (B i * (B i)ᴴ)).trace.re) :=
     mul_le_mul_of_nonneg_left hQ_ge h1mlog_pos.le
   linarith
+
+/-- **Universal positive free-lift gap (spectral-moment form)**:
+for any balanced singular complex tuple `B : Fin m → M_D(ℂ)` (`D ≥ 2`) and ANY discrete nonnegative
+spectral distribution `(w, y)` on `(-1, ∞)` matching the first three centered moments
+`(0, Q, M₃)` of `Y = T^* T - I`,
+`∑ w_j (-log(1 + y_j)) ≥ (1 - log 2) * D / (D - 1) > 1 - log 2`. -/
+theorem free_lift_universal_gap_discrete {D m K : ℕ} (hD : 2 ≤ D)
+    (B : Fin m → Matrix (Fin D) (Fin D) ℂ)
+    (hbalL : ∑ i : Fin m, (B i)ᴴ * B i = 1)
+    (hbalR : ∑ i : Fin m, B i * (B i)ᴴ = 1)
+    (hsing : ∀ z : Fin m → ℂ, (∑ i : Fin m, z i • B i).det = 0)
+    (w y : Fin K → ℝ) (hw : ∀ j, 0 ≤ w j) (hy : ∀ j, -1 < y j)
+    (hm1 : ∑ j : Fin K, w j * y j = 0)
+    (hm2 : ∑ j : Fin K, w j * y j ^ 2 = (D : ℝ) - ∑ i : Fin m, (B i * (B i)ᴴ * (B i * (B i)ᴴ)).trace.re)
+    (hm3 : ∑ j : Fin K, w j * y j ^ 3 =
+      ∑ i : Fin m, ∑ j ∈ Finset.univ.erase i, ∑ k ∈ (Finset.univ.erase i).erase j,
+        (B i * (B i)ᴴ * (B j * (B j)ᴴ) * (B k * (B k)ᴴ)).trace.re) :
+    (1 - Real.log 2) * ((D : ℝ) / ((D : ℝ) - 1)) ≤ ∑ j : Fin K, w j * (-Real.log (1 + y j)) := by
+  simpa using free_lift_universal_gap_discrete_corank hD le_rfl (by omega) B hbalL hbalR
+    (fun z => rank_le_sub_one_of_det_eq_zero (hsing z)) w y hw hy hm1 hm2 hm3
 
 /-- **Large skew-block deficit formula**: for every `N ≥ 2`,
 `δ_N = log N - 2 (N - 1) log (1 - 1 / N) ≥ 3 log 2` (with equality at `N = 2`). -/

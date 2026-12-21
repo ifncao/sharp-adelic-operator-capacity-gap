@@ -45,7 +45,10 @@ import SharpOperatorGap
 #print axioms SharpOperatorGap.simplexWitness_DB_eq
 #print axioms SharpOperatorGap.strictlyFull_rankSum_D_add_one_DB_ge
 #print axioms SharpOperatorGap.free_lift_counterexample_1d
+#print axioms SharpOperatorGap.free_lift_moment_bounds_corank
+#print axioms SharpOperatorGap.balanced_corank_lt_half_dim
 #print axioms SharpOperatorGap.free_lift_moment_bounds
+#print axioms SharpOperatorGap.free_lift_universal_gap_discrete_corank
 #print axioms SharpOperatorGap.free_lift_universal_gap_discrete
 #print axioms SharpOperatorGap.large_skew_block_deficit_ge
 #print axioms SharpOperatorGap.skew_pos_eigval_even_card

@@ -59,7 +59,7 @@ Building on the global adelic operator-capacity framework and sharp gap $DB(M) \
   \item \emph{Uniform two-filtration lower bound:} Using generalized Bruhat bases, Ky Fan singular-value minor inequalities, and simultaneous Harder--Narasimhan filtrations on source and target metrics, every strictly full tuple in dimension $D \ge 3$ satisfies $DB(M) \ge L_3 := \frac{1}{2}\log\frac{71 + 17\sqrt{17}}{32} > \log 2$.
   \item \emph{All-vertices Newton-polytope inequalities and obstruction:} For any complex tuple $B \in \Mat_d(\CC)^m$ with $P(z) = \det(\sum_i z_i B_i) = \sum_\alpha c_\alpha z^\alpha$, $Q_B(z) = \det(\sum_i z_i B_i^* B_i) = \sum_\alpha q_\alpha z^\alpha$, and $H = \frac{1}{d}\sum_i \|B_i\|_F^2$, every vertex $\alpha \in \Verts(\Newt(P))$ using at most two slices partially satisfies $|c_\alpha|^2 \le q_\alpha$. The aggregated bound $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ holds unconditionally for $d \le 2$ (all $m$), $d = 3$ with $m \le 3$, $d = 3$ squarefree pencils (all $m$), and generic prescribed ranks, while an explicit $3 \times 3$ example has $|c_{111}|^2 = 4 > 2 = q_{111}$ ($H^3 = 8$).
 \end{enumerate}
-We also establish exact global heights for three infinite balanced families (odd skew cycles, the golden-ratio single-monomial triple, and loop-augmented odd skew cycles). The nuclear minimum, logarithmic growth $\frac{1}{2}\log(D+1)$, uniform-rank lower bound, $R = D + 1$ minimum, $L_3$ bound, exact $D = 3$ minimum, all-vertices bounds, and balanced families are kernel-verified in Lean~4 within \texttt{SharpOperatorGap} without \texttt{sorry} or custom axioms; the mixed-rank $R = D + 2$ bound and the exact $D = 4$ minimum $\mu_{\mathrm{sf}}(4) = g(4)$ are proved analytically together with an exact rational interval certificate (\texttt{scripts/verify\_dim4\_bounds.py}).
+We also establish exact global heights for three infinite balanced families (odd skew cycles, the golden-ratio single-monomial triple, and loop-augmented odd skew cycles). This companion paper is \emph{partially} formalized in Lean~4: the nuclear minimum, logarithmic growth $\frac{1}{2}\log(D+1)$, uniform-rank lower bound, $R = D + 1$ minimum, $L_3$ bound, exact $D = 3$ minimum, all-vertices bounds, and balanced families are kernel-verified in \texttt{SharpOperatorGap} without \texttt{sorry} or custom axioms, whereas the mixed-rank $R = D + 2$ bound and the exact $D = 4$ minimum $\mu_{\mathrm{sf}}(4) = g(4)$ are proved analytically together with an exact rational interval certificate (\texttt{scripts/verify\_dim4\_bounds.py}), and the uniform-rank witnesses and exact rank-one $R = D + 2$ minimum $W_{D-1}$ are proved analytically.
 \end{abstract}
 
 \maketitle
@@ -180,6 +180,10 @@ Let $d \ge 1$, $B = (B_1, \dots, B_m) \in \Mat_d(\CC)^m$, $P(z) = \det(\sum_{i=1
   \]
 \end{enumerate}
 \end{theorem}
+
+\begin{remark}[Remaining open regime for the all-vertices inequality]
+Beyond cases (a)--(d) of Theorem~\ref{thm:D-all}(2), the all-vertices sum-of-squares inequality $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ remains open both for general (non-squarefree, non-generic) $3 \times 3$ pencils with $m \ge 4$ variables and for all dimensions $d \ge 4$.
+\end{remark}
 
 \section{Minimal Rank Sum, Two-Filtration Bound, and Exact \texorpdfstring{$D = 3$}{D = 3} Minimum}\label{sec:strictly-full}
 
@@ -1141,7 +1145,7 @@ Hence $q_v(M^{(d)}) = |\det(HG)|^{-1/d}$ and $e^{2 DB(M^{(d)})} = (\det(HG))^{-2
 % ==============================================================================
 \section{Machine Verification in Lean 4, Rational Certificate, and Open Problems}\label{sec:lean}
 
-The Lean-verified results in this companion paper are formalized in Lean~4 (v4.36.0) with Mathlib (v4.36.0) inside the shared \texttt{SharpOperatorGap} library (16 modules, 64{,}531 lines, 586 public \texttt{theorem}/\texttt{lemma} declarations, 86 flagship \texttt{\#print axioms} checks, 3{,}713 audited \texttt{thmInfo} entries; zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{native\_decide}, depending solely on \texttt{[propext, Classical.choice, Quot.sound]}):
+The Lean-verified results in this companion paper are formalized in Lean~4 (v4.36.0) with Mathlib (v4.36.0) inside the shared \texttt{SharpOperatorGap} library (16 modules, 64{,}653 lines, 589 public \texttt{theorem}/\texttt{lemma} declarations, 89 flagship \texttt{\#print axioms} checks, 3{,}719 audited \texttt{thmInfo} entries; zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{native\_decide}, depending solely on \texttt{[propext, Classical.choice, Quot.sound]}):
 
 \begin{table}[htbp]
 \centering
@@ -1151,7 +1155,7 @@ The Lean-verified results in this companion paper are formalized in Lean~4 (v4.3
 \toprule
 \textbf{Paper Result} & \textbf{Lean Module} & \textbf{Lean Declarations} \\
 \midrule
-\textbf{Thm.~\ref{thm:strict-exact}(1)} ($R = D+1$), \textbf{Lemma~\ref{lem:doubly-balanced}}, \textbf{Prop.~\ref{prop:exact-families}} & \texttt{ExactFamilies.lean} (7{,}002 lines) & \texttt{doubly\_balanced\_qArch\_eq}, \texttt{oddCycle\_DB\_eq}, \texttt{goldenTriple\_DB\_eq}, \texttt{loopCycle\_DB\_eq}, \texttt{simplexWitness\_isStrictlyFull}, \texttt{simplexWitness\_DB\_eq}, \texttt{strictlyFull\_rankSum\_D\_add\_one\_DB\_ge} \\
+\textbf{Thm.~\ref{thm:strict-exact}(1)} ($R = D+1$), \textbf{Lemma~\ref{lem:doubly-balanced}}, \textbf{Prop.~\ref{prop:exact-families}} & \texttt{ExactFamilies.lean} (7{,}124 lines) & \texttt{doubly\_balanced\_qArch\_eq}, \texttt{oddCycle\_DB\_eq}, \texttt{goldenTriple\_DB\_eq}, \texttt{loopCycle\_DB\_eq}, \texttt{simplexWitness\_isStrictlyFull}, \texttt{simplexWitness\_DB\_eq}, \texttt{strictlyFull\_rankSum\_D\_add\_one\_DB\_ge} \\
 \addlinespace[2pt]
 \textbf{Thm.~\ref{thm:D-all}}(1)--(2)(a)--(c),(3) & \texttt{TheoremD.lean} (Section~3; 7{,}052 lines total) & \texttt{all\_vertices\_coeff\_le\_gram\_at\_most\_two\_partial}, \texttt{all\_vertices\_sum\_sq\_le\_dim\_le\_two}, \texttt{all\_vertices\_dim3\_layer\_ineq}, \texttt{all\_vertices\_sum\_sq\_le\_dim3\_squarefree}, \texttt{all\_vertices\_sum\_sq\_le\_dim3\_m3}, \texttt{all\_vertices\_coeffwise\_obstruction\_3x3} \\
 \addlinespace[2pt]
@@ -1178,8 +1182,11 @@ The Lean-verified results in this companion paper are formalized in Lean~4 (v4.3
 \emph{Open problems.} With $\mu_{\mathrm{sf}}(D) = \Theta(\log D)$ and $\mu_{\mathrm{sf}}(D) = g(D)$ now established for $D \in \{2, 3, 4\}$ (as well as for $R \in \{D+1, D+2\}$ in all $D \ge 2$), two sharper problems remain open:
 \begin{enumerate}[label=\textup{(\arabic*)}]
   \item \emph{Exact asymptotic constant and simplex conjecture for $D \ge 5$:} Does $\lim_{D \to \infty} \mu_{\mathrm{sf}}(D) / \log D = 1$ (closing the constant gap $[\frac{1}{2}, 1]$ in Theorem~\ref{thm:asymptotics}(2)), and more strongly does $\mu_{\mathrm{sf}}(D) = g(D)$ hold unconditionally for all $D \ge 5$, or can tuples of excess rank $k \ge 3$ beat the simplex witness $M_{\mathrm{simp}}^{(D)}$? \textup{(}A nonexhaustive numerical search of $23{,}736$ strictly full constructions across $D \in \{4, 5, 6, 8, 12\}$ and $k \in \{2, 3, 4\}$ found no tuple below $g(D)$.\textup{)}
-  \item \emph{All-vertices sum-of-squares for $d \ge 4$:} Does $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ hold unconditionally for all $d, m \ge 1$ despite the failure of the vertexwise bound $|c_\alpha|^2 \le q_\alpha$ when three or more slices are partially used?
+  \item \emph{All-vertices sum-of-squares for general $d = 3, m \ge 4$ and $d \ge 4$:} Does $\sum_{\alpha \in \Verts(\Newt(P))} |c_\alpha|^2 \le H^d$ hold unconditionally across all remaining regimes---namely general \textup{(}non-squarefree, non-generic\textup{)} pencils with $d = 3, m \ge 4$ as well as all $d \ge 4$---despite the failure of the vertexwise bound $|c_\alpha|^2 \le q_\alpha$ when three or more slices are partially used?
 \end{enumerate}
+
+\section*{Acknowledgments}
+We gratefully acknowledge Neon and 6.3~Astra for the mathematical research, proof development, adversarial auditing, and Lean~4 formalization work.
 
 \begin{thebibliography}{99}
 

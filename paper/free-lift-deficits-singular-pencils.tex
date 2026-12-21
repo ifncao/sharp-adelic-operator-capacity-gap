@@ -47,11 +47,11 @@
 \begin{document}
 
 \begin{abstract}
-Let $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$ ($D \ge 2$) be a doubly balanced complex matrix tuple ($\sum_i B_i^* B_i = \sum_i B_i B_i^* = I_D$), and let $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ be its free lift by free Haar unitaries $U_1, \dots, U_m$ in the free-group von Neumann algebra $L(\FF_m)$ with faithful tracial state $\tau$. We study the dimension-scaled Fuglede--Kadison deficit $\Delta_{\mathrm{free}}(B) := (\tr \otimes \tau)(-\log(T^* T))$ (using the unnormalized matrix trace $\tr(I_D) = D$). While $\Delta_{\mathrm{free}}(B)$ admits no unconditional positive lower bound across general non-$\condF$ balanced tuples (the scalar family $(N, 1)/\sqrt{N^2 + 1}$ satisfies $\Delta_{\mathrm{free}} = \log(1 + N^{-2}) \to 0$ even as its global adelic height $DB(N, 1) = \frac{1}{2}\log(N^2 + 1) \to \infty$), we prove that identically singular commuting pencils ($\det(\sum_i z_i B_i) \equiv 0$) satisfy an unconditional universal gap
+Let $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$ ($D \ge 2$) be a doubly balanced complex matrix tuple ($\sum_i B_i^* B_i = \sum_i B_i B_i^* = I_D$), and let $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ be its free lift by free Haar unitaries $U_1, \dots, U_m$ in the free-group von Neumann algebra $L(\FF_m)$ with faithful tracial state $\tau$. We study the dimension-scaled Fuglede--Kadison deficit $\Delta_{\mathrm{free}}(B) := (\tr \otimes \tau)(-\log(T^* T))$ (using the unnormalized matrix trace $\tr(I_D) = D$). While $\Delta_{\mathrm{free}}(B)$ admits no unconditional positive lower bound across general non-$\condF$ balanced tuples (the scalar family $(N, 1)/\sqrt{N^2 + 1}$ satisfies $\Delta_{\mathrm{free}} = \log(1 + N^{-2}) \to 0$ even as its global adelic height $DB(N, 1) = \frac{1}{2}\log(N^2 + 1) \to \infty$), we prove that whenever every commuting specialization $\sum_i z_i B_i$ has rank at most $D - r$ ($1 \le r < D$; in particular $r = 1$ for identically singular pencils $\det(\sum_i z_i B_i) \equiv 0$), one has the corank-sensitive universal gap
 \[
-  \Delta_{\mathrm{free}}(B) \;\ge\; (1 - \log 2)\frac{D}{D - 1} \;>\; 1 - \log 2.
+  \Delta_{\mathrm{free}}(B) \;\ge\; (1 - \log 2)\frac{D r}{D - r}
 \]
-Furthermore, via Bethe-tree regularized stationarity and rank-$2$ projection covering majorization, we prove the sharp threshold $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ for every odd-dimensional skew-symmetric tuple with $\sum_i \|B_i\|_F^2 = D$ (attained by the $3 \times 3$ skew-symmetric triple) and, via unitary skew-reduction, for every $3 \times 3$ doubly balanced full identically singular tuple. We also compute the exact deficit $\delta_N = \log N - 2(N - 1)\log(1 - 1/N) \ge 3\log 2$ for an explicit odd-dimensional ($D = N + 1$, $N$ even) balanced full singular family via Ben Aribi's free-group Fuglede--Kadison formula~\cite{BenAribi22}. All finite-dimensional algebraic, moment, majorization, and unitary-reduction theorems are machine-verified in Lean~4, while the infinite-dimensional $L(\FF_m)$ operator-algebra arguments are proved analytically.
+(which in particular forces $2 r < D$ and $m \ge \frac{D}{D - 2r}$ for any doubly balanced tuple). Furthermore, via Bethe-tree regularized stationarity and rank-$2$ projection covering majorization, we prove the sharp threshold $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ for every odd-dimensional skew-symmetric tuple with $\sum_i \|B_i\|_F^2 = D$ (attained by the $3 \times 3$ skew-symmetric triple) and, via unitary skew-reduction, for every $3 \times 3$ doubly balanced full identically singular tuple. We also compute the exact deficit $\delta_N = \log N - 2(N - 1)\log(1 - 1/N) \ge 3\log 2$ for an explicit odd-dimensional ($D = N + 1$, $N$ even) balanced full singular family via Ben Aribi's free-group Fuglede--Kadison formula~\cite{BenAribi22}. This paper is \emph{partially} formalized in Lean~4: all finite-dimensional algebraic, moment, corank-obstruction, majorization, and unitary-reduction cores are kernel-verified in \texttt{SharpOperatorGap}, while the infinite-dimensional $L(\FF_m)$ operator-algebra arguments are proved analytically.
 \end{abstract}
 
 \maketitle
@@ -79,10 +79,12 @@ As Proposition~\ref{prop:free-lift-ce} shows, no positive lower bound holds acro
 \begin{theorem}[Free-lift deficit for balanced singular pencils]\label{thm:E}
 Let $D \ge 2$ and $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$. Denote its free lift by $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ and its deficit by $\Delta_{\mathrm{free}}(B) := (\tr \otimes \tau)(-\log(T^* T))$. Then:
 \begin{enumerate}[label=\textup{(\arabic*)}]
-  \item \textup{(Universal positive gap)} If $B$ is doubly balanced \textup{(}$\sum_{i=1}^m B_i^* B_i = \sum_{i=1}^m B_i B_i^* = I_D$\textup{)} and has identically singular commuting pencil $\det(\sum_{i=1}^m z_i B_i) \equiv 0$, then setting $A_i := B_i B_i^*$, $Q := D - \sum_i \tr(A_i^2)$, and $M_3 := \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k)$, the centered operator $Y := T^* T - I$ has unnormalized tracial moments $(0, Q, M_3)$ satisfying $Q = \sum_{i \ne j} \|B_i^* B_j\|_F^2 \ge \frac{D}{D - 1}$ and $M_3 = D - 3\sum_i \tr(A_i^2) + 2\sum_i \tr(A_i^3) \le Q$, whence
+  \item \textup{(Corank-sensitive universal positive gap)} If $B$ is doubly balanced \textup{(}$\sum_{i=1}^m B_i^* B_i = \sum_{i=1}^m B_i B_i^* = I_D$\textup{)} and every commuting specialization $\sum_{i=1}^m z_i B_i$ \textup{(}$z \in \CC^m$\textup{)} has rank at most $D - r$ for some integer $1 \le r < D$ \textup{(}in particular, $r = 1$ when $\det(\sum_{i=1}^m z_i B_i) \equiv 0$\textup{)}, then setting $A_i := B_i B_i^*$, $Q := D - \sum_i \tr(A_i^2)$, and $M_3 := \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k)$, the centered operator $Y := T^* T - I$ has unnormalized tracial moments $(0, Q, M_3)$ satisfying $Q = \sum_{i \ne j} \|B_i^* B_j\|_F^2 \ge \frac{D r}{D - r}$ and $M_3 = D - 3\sum_i \tr(A_i^2) + 2\sum_i \tr(A_i^3) \le Q$, whence
   \[
-    \Delta_{\mathrm{free}}(B) \;\ge\; (1 - \log 2)\frac{D}{D - 1} \;>\; 1 - \log 2 \;\approx\; 0.30685.
+    \Delta_{\mathrm{free}}(B) \;\ge\; (1 - \log 2)\frac{D r}{D - r}
+    \qquad\bigl(\ge (1 - \log 2)\frac{D}{D - 1} > 1 - \log 2 \approx 0.30685 \text{ for } r = 1\bigr).
   \]
+  Moreover, since $Q < D$ strictly, double balancing automatically forces $2 r < D$ and $m \ge \frac{D}{D - 2r}$ \textup{(}with exact equality $Q = \frac{D r}{D - r}$ and $m = \frac{D}{D - 2r} = 3$ attained by $(S_1, S_2, S_3)^{\oplus r} / \sqrt{2}$ in dimension $D = 3r$\textup{)}.
   \item \textup{(Sharp $3 \log 2$ bound for odd skew-symmetric tuples)} If $D = 2k + 1 \ge 3$ is odd, every $B_i$ is skew-symmetric \textup{(}$B_i^T = -B_i$\textup{)}, and $\sum_{i=1}^m \|B_i\|_F^2 = D$, then
   \[
     \Delta_{\mathrm{free}}(B) \;\ge\; 3\log 2,
@@ -97,7 +99,7 @@ Let $D \ge 2$ and $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$. Denote its free lif
 \begin{proof}[Proof of Theorem~\ref{thm:E}]
 Let $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ where $U_1, \dots, U_m$ are free Haar unitaries with faithful tracial state $\tau$, and write $\operatorname{Tr}_\tau := \tr \otimes \tau$ with the unnormalized matrix trace ($\operatorname{Tr}_\tau(I_D \otimes 1) = D$).
 
-\emph{(1) Centered moments and universal gap.} Assume $D \ge 2$, $\sum_i B_i^* B_i = \sum_i B_i B_i^* = I_D$, and $\det(\sum_i z_i B_i) \equiv 0$. Put $A_i := B_i B_i^* \succeq 0$, $Q := D - \sum_{i=1}^m \tr(A_i^2)$, and $M_3 := \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k)$. Set $Y := T^* T - I = \sum_{i \ne j} (B_i^* B_j) \otimes (U_i^* U_j)$ (using $\sum_i B_i^* B_i = I_D$). Because $U_1, \dots, U_m$ are free Haar unitaries, every nonempty reduced word in $\{U_i, U_i^*\}$ has trace $\tau = 0$. Therefore:
+\emph{(1) Centered moments and corank-sensitive universal gap.} Assume $D \ge 2$, $1 \le r < D$, $\sum_i B_i^* B_i = \sum_i B_i B_i^* = I_D$, and $\rk(\sum_i z_i B_i) \le D - r$ for all $z \in \CC^m$. Put $A_i := B_i B_i^* \succeq 0$, $Q := D - \sum_{i=1}^m \tr(A_i^2)$, and $M_3 := \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k)$. Set $Y := T^* T - I = \sum_{i \ne j} (B_i^* B_j) \otimes (U_i^* U_j)$ (using $\sum_i B_i^* B_i = I_D$). Because $U_1, \dots, U_m$ are free Haar unitaries, every nonempty reduced word in $\{U_i, U_i^*\}$ has trace $\tau = 0$. Therefore:
 \begin{itemize}
   \item $\operatorname{Tr}_\tau(Y) = 0$.
   \item In $Y^2 = \sum_{i \ne j,\, k \ne \ell} (B_i^* B_j B_k^* B_\ell) \otimes (U_i^* U_j U_k^* U_\ell)$, the only nonvanishing terms have $k = j$ and $\ell = i$, giving
@@ -107,7 +109,7 @@ Let $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ where $
     \;=\; \sum_{i \ne j} \tr(A_i A_j)
     \;=\; D - \sum_{i=1}^m \tr(A_i^2) \;=\; Q.
   \]
-  \item In $Y^3$, the only products $U_{i_1}^* U_{j_1} U_{i_2}^* U_{j_2} U_{i_3}^* U_{j_3}$ ($i_r \ne j_r$) reducing to $1$ in $\FF_m$ are the cyclic triples $j_1 = i_2$, $j_2 = i_3$, $j_3 = i_1$ with $i_1, i_2, i_3$ pairwise distinct, giving
+  \item In $Y^3$, the only products $U_{i_1}^* U_{j_1} U_{i_2}^* U_{j_2} U_{i_3}^* U_{j_3}$ ($i_s \ne j_s$) reducing to $1$ in $\FF_m$ are the cyclic triples $j_1 = i_2$, $j_2 = i_3$, $j_3 = i_1$ with $i_1, i_2, i_3$ pairwise distinct, giving
   \[
     \operatorname{Tr}_\tau(Y^3) \;=\; \sum_{i,j,k\text{ distinct}} \tr(B_i^* B_j B_j^* B_k B_k^* B_i)
     \;=\; \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k) \;=\; M_3.
@@ -119,13 +121,13 @@ Using $\sum_i A_i = I_D$, expanding $\sum_{i,j,k} \tr(A_i A_j A_k) = \tr(I_D^3) 
   \qquad\text{i.e.,}\qquad M_3 \;\le\; Q.
 \]
 
-To prove $Q \ge \frac{D}{D - 1}$, let $\omega := e^{2\pi i / 3}$ and average uniformly over $g \in (\ZZ / 3\ZZ)^m$: put $C(g) := \sum_{i=1}^m \omega^{g_i} B_i$ and $H(g) := C(g)^* C(g) \succeq 0$. Because $\det C(g) = 0$, $H(g)$ has at least one zero eigenvalue, so Cauchy--Schwarz on its remaining $D - 1$ eigenvalues yields $\tr(H(g)^2) \ge \frac{1}{D - 1} (\tr H(g))^2$. By character orthogonality on $(\ZZ / 3\ZZ)^m$, $\mathbb{E}[\omega^{\sum_r c_r g_r}]$ equals $1$ if $3 \mid c_r$ for every $r$, and $0$ otherwise. Thus $\mathbb{E}[\tr H(g)] = \sum_i \tr(B_i^* B_i) = D$, hence $\mathbb{E}[(\tr H(g))^2] \ge D^2$. In $\mathbb{E}[\tr(H(g)^2)] = \sum_{i,j,k,\ell} \mathbb{E}[\omega^{g_j - g_i + g_\ell - g_k}] \tr(B_i^* B_j B_k^* B_\ell)$, the character vanishes for the index pattern $i = k \ne j = \ell$ (since $\pm 2 \not\equiv 0 \pmod 3$), leaving precisely the index patterns $(i = j = k = \ell)$, $(i = j \ne k = \ell)$, and $(i = \ell \ne j = k)$. Hence
+To prove $Q \ge \frac{D r}{D - r}$, let $\omega := e^{2\pi i / 3}$ and average uniformly over $g \in (\ZZ / 3\ZZ)^m$: put $C(g) := \sum_{i=1}^m \omega^{g_i} B_i$ and $H(g) := C(g)^* C(g) \succeq 0$. Because $\rk H(g) = \rk C(g) \le D - r$, $H(g)$ has at most $D - r$ nonzero eigenvalues, so Cauchy--Schwarz on its nonzero eigenvalues yields $\tr(H(g)^2) \ge \frac{1}{D - r} (\tr H(g))^2$. By character orthogonality on $(\ZZ / 3\ZZ)^m$, $\mathbb{E}[\omega^{\sum_s c_s g_s}]$ equals $1$ if $3 \mid c_s$ for every $s$, and $0$ otherwise. Thus $\mathbb{E}[\tr H(g)] = \sum_i \tr(B_i^* B_i) = D$, hence $\mathbb{E}[(\tr H(g))^2] \ge D^2$. In $\mathbb{E}[\tr(H(g)^2)] = \sum_{i,j,k,\ell} \mathbb{E}[\omega^{g_j - g_i + g_\ell - g_k}] \tr(B_i^* B_j B_k^* B_\ell)$, the character vanishes for the index pattern $i = k \ne j = \ell$ (since $\pm 2 \not\equiv 0 \pmod 3$), leaving precisely the index patterns $(i = j = k = \ell)$, $(i = j \ne k = \ell)$, and $(i = \ell \ne j = k)$. Using $\tr((B_i^* B_i)^2) = \tr(A_i^2)$, we obtain
 \[
   \mathbb{E}[\tr(H(g)^2)]
   \;=\; \sum_{i=1}^m \tr(A_i^2) + \sum_{i \ne k} \tr(B_i^* B_i B_k^* B_k) + \sum_{i \ne j} \tr(A_i A_j)
   \;=\; \sum_{i=1}^m \tr(A_i^2) + 2 Q \;=\; D + Q.
 \]
-Thus $D + Q \ge \frac{D^2}{D - 1}$, giving $Q \ge \frac{D}{D - 1}$ (\texttt{free\_lift\_moment\_bounds}).
+Thus $D + Q \ge \frac{D^2}{D - r}$, giving $Q \ge \frac{D r}{D - r}$ (\texttt{free\_lift\_moment\_bounds\_corank}; specialized to $r = 1$ in \texttt{free\_lift\_moment\_bounds}). Moreover, because $\sum_i \tr(A_i) = D > 0$ and each $A_i = B_i B_i^* \succeq 0$ has rank at most $D - r$, Cauchy--Schwarz gives $\sum_i \tr(A_i^2) \ge \frac{D^2}{m(D - r)} > 0$; thus $D - \frac{D^2}{m(D - r)} \ge Q \ge \frac{D r}{D - r}$, forcing $2 r < D$ (\texttt{balanced\_corank\_lt\_half\_dim}) and $m \ge \frac{D}{D - 2r}$. (For $D = 3r$ and $B = (S_1, S_2, S_3)^{\oplus r} / \sqrt{2}$, each $A_i$ has $2r$ eigenvalues equal to $1/2$, so $\sum_{i=1}^3 \tr(A_i^2) = 3r / 2$ and $Q = 3r/2 = \frac{D r}{D - r}$ with equality.)
 
 Now observe the elementary tangent-at-one cubic lower bound: for every real $y > -1$,
 \begin{equation}\label{eq:tangent-log}
@@ -137,12 +139,12 @@ Indeed, the difference $h(y) := y - \log(1 + y) - (1 - \log 2) y^2 - (2\log 2 - 
 \]
 Since $4 < 6\log 2 < \frac{17}{4} < \frac{9}{2}$, the linear factor has a unique root $y_* := \frac{6\log 2 - 4}{9/2 - 6\log 2} \in (0, 1)$, so $h'(y) \le 0$ on $(-1, 0] \cup [y_*, 1]$ and $h'(y) \ge 0$ on $[0, y_*] \cup [1, \infty)$, proving $h(y) \ge \min(h(0), h(1)) = 0$ for all $y > -1$.
 
-Integrating \eqref{eq:tangent-log} against the spectral measure of the bounded operator $Y = T^* T - I$ supported on $[-1, \infty)$ (note that an atom of $Y$ at $-1$, corresponding to a kernel atom of $T^* T$ at $0$, makes $\Delta_{\mathrm{free}}(B) = +\infty$ trivially under the standard Fuglede--Kadison convention; \texttt{free\_lift\_universal\_gap\_discrete} verifies this for arbitrary discrete distributions matching $(0, Q, M_3)$) and using $2\log 2 - \frac{3}{2} < 0$, $M_3 - Q \le 0$, and $Q \ge \frac{D}{D - 1}$ yields
+Integrating \eqref{eq:tangent-log} against the spectral measure of the bounded operator $Y = T^* T - I$ supported on $[-1, \infty)$ (note that an atom of $Y$ at $-1$, corresponding to a kernel atom of $T^* T$ at $0$, makes $\Delta_{\mathrm{free}}(B) = +\infty$ trivially under the standard Fuglede--Kadison convention; \texttt{free\_\allowbreak lift\_\allowbreak universal\_\allowbreak gap\_\allowbreak discrete\_\allowbreak corank} verifies this for arbitrary discrete distributions matching $(0, Q, M_3)$) and using $2\log 2 - \frac{3}{2} < 0$, $M_3 - Q \le 0$, and $Q \ge \frac{D r}{D - r}$ yields
 \[
   \Delta_{\mathrm{free}}(B)
   \;=\; \operatorname{Tr}_\tau\bigl(Y - \log(1 + Y)\bigr)
   \;\ge\; (1 - \log 2) Q + \Bigl(2\log 2 - \frac{3}{2}\Bigr)(M_3 - Q)
-  \;\ge\; (1 - \log 2)\frac{D}{D - 1}.
+  \;\ge\; (1 - \log 2)\frac{D r}{D - r}.
 \]
 
 \emph{(2) Sharp $3\log 2$ bound for odd skew-symmetric tuples via Bethe-tree regularized stationarity.}
@@ -154,21 +156,21 @@ Suppose $D = 2k + 1 \ge 3$ is odd and we seek to bound $\Delta_{\mathrm{free}}(B
 \]
 Setting $S := \sum_i \|B_i\|_F^2$, scalar Jensen on the normalized spectral measure of $T^* T$ gives $F_t(B) \le D\log(t^2 + S / D)$, so $J_t(B) \le D\log(t^2 + S/D) - S + D \to -\infty$ as $S \to \infty$. By continuity on this finite-dimensional space for $t > 0$, a global maximizer $B^{(t)}$ of $J_t$ exists.
 
-Hermitize $T$ to $\mathcal{H} := \bigl(\begin{smallmatrix} 0 & T \\ T^* & 0 \end{smallmatrix}\bigr)$ on the bipartite Cayley tree of $\FF_m$ (a forest because no nonempty reduced word equals $1$). Let $L, R \in \Mat_D(\CC)$ be the two diagonal blocks of the root resolvent $i(it - \mathcal{H})^{-1}$ (positive definite for $t > 0$), and let $L_i, R_i \succ 0$ be the cavity resolvent blocks obtained by deleting the edge of color $i$. Schur complementation on the tree yields the exact cavity recursions
+Hermitize $T$ to $\mathcal{H} := \bigl(\begin{smallmatrix} 0 & T \\ T^* & 0 \end{smallmatrix}\bigr)$ acting on $\CC^{2D} \otimes \ell^2(\FF_m)$. In the bipartite graph on $\FF_m \times \{+, -\}$ whose edges of color $i$ connect $(w, -) \to (g_i w, +)$ with weight $B_i$ and $(g_i w, +) \to (w, -)$ with weight $B_i^*$, any non-backtracking closed walk of length $2\ell$ evaluates to a nonempty reduced word in $\FF_m$, so this graph is an exact $m$-regular infinite bipartite tree. Let $L, R \in \Mat_D(\CC)$ be the two diagonal blocks of the root resolvent $(t I + i \mathcal{H})^{-1} = i(i t I - \mathcal{H})^{-1}$ (positive definite and real-analytic in $(t, B)$ for $t > 0$ since $\mathcal{H} = \mathcal{H}^*$ lies at spectral distance $\ge t$ from $i t$), and let $L_i, R_i \succ 0$ be the cavity resolvent blocks obtained by deleting the edge of color $i$. Schur complementation on the tree yields the exact cavity recursions
 \[
   L^{-1} = t I_D + \sum_{i=1}^m B_i R_i B_i^*,
   \qquad
   L_i^{-1} = L^{-1} - B_i R_i B_i^*,
 \]
-together with the right-hand analogues $R^{-1} = t I_D + \sum_i B_i^* L_i B_i$ and $R_i^{-1} = R^{-1} - B_i^* L_i B_i$. Because every $B_i^T = -B_i$, conjugating and swapping the two vertex types yields $R = \overline{L}$ and $R_i = \overline{L}_i$ (e.g., by induction on finite-depth tree truncations). Moreover, the Bethe-free-energy identity holds identically for all $t > 0$:
+together with the right-hand analogues $R^{-1} = t I_D + \sum_i B_i^* L_i B_i$ and $R_i^{-1} = R^{-1} - B_i^* L_i B_i$. Because every $B_i^T = -B_i$ satisfies $B_i^* = -\overline{B_i}$, finite-depth radius-$N$ truncations $\mathcal{H}_N$ of the tree satisfy $R^{(N)} = \overline{L^{(N)}}$ and $R_i^{(N)} = \overline{L_i^{(N)}}$ by induction on depth, and strong resolvent convergence $(t I + i \mathcal{H}_N)^{-1} \to (t I + i \mathcal{H})^{-1}$ yields $R = \overline{L}$ and $R_i = \overline{L}_i$. Moreover, the Bethe-free-energy identity holds identically for all $t > 0$:
 \begin{equation}\label{eq:bethe-det}
   F_t(B) \;=\; \log\det L^{-1} + \log\det R^{-1} - \sum_{i=1}^m \log\det\!\bigl(I_D + L_i B_i R_i B_i^*\bigr).
 \end{equation}
-Indeed, differentiating the right-hand side $\Phi(t)$ with respect to $R_i$ gives $\tr(B_i^* L B_i\, dR_i)$ from $\log\det L^{-1}$ and its exact negative from the $i$-th edge term since $(I_D + L_i B_i R_i B_i^*)^{-1} L_i = L$ (and symmetrically the $dL_i$ variations cancel), leaving $\Phi'(t) = \tr(L + R) = 2t \operatorname{Tr}_\tau((t^2 + T^* T)^{-1}) = F_t'(t)$; as $t \to \infty$, $L, R = t^{-1} I_D + O(t^{-3})$ so both sides equal $2D\log t + o(1)$, proving \eqref{eq:bethe-det}.
+Indeed, differentiating the right-hand side $\Phi(t)$ with respect to $R_i$ gives $\tr(B_i^* L B_i\, dR_i)$ from $\log\det L^{-1}$ and its exact negative from the $i$-th edge term since $(I_D + L_i B_i R_i B_i^*)^{-1} L_i = L$ (and symmetrically the $dL_i$ variations cancel via $R_i B_i^*(I_D + L_i B_i R_i B_i^*)^{-1} = R B_i^*$), leaving $\Phi'(t) = \tr(L + R) = 2t \operatorname{Tr}_\tau((t^2 + T^* T)^{-1}) = F_t'(t)$; as $t \to \infty$, $L, R = t^{-1} I_D + O(t^{-3})$ so both sides equal $2D\log t + o(1)$, proving \eqref{eq:bethe-det}.
 
 Varying \eqref{eq:bethe-det} with respect to $B_i$ (using stationarity of $\Phi$ in the cavity blocks) gives $d F_t = 2\operatorname{Re}\sum_i \tr(C_i^* dB_i)$ with complex gradient $C_i = L B_i R_i = L_i B_i R$ (where equality follows from the push-through identity $L B_i R_i = L_i B_i R$). Remarkably, $C_i$ is automatically skew-symmetric: $C_i^T = R_i^T B_i^T L^T = -\overline{R}_i B_i \overline{L} = -L_i B_i R = -C_i$. Therefore, at any maximizer $B = B^{(t)}$ of $J_t$ over skew-symmetric tuples, stationarity gives the unconstrained matrix equation $B_i = L B_i R_i = L_i B_i R$.
 
-Put $P_i := B_i B_i^* \succeq 0$. Multiplying $L^{-1} = t I_D + \sum_i B_i R_i B_i^*$ on the left by $L$ and using $L B_i R_i = B_i$ gives $\sum_{i=1}^m P_i = I_D - t L$, while the cavity identity becomes $L_i^{-1} = L^{-1}(I_D - P_i)$. Because both $L_i^{-1}$ and $L^{-1}$ are Hermitian positive definite, $P_i$ commutes with $L$ and satisfies $0 \preceq P_i \prec I_D$, while $I_D + L_i B_i R_i B_i^* = L_i L^{-1} = (I_D - P_i)^{-1}$. Similarly, $L B_i \overline{L} = B_i(I_D - B_i^* B_i)$, so in a singular-value decomposition adapted to $L$ and $R = \overline{L}$, every nonzero singular direction of $B_i$ with squared singular value $p \in (0, 1)$ pairs eigenvalues $l$ of $L$ and $r$ of $\overline{L}$ satisfying $l r = 1 - p$. Summing $p \log(1 - p) = p \log l + p \log r$ over all singular directions and slices gives $\sum_i \tr(P_i \log(I_D - P_i)) = 2\tr((I_D - tL)\log L)$. Substituting into \eqref{eq:bethe-det} and $J_t(B)$ (using $\sum_i \|B_i\|_F^2 = \tr(I_D - tL) = D - t\tr L$) yields the exact stationary identity
+Put $P_i := B_i B_i^* \succeq 0$ and $Q_i := B_i^* B_i \succeq 0$. Multiplying $L^{-1} = t I_D + \sum_i B_i R_i B_i^*$ on the left by $L$ and using $L B_i R_i = B_i$ gives $\sum_{i=1}^m P_i = I_D - t L$, while the cavity identity becomes $L_i^{-1} = L^{-1}(I_D - P_i)$. Because both $L_i^{-1}$ and $L^{-1}$ are Hermitian positive definite, $P_i$ commutes with $L$ and satisfies $0 \preceq P_i \prec I_D$, while $I_D + L_i B_i R_i B_i^* = L_i L^{-1} = (I_D - P_i)^{-1}$. Symmetrically, $\sum_{i=1}^m Q_i = I_D - t \overline{L}$ and $Q_i$ commutes with $\overline{L} = R$. Moreover, multiplying $B_i = L_i B_i R$ on the left by $L L_i^{-1} = I_D - P_i$ yields $L B_i \overline{L} = (I_D - P_i) B_i$. Choosing an orthonormal simultaneous eigenbasis $\{u_\alpha\}$ of $(L, P_i)$ ($L u_\alpha = l_\alpha u_\alpha$, $P_i u_\alpha = p_\alpha u_\alpha$) and $\{v_\beta\}$ of $(\overline{L}, Q_i)$ ($\overline{L} v_\beta = r_\beta v_\beta$, $Q_i v_\beta = q_\beta v_\beta$), any nonzero matrix entry $u_\alpha^* B_i v_\beta \ne 0$ satisfies $l_\alpha r_\beta = 1 - p_\alpha$, hence $\log l_\alpha + \log r_\beta = \log(1 - p_\alpha)$. Multiplying by $|u_\alpha^* B_i v_\beta|^2$, summing over all $\alpha, \beta$ (which gives $\tr(P_i \log L) + \tr(Q_i \log \overline{L}) = \tr(P_i \log(I_D - P_i))$), and summing over $i = 1, \dots, m$ yields $\sum_i \tr(P_i \log(I_D - P_i)) = 2\tr((I_D - t L)\log L)$ (since $L$ and $\overline{L}$ share the same eigenvalues). Substituting into \eqref{eq:bethe-det} and $J_t(B)$ (using $\sum_i \|B_i\|_F^2 = \tr(I_D - t L) = D - t\tr L$) yields the exact stationary identity
 \[
   J_t(B^{(t)}) \;=\; \sum_{i=1}^m \tr\bigl((I_D - P_i)\log(I_D - P_i)\bigr) + t\tr L - 2t \tr(L \log L).
 \]
@@ -185,7 +187,7 @@ Together with $0 \le p_j \le 1$ and $\sum_j p_j = k + \frac{1}{2}$, these two bo
   \;=\; 2 \sum_{j=1}^n \bigl(-(1 - p_j)\log(1 - p_j)\bigr)
   \;\ge\; 3\log 2,
 \]
-whence $\limsup_{t \downarrow 0} \sup_B J_t(B) \le -3\log 2$. For any fixed odd-dimensional skew-symmetric tuple $B$ with $\sum_i \|B_i\|_F^2 = D$, we have $F_t(B) = J_t(B) \le \sup J_t$, and sending $t \downarrow 0$ yields $\Delta_{\mathrm{free}}(B) = -\lim_{t\downarrow 0} F_t(B) \ge 3\log 2$.
+whence $\limsup_{t \downarrow 0} \sup_B J_t(B) \le -3\log 2$. For any fixed odd-dimensional skew-symmetric tuple $B$ with $\sum_i \|B_i\|_F^2 = D$, we have $F_t(B) = J_t(B) \le \sup J_t$, and monotone convergence as $t \downarrow 0$ yields $\Delta_{\mathrm{free}}(B) = -\lim_{t\downarrow 0} F_t(B) \ge 3\log 2$.
 
 \emph{Sharpness at odd skew cycles and the large skew-block family.} For any odd skew cycle $C_d / \sqrt{2}$ ($d = 2k + 1 \ge 3$; in particular $S / \sqrt{2}$ at $d = 3$), its free lift decomposes as $T = \frac{1}{\sqrt{2}}(P + Q)$ where $P := \sum_{j=1}^d E_{j, j+1} \otimes U_j$ and $Q := -\sum_{j=1}^d E_{j+1, j} \otimes U_j$ are signed monomial unitary matrices in $\Mat_d(\CC) \otimes L(\FF_d)$. Because $d$ is odd, every nonzero power $(P^* Q)^r$ ($r \ge 1$) has vanishing diagonal entries unless $d \mid r$, in which case every diagonal entry is a nontrivial cyclically reduced word of length $2r$ in $\{U_j, U_j^*\}$ with trace $\tau = 0$. Hence $P^* Q$ is Haar-distributed on $\TT$ under the normalized trace $\frac{1}{d}\operatorname{Tr}_\tau$, and the unit-circle Jensen integral gives $\Delta_{\mathrm{free}}(C_d/\sqrt{2}) = -d \int_0^1 \log\frac{|1 + e^{2\pi i\theta}|^2}{2}\, d\theta = d \log 2$ (yielding exact equality $3\log 2$ at $d = 3$).
 
@@ -245,18 +247,20 @@ At every $v \mid \infty$, $q_v(N, 1) = \sqrt{N^2 + 1}$; at every $w < \infty$, $
 
 \emph{Partial machine verification in Lean~4.} Because Mathlib (v4.36.0) does not currently include free-group von Neumann algebras $L(\FF_m)$ or Fuglede--Kadison determinants, the operator-algebraic steps in this paper---reduced-word tracial moment evaluations, the Bethe-tree cavity identity \eqref{eq:bethe-det} and $t \downarrow 0$ limit, the signed monomial unitary Jensen evaluation for odd skew cycles, the Schur-complement reduction of \eqref{eq:large-skew-block} via Ben Aribi \cite{BenAribi22}, and the unit-circle Jensen integral in Proposition~\ref{prop:free-lift-ce}---are proved analytically in Sections~\ref{sec:proof-E}--\ref{sec:counterexample}.
 
-All seven finite-dimensional algebraic, moment, real-analytic, majorization, and unitary-reduction cores underlying Theorem~\ref{thm:E} and Proposition~\ref{prop:free-lift-ce} are kernel-verified in Lean~4 (zero \texttt{sorry}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) inside the shared \texttt{SharpOperatorGap} repository:
+All finite-dimensional algebraic, moment, corank-obstruction, real-analytic, majorization, and unitary-reduction cores underlying Theorem~\ref{thm:E} and Proposition~\ref{prop:free-lift-ce} are kernel-verified in Lean~4 (zero \texttt{sorry}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only) inside the shared \texttt{SharpOperatorGap} repository:
 \begin{table}[htbp]
 \centering
 \scriptsize
 \renewcommand{\arraystretch}{1.06}
-\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}p{0.24\textwidth}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}p{0.23\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Finite-Dimensional Component} & \textbf{Lean Module} & \textbf{Lean Declaration} \\
 \midrule
-Centered moments $Q \ge \frac{D}{D-1}$, $M_3 \le Q$ & \texttt{ExactFamilies.lean} & \texttt{free\_lift\_moment\_bounds} \\
+Corank-$r$ moments $Q \ge \frac{Dr}{D-r}$, $M_3 \le Q$ (and $r = 1$) & \texttt{ExactFamilies.lean} & \texttt{free\_lift\_moment\_bounds\_corank}, \texttt{free\_lift\_moment\_bounds} \\
 \addlinespace[2pt]
-Tangent-at-one discrete gap $(1-\log 2)\frac{D}{D-1}$ & \texttt{ExactFamilies.lean} & \texttt{free\_lift\_universal\_gap\_discrete} \\
+Corank obstruction $2 r < D$ for balanced tuples & \texttt{ExactFamilies.lean} & \texttt{balanced\_corank\_lt\_half\_dim} \\
+\addlinespace[2pt]
+Tangent-at-one discrete gap $(1-\log 2)\frac{Dr}{D-r}$ (and $r = 1$) & \texttt{ExactFamilies.lean} & \texttt{free\_lift\_universal\_gap\_discrete\_corank}, \texttt{free\_lift\_universal\_gap\_discrete} \\
 \addlinespace[2pt]
 Large skew-block bound $\delta_N \ge 3\log 2$ & \texttt{ExactFamilies.lean} & \texttt{large\_skew\_block\_deficit\_ge} \\
 \addlinespace[2pt]
@@ -273,7 +277,10 @@ Scalar height and inequality in Prop.~\ref{prop:free-lift-ce} & \texttt{Witnesse
 \label{tab:lean-free-lift}
 \end{table}
 
-\emph{Open problem.} Does the sharp threshold $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ hold unconditionally for every doubly balanced full complex tuple $B \in \Mat_D(\CC)^m$ with identically singular commuting pencil in dimensions $D \ge 4$ (including even dimensions and non-skew-reducible examples)?
+\emph{Open problem.} Does the sharp threshold $\Delta_{\mathrm{free}}(B) \ge 3\log 2$ hold unconditionally for every doubly balanced full complex tuple $B \in \Mat_D(\CC)^m$ with identically singular commuting pencil in dimensions $D \ge 4$ (including even dimensions and non-skew-reducible examples), and more generally what is the sharp corank-$r$ lower bound for $r \ge 2$?
+
+\section*{Acknowledgments}
+We gratefully acknowledge Neon and 6.3~Astra for the mathematical research, proof development, adversarial auditing, and Lean~4 formalization work.
 
 \begin{thebibliography}{99}
 
