@@ -76,8 +76,8 @@ In \cite{Paper1}, every full tuple $M \in \Mat_D(K)^m$ over a number field with 
 
 As Proposition~\ref{prop:free-lift-ce} shows, no positive lower bound holds across general non-$\condF$ balanced tuples. In contrast, imposing the single algebraic condition $\det(\sum_{i=1}^m z_i B_i) \equiv 0$ forces an unconditional universal positive gap, and in odd skew-symmetric or $3 \times 3$ full settings recovers the exact threshold $3\log 2$:
 
-\begin{theorem}[Free-lift deficit for balanced identically singular pencils]\label{thm:E}
-Let $D \ge 2$ and $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$. Let $T := \sum_{i=1}^m B_i \otimes U_i$ in $\Mat_D(\CC) \otimes L(\FF_m)$ and $\Delta_{\mathrm{free}}(B) := (\tr \otimes \tau)(-\log(T^* T))$ be defined as above. Then:
+\begin{theorem}[Free-lift deficit for balanced singular pencils]\label{thm:E}
+Let $D \ge 2$ and let $B = (B_1, \dots, B_m) \in \Mat_D(\CC)^m$ have free lift $T := \sum_{i=1}^m B_i \otimes U_i \in \Mat_D(\CC) \otimes L(\FF_m)$ and deficit $\Delta_{\mathrm{free}}(B) := (\tr \otimes \tau)(-\log(T^* T))$. Then:
 \begin{enumerate}[label=\textup{(\arabic*)}]
   \item \textup{(Universal positive gap)} If $B$ is doubly balanced \textup{(}$\sum_{i=1}^m B_i^* B_i = \sum_{i=1}^m B_i B_i^* = I_D$\textup{)} and has identically singular commuting pencil $\det(\sum_{i=1}^m z_i B_i) \equiv 0$, then setting $A_i := B_i B_i^*$, $Q := D - \sum_i \tr(A_i^2)$, and $M_3 := \sum_{i,j,k\text{ distinct}} \tr(A_i A_j A_k)$, the centered operator $Y := T^* T - I$ has unnormalized tracial moments $(0, Q, M_3)$ satisfying $Q = \sum_{i \ne j} \|B_i^* B_j\|_F^2 \ge \frac{D}{D - 1}$ and $M_3 = D - 3\sum_i \tr(A_i^2) + 2\sum_i \tr(A_i^3) \le Q$, whence
   \[
