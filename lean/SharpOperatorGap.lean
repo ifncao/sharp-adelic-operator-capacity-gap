@@ -6,3 +6,9 @@ import SharpOperatorGap.AdelicBundle
 import SharpOperatorGap.SlopeProof
 import SharpOperatorGap.MainTheorem
 import SharpOperatorGap.WitnessesAndBonus
+import SharpOperatorGap.LocalNormalForm
+import SharpOperatorGap.ExactFamilies
+import SharpOperatorGap.TheoremD
+import SharpOperatorGap.TheoremC
+import SharpOperatorGap.Dim3AndTwoFiltration
+import SharpOperatorGap.Dim3ExactMin

@@ -21,7 +21,7 @@ This file formalizes:
    (certified via the unimodular `6 × 6` blow-up `S_0 ⊗ U_0 + S_1 ⊗ U_1 + S_2 ⊗ U_2`), and
    **`DB skew3 = (3 / 2) * Real.log 2`**.
 3. **Core analytic & combinatorial lemmas of Proof 2 and Theorems C & D**:
-   - `binary_pencil_prod_le` and `binary_pencil_sum_sq_le` (the binary extremal-subset inequalities
+   - `binary_pencil_subset_prod_le` and `binary_pencil_subset_sum_sq_le` (the binary extremal-subset inequalities
      underlying Theorem D: `r_k r_l ≤ 2^{-|k-l|} h^d` and `r_k^2 + r_l^2 ≤ h^d`),
    - `sidon_no_four_cycle` (`3^a + 3^c = 3^b + 3^d → (a = b ∧ c = d) ∨ (a = d ∧ c = b)`),
    - `bipartite_forest_has_leaf` (rank-nullity proof of the terminal forest leaf contradiction

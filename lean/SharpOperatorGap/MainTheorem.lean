@@ -1561,16 +1561,18 @@ lemma exists_gt_one_of_finitePlace (w : FinitePlace K) : ∃ t : K, 1 < w t := b
   rw [map_inv₀]
   exact (one_lt_inv₀ hpos).mpr hlt1
 
-/-- **Condition `(F)` implies `DB M = 0`** (for every full `M` with `1 ≤ D`)! -/
-theorem satisfiesF_imp_DB_zero (hD : 1 ≤ D) {M : ι → Matrix (Fin D) (Fin D) K} (hfull : IsFull M)
-    (hF : SatisfiesF M) : DB M = 0 := by
+/-- **Local upper bounds under Condition `(F)`**: if `SatisfiesF M` holds for a full tuple
+`M : ι → Mat_D(K)` (`1 ≤ D`), there exists a nonzero scalar `c : K` such that
+`qArch v M ≤ (v c)^(1/D)` for all `v | ∞` and `qFin w M ≤ (w c)^(1/D)` for all `w < ∞`. -/
+theorem satisfiesF_local_ub (hD : 1 ≤ D) {M : ι → Matrix (Fin D) (Fin D) K} (hfull : IsFull M)
+    (hF : SatisfiesF M) :
+    ∃ c : K, c ≠ 0 ∧
+      (∀ v : InfinitePlace K, qArch v M ≤ (v c) ^ ((1 : ℝ) / D)) ∧
+      (∀ w : FinitePlace K, qFin w M ≤ (w c) ^ ((1 : ℝ) / D)) := by
   classical
   obtain ⟨P, Q, hP, hQ, htri, hdiag_ex⟩ := hF
-  -- Reduce to `M' i = P * M i * Q` (upper triangular with unique nonzero diagonal entry `d r = M' (idx r) r r`)!
   let M' : ι → Matrix (Fin D) (Fin D) K := fun i => P * M i * Q
   have hM'_full : IsFull M' := isFull_mul_mul hP hQ hfull
-  rw [← DB_mul_mul hD hfull hP hQ]
-  apply le_antisymm _ (DB_nonneg hD hM'_full)
   choose idx hidx_ne hidx_uniq using hdiag_ex
   have hdiag : ∀ i r, M' i r r ≠ 0 ↔ i = idx r := fun i r =>
     ⟨fun hne => hidx_uniq r i hne, fun heq => heq ▸ hidx_ne r⟩
@@ -1811,45 +1813,75 @@ theorem satisfiesF_imp_DB_zero (hD : 1 ≤ D) {M : ι → Matrix (Fin D) (Fin D)
       _ ≤ 1 * (w (∏ r : Fin D, d r)) ^ ((1 : ℝ) / D) := by
           rw [hdet_rpow]; exact mul_le_mul_of_nonneg_right hmax_le (Real.rpow_nonneg hprod_pos.le _)
       _ = (w (∏ r : Fin D, d r)) ^ ((1 : ℝ) / D) := one_mul _
-  -- Step 3: Sum over all infinite and finite places and apply `log_product_formula`!
+  -- Step 3: Divide by `|P.det * Q.det|^{1/D}` via `qArch_mul_mul` and `qFin_mul_mul`!
+  let c : K := (∏ r : Fin D, d r) * (P.det * Q.det)⁻¹
+  have hPQ_ne : P.det * Q.det ≠ 0 := mul_ne_zero hP.ne_zero hQ.ne_zero
+  have hc_ne : c ≠ 0 := mul_ne_zero hd_prod_ne (inv_ne_zero hPQ_ne)
+  have hmul_c : c * (P.det * Q.det) = ∏ r : Fin D, d r := by
+    dsimp only [c]; rw [mul_assoc, inv_mul_cancel₀ hPQ_ne, mul_one]
+  refine ⟨c, hc_ne, fun v => ?_, fun w => ?_⟩
+  · have hmul := qArch_mul_mul v M hP hQ
+    change qArch v M' = qArch v M * (v (P.det * Q.det)) ^ ((1 : ℝ) / D) at hmul
+    have hv_pos : 0 < v (P.det * Q.det) := infPlace_pos_of_ne_zero v hPQ_ne
+    have hpow_pos : 0 < (v (P.det * Q.det)) ^ ((1 : ℝ) / D) := Real.rpow_pos_of_pos hv_pos _
+    have hvc : (v c) ^ ((1 : ℝ) / D) * (v (P.det * Q.det)) ^ ((1 : ℝ) / D) =
+        (v (∏ r : Fin D, d r)) ^ ((1 : ℝ) / D) := by
+      rw [← Real.mul_rpow (infPlace_pos_of_ne_zero v hc_ne).le hv_pos.le, ← map_mul, hmul_c]
+    exact le_of_mul_le_mul_right ((hmul ▸ harch_ub v).trans_eq hvc.symm) hpow_pos
+  · have hmul := qFin_mul_mul w M hP hQ
+    change qFin w M' = qFin w M * (w (P.det * Q.det)) ^ ((1 : ℝ) / D) at hmul
+    have hw_pos : 0 < w (P.det * Q.det) := FinitePlace.pos_iff.mpr hPQ_ne
+    have hpow_pos : 0 < (w (P.det * Q.det)) ^ ((1 : ℝ) / D) := Real.rpow_pos_of_pos hw_pos _
+    have hwc : (w c) ^ ((1 : ℝ) / D) * (w (P.det * Q.det)) ^ ((1 : ℝ) / D) =
+        (w (∏ r : Fin D, d r)) ^ ((1 : ℝ) / D) := by
+      rw [← Real.mul_rpow (FinitePlace.pos_iff.mpr hc_ne).le hw_pos.le, ← map_mul, hmul_c]
+    exact le_of_mul_le_mul_right ((hmul ▸ hfin_ub w).trans_eq hwc.symm) hpow_pos
+
+/-- **Condition `(F)` implies `DB M = 0`** (for every full `M` with `1 ≤ D`)! -/
+theorem satisfiesF_imp_DB_zero (hD : 1 ≤ D) {M : ι → Matrix (Fin D) (Fin D) K} (hfull : IsFull M)
+    (hF : SatisfiesF M) : DB M = 0 := by
+  classical
+  apply le_antisymm _ (DB_nonneg hD hfull)
+  obtain ⟨c, hc_ne, harch_ub, hfin_ub⟩ := satisfiesF_local_ub hD hfull hF
+  have hDpos : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr (by omega)
   unfold DB
-  have harch_sum : ∑ v : InfinitePlace K, infWeight v * Real.log (qArch v M') ≤
-      (1 / (D : ℝ)) * ∑ v : InfinitePlace K, infWeight v * Real.log (v (∏ r : Fin D, d r)) := by
+  have harch_sum : ∑ v : InfinitePlace K, infWeight v * Real.log (qArch v M) ≤
+      (1 / (D : ℝ)) * ∑ v : InfinitePlace K, infWeight v * Real.log (v c) := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun v _ => ?_
-    have hpos := infPlace_pos_of_ne_zero v hd_prod_ne
-    have hlog := Real.log_le_log (qArch_pos hD hM'_full v) (harch_ub v)
+    have hpos := infPlace_pos_of_ne_zero v hc_ne
+    have hlog := Real.log_le_log (qArch_pos hD hfull v) (harch_ub v)
     rw [Real.log_rpow hpos] at hlog
     have := mul_le_mul_of_nonneg_left hlog (infWeight_nonneg v)
     linarith
-  have hfin_supp : (Function.support fun w : FinitePlace K => (1 / (D : ℝ)) * (finWeight K * Real.log (w (∏ r : Fin D, d r)))).Finite := by
-    refine (FinitePlace.hasFiniteMulSupport hd_prod_ne).subset fun w hw => ?_
+  have hfin_supp : (Function.support fun w : FinitePlace K => (1 / (D : ℝ)) * (finWeight K * Real.log (w c))).Finite := by
+    refine (FinitePlace.hasFiniteMulSupport hc_ne).subset fun w hw => ?_
     rw [Function.mem_support] at hw
     exact fun h1 => hw (by dsimp only at h1; rw [h1, Real.log_one, mul_zero, mul_zero])
-  have hfin_sum_ub : Summable (fun w : FinitePlace K => (1 / (D : ℝ)) * (finWeight K * Real.log (w (∏ r : Fin D, d r)))) :=
+  have hfin_sum_ub : Summable (fun w : FinitePlace K => (1 / (D : ℝ)) * (finWeight K * Real.log (w c))) :=
     summable_of_ne_finset_zero (s := hfin_supp.toFinset) fun w hw => by
       by_contra hne; exact hw (hfin_supp.mem_toFinset.mpr hne)
-  have hfin_sum : ∑' w : FinitePlace K, finWeight K * Real.log (qFin w M') ≤
-      (1 / (D : ℝ)) * ∑ᶠ w : FinitePlace K, finWeight K * Real.log (w (∏ r : Fin D, d r)) := by
-    have hle := (summable_finWeight_log_qFin hD hM'_full).tsum_le_tsum (fun w => by
-      have hpos : 0 < w (∏ r : Fin D, d r) := FinitePlace.pos_iff.mpr hd_prod_ne
-      have hlog := Real.log_le_log (qFin_pos hD hM'_full w) (hfin_ub w)
+  have hfin_sum : ∑' w : FinitePlace K, finWeight K * Real.log (qFin w M) ≤
+      (1 / (D : ℝ)) * ∑ᶠ w : FinitePlace K, finWeight K * Real.log (w c) := by
+    have hle := (summable_finWeight_log_qFin hD hfull).tsum_le_tsum (fun w => by
+      have hpos : 0 < w c := FinitePlace.pos_iff.mpr hc_ne
+      have hlog := Real.log_le_log (qFin_pos hD hfull w) (hfin_ub w)
       rw [Real.log_rpow hpos] at hlog
       have := mul_le_mul_of_nonneg_left hlog (finWeight_nonneg K)
       linarith) hfin_sum_ub
-    have hmul_tsum : (∑' w : FinitePlace K, (1 / (D : ℝ)) * (finWeight K * Real.log (w (∏ r : Fin D, d r)))) =
-        (1 / (D : ℝ)) * ∑' w : FinitePlace K, finWeight K * Real.log (w (∏ r : Fin D, d r)) := tsum_mul_left
-    have htsum_eq : ∑' w : FinitePlace K, finWeight K * Real.log (w (∏ r : Fin D, d r)) =
-        ∑ᶠ w : FinitePlace K, finWeight K * Real.log (w (∏ r : Fin D, d r)) := by
+    have hmul_tsum : (∑' w : FinitePlace K, (1 / (D : ℝ)) * (finWeight K * Real.log (w c))) =
+        (1 / (D : ℝ)) * ∑' w : FinitePlace K, finWeight K * Real.log (w c) := tsum_mul_left
+    have htsum_eq : ∑' w : FinitePlace K, finWeight K * Real.log (w c) =
+        ∑ᶠ w : FinitePlace K, finWeight K * Real.log (w c) := by
       refine tsum_eq_finsum ?_
-      refine (FinitePlace.hasFiniteMulSupport hd_prod_ne).subset fun w hw => ?_
+      refine (FinitePlace.hasFiniteMulSupport hc_ne).subset fun w hw => ?_
       rw [Function.mem_support] at hw; exact fun h1 => hw (by dsimp only at h1; rw [h1, Real.log_one, mul_zero])
     rwa [hmul_tsum, htsum_eq] at hle
-  have hpf := log_product_formula hd_prod_ne
-  have hsum_le0 : (∑ v : InfinitePlace K, infWeight v * Real.log (qArch v M')) +
-      ∑' w : FinitePlace K, finWeight K * Real.log (qFin w M') ≤ 0 := by
-    have : (1 / (D : ℝ)) * (∑ v : InfinitePlace K, infWeight v * Real.log (v (∏ r : Fin D, d r))) +
-        (1 / (D : ℝ)) * (∑ᶠ w : FinitePlace K, finWeight K * Real.log (w (∏ r : Fin D, d r))) = 0 := by
+  have hpf := log_product_formula hc_ne
+  have hsum_le0 : (∑ v : InfinitePlace K, infWeight v * Real.log (qArch v M)) +
+      ∑' w : FinitePlace K, finWeight K * Real.log (qFin w M) ≤ 0 := by
+    have : (1 / (D : ℝ)) * (∑ v : InfinitePlace K, infWeight v * Real.log (v c)) +
+        (1 / (D : ℝ)) * (∑ᶠ w : FinitePlace K, finWeight K * Real.log (w c)) = 0 := by
       rw [← mul_add, hpf, mul_zero]
     linarith
   exact mul_nonpos_of_nonneg_of_nonpos hDpos.le hsum_le0
