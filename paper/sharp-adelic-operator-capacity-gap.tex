@@ -1331,7 +1331,17 @@ Two refined questions remain open for $D \ge 5$:
 \end{enumerate}
 
 \section*{Acknowledgments}
-We gratefully acknowledge Neon and 6.3~Astra for the mathematical research, proof development, adversarial auditing, and Lean~4 formalization work.
+This work is the result of a human--AI collaborative research workflow in which the author provided high-level research direction and oversight while the AI systems \textbf{Neon} and \textbf{6.3~Astra} carried out the detailed mathematical execution, adversarial auditing, and formal verification.
+
+Specifically, the author formulated the overarching research goals and high-level instructions: steering the investigation away from weaker preliminary gaps toward sharp unconditional thresholds, directing parallel proof-discovery and adversarial-review tracks, deciding to split the resulting monograph into three focused manuscripts with a single clean proof route per theorem, integrating external critical review comments, enforcing strict separation between kernel-verified results and analytic or computer-assisted companion proofs, and overseeing final manuscript review and publication.
+
+Throughout the research, \textbf{6.3~Astra} and \textbf{Neon} performed the technical mathematical and formalization work:
+\begin{itemize}
+  \item \emph{Proof discovery and mathematical development:} Discovering and working out the elementary Harder--Narasimhan adelic slope proof of Theorems~\ref{thm:A} and~\ref{thm:B} directly over arbitrary number fields $K$ (including local one-step Sinkhorn balancing and non-archimedean max-pivot bases), the pairwise determinantal Newton-polytope bounds (Theorem~\ref{thm:D}), the Sidon-graded circulation and elementary finite-field Coja-Oghlan pinning / $k$-sample permutation-lift proof of the exact singular-pencil minimum $\frac{3}{2}\log 2$ (Theorem~\ref{thm:C}), arbitrary-field descent of $\condF$, base-field invariance, bad-prime reduction over $\QQ$, the sharp witnesses, and the generic matrix-variable counterexample.
+  \item \emph{Adversarial auditing and literature checks:} Conducting independent proof audits, searching for counterexamples and hidden assumptions across intermediate lemmas, verifying the finite-field permutation-lift exposition against the Lean proof, and checking overlap against prior literature on operator scaling, Arakelov heights, and matrix-valued free probability.
+  \item \emph{Lean~4 formalization and manuscript preparation:} Designing, implementing, and debugging the 16-module, 64{,}653-line \texttt{SharpOperatorGap} library in Lean~4.36.0 / Mathlib~v4.36.0 (kernel-verifying all 11 core modules covering every numbered theorem, corollary, and proposition in this paper, together with \texttt{VerifyAxioms.lean} and the exhaustive \texttt{AuditAllAxioms.lean} audit over all 3{,}719 \texttt{thmInfo} entries), as well as drafting, typesetting, and cross-checking the LaTeX manuscript under the author's direction.
+\end{itemize}
+The author takes full responsibility for the claims, organization, and presentation of this work.
 
 \begin{thebibliography}{99}
 
